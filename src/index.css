@@ -3053,3 +3053,31 @@ textarea {
 .chart-legend__swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 .disclaimer__docs { margin: 0 0 1rem; font-size: 0.9rem; }
 .disclaimer__docs a { color: var(--amber); font-weight: 600; }
+
+/* =====================================================
+   PIEGHEVOLI — Cerniera (Play Console, qualità adattiva Tier 3)
+   =====================================================
+   Le regole qui sotto si attivano SOLO quando il JavaScript di
+   src/utils/foldable.ts rileva una cerniera che separa due schermi
+   (visualViewport.segments con uno spazio vuoto tra i segmenti, es.
+   Surface Duo aperto). Su telefoni normali e sui pieghevoli a schermo
+   unico (Galaxy Fold/Flip) `data-fold` non esiste e non cambia nulla.
+
+   Cerniera verticale: la colonna dell'app e la tab bar in basso vivono
+   sul primo schermo, così nessun contenuto fisso attraversa la cerniera.
+   Cerniera orizzontale (postura tavolo/libro, Tier 1): le variabili CSS
+   --fold-* vengono esposte ma il layout non viene spostato.
+   Le finestre modali restano centrate sullo schermo intero: sono dialoghi
+   temporanei e restano usabili. */
+
+html[data-fold="vertical"] .app {
+  width: var(--fold-segment-width);
+  margin-left: var(--fold-segment-left);
+  margin-right: auto;
+}
+
+html[data-fold="vertical"] .bottom-tabbar {
+  left: var(--fold-segment-left);
+  right: auto;
+  width: var(--fold-segment-width);
+}
