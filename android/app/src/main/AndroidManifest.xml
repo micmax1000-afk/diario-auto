@@ -7,6 +7,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
+        <!-- Play Console, qualità adattiva Tier 3 (pieghevoli, da aprile 2027):
+             l'attività deve restare ridimensionabile e non riavviarsi quando
+             il dispositivo si apre/chiude o ruota: configChanges copre già
+             orientamento, dimensioni schermo e layout, e resizeableActivity
+             è esplicitato qui (il valore predefinito è già true). -->
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"
@@ -14,7 +19,8 @@
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
-            android:exported="true">
+            android:exported="true"
+            android:resizeableActivity="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

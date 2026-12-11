@@ -9,10 +9,12 @@ import '@fontsource/inter/800.css'
 import './index.css'
 import './modern.css'
 import { applyStoredAppearance } from './utils/theme'
+import { initFoldableLayout } from './utils/foldable'
 import { AppSettingsProvider } from './contexts/AppSettingsContext'
 import { initI18n } from './i18n'
 
 applyStoredAppearance()
+initFoldableLayout()
 
 async function bootstrap() {
   // Carica in parallelo la lingua che serve davvero e il codice dell'app,
