@@ -1889,7 +1889,7 @@ textarea {
   background: var(--asphalt);
   display: flex;
   flex-direction: column;
-  padding: 1.5rem 0 0;
+  padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 0 0;
 }
 
 .language-picker__header {
@@ -2212,7 +2212,7 @@ textarea {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  padding: 1rem 1.1rem;
+  padding: calc(1rem + env(safe-area-inset-top, 0px)) 1.1rem 1rem;
   background: var(--chrome-bg);
   border-bottom: 1px solid var(--chrome-border);
 }
@@ -2248,7 +2248,7 @@ textarea {
 }
 
 .quick-entry-page__body {
-  padding: 1.1rem 1.1rem 3rem;
+  padding: 1.1rem 1.1rem calc(3rem + env(safe-area-inset-bottom, 0px));
   max-width: 560px;
   width: 100%;
   margin: 0 auto;
@@ -2448,7 +2448,7 @@ textarea {
 
 @media (max-width: 600px) {
   .quick-entry-inputs { grid-template-columns: 1fr 1fr; gap: 0.55rem; }
-  .quick-entry-page__body { padding: 0.9rem 0.9rem 2.5rem; }
+  .quick-entry-page__body { padding: 0.9rem 0.9rem calc(2.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ===================== Lista unificata rifornimenti/ricariche (fc-list) ===================== */
@@ -3077,6 +3077,7 @@ html[data-fold="vertical"] .app {
 }
 
 html[data-fold="vertical"] .bottom-tabbar {
+  transform: none;
   left: var(--fold-segment-left);
   right: auto;
   width: var(--fold-segment-width);

@@ -750,7 +750,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 0 8px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 0 8px;
   background: var(--bg);
 }
 .vhead__back {
@@ -1272,7 +1272,7 @@ body {
 .quick-entry-page__header {
   background: var(--bg);
   border-bottom: none;
-  padding: 0.7rem 1rem 0.5rem;
+  padding: calc(0.7rem + env(safe-area-inset-top, 0px)) 1rem 0.5rem;
   gap: 0.7rem;
 }
 .quick-entry-page__header h1,
@@ -1625,7 +1625,7 @@ body {
 .bottom-tabbar { bottom: calc(10px + var(--sab)); }
 .sheet { padding-bottom: calc(1.2rem + var(--sab)); max-height: 88dvh; }
 .modal { padding-bottom: var(--sab); max-height: 92dvh; }
-.modal form .modal__actions { padding-bottom: 0.9rem; }
+.modal form .modal__actions { padding-bottom: calc(0.9rem + var(--sab)); }
 .content { padding-bottom: calc(7rem + var(--sab)); }
 
 /* =====================================================================
