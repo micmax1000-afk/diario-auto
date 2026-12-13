@@ -285,7 +285,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.privacy} /></svg></span>
           <span className="settings-row__text">
             <span className="settings-row__label">{t("settingsScreen.privacy")}</span>
-            <span className="settings-row__value">micmax-apps.netlify.app</span>
+            <span className="settings-row__value">progetti.creationstudio.workers.dev</span>
           </span>
           <span className="settings-row__chevron">↗</span>
         </a>
@@ -300,7 +300,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.terms} /></svg></span>
           <span className="settings-row__text">
             <span className="settings-row__label">{t("settingsScreen.terms")}</span>
-            <span className="settings-row__value">micmax-apps.netlify.app</span>
+            <span className="settings-row__value">progetti.creationstudio.workers.dev</span>
           </span>
           <span className="settings-row__chevron">↗</span>
         </a>
