@@ -10,7 +10,7 @@ Diario Auto ("l'app") è sviluppata e pubblicata dallo sviluppatore indicato nel
 
 ## 2. Accettazione
 
-Installando o usando l'app accetti questi termini, le avvertenze mostrate al primo avvio e l'[informativa sulla privacy](https://micmax-apps.netlify.app/privacy-diario-auto.html). Se non li accetti, non usare l'app.
+Installando o usando l'app accetti questi termini, le avvertenze mostrate al primo avvio e l'[informativa sulla privacy](https://progetti.creationstudio.workers.dev/privacy-diario-auto.html). Se non li accetti, non usare l'app.
 
 ## 3. Cosa fa l'app
 
@@ -40,7 +40,7 @@ L'app permette di registrare veicoli, rifornimenti, ricariche, manutenzioni, spe
 
 - I dati che inserisci restano sul tuo dispositivo. Sei tu responsabile della loro correttezza e della loro conservazione.
 - Se disinstalli l'app, cancelli i suoi dati, perdi o cambi il telefono, i dati possono andare persi. Ti consigliamo di fare regolarmente un backup (su file o su Google Drive). Lo sviluppatore non può recuperare dati che non ha mai ricevuto.
-- Il trattamento dei dati personali è descritto nell'[informativa sulla privacy](https://micmax-apps.netlify.app/privacy-diario-auto.html).
+- Il trattamento dei dati personali è descritto nell'[informativa sulla privacy](https://progetti.creationstudio.workers.dev/privacy-diario-auto.html).
 
 ## 8. Prezzo
 
@@ -88,7 +88,7 @@ Diario Auto ("the app") is developed and published by the developer shown on the
 
 ## 2. Acceptance
 
-By installing or using the app you accept these terms, the warnings shown at first launch and the [privacy policy](https://micmax-apps.netlify.app/privacy-diario-auto.html#en). If you do not accept them, do not use the app.
+By installing or using the app you accept these terms, the warnings shown at first launch and the [privacy policy](https://progetti.creationstudio.workers.dev/privacy-diario-auto.html#en). If you do not accept them, do not use the app.
 
 ## 3. What the app does
 
@@ -118,7 +118,7 @@ The app lets you record vehicles, refuels, charges, maintenance, expenses and de
 
 - The data you enter stays on your device. You are responsible for its accuracy and for keeping it.
 - If you uninstall the app, clear its data, lose or change your phone, your data may be lost. We recommend making regular backups (to a file or to Google Drive). The developer cannot recover data it never received.
-- The processing of personal data is described in the [privacy policy](https://micmax-apps.netlify.app/privacy-diario-auto.html#en).
+- The processing of personal data is described in the [privacy policy](https://progetti.creationstudio.workers.dev/privacy-diario-auto.html#en).
 
 ## 8. Price
 

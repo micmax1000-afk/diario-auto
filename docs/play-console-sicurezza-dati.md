@@ -4,9 +4,9 @@ Nuovi permessi da questa serie di versioni: **posizione** (distributori vicini) 
 
 ## 1. Informativa privacy (da fare per prima)
 
-L'app apre l'informativa a questo indirizzo: https://micmax-apps.netlify.app/privacy-diario-auto.html
+L'app apre l'informativa a questo indirizzo: https://progetti.creationstudio.workers.dev/privacy-diario-auto.html
 
-Sostituisci quella pagina su Netlify con il file aggiornato `public/privacy.html` (aggiornato al 3 novembre 2026). Il file contiene già le parti nuove:
+Sostituisci quella pagina sul sito con il file aggiornato `public/privacy.html` (aggiornato al 3 novembre 2026). Il file contiene già le parti nuove:
 - distributori vicini (dati MIMIT);
 - mappa OpenFreeMap;
 - ricerca del comune;
@@ -40,7 +40,7 @@ Il riconoscimento vocale di Android può elaborare la voce sui server di Google.
 ## 3. Altre cose da controllare al caricamento
 
 - **App gratuita**: in Monetizza → Prodotti → Prodotti in-app imposta `diario_auto_pro_lifetime` su **Inattivo**. Nella dichiarazione DSA scegli **non operatore commerciale**.
-- **Termini d'uso**: sostituisci anche https://micmax-apps.netlify.app/termini-diario-auto.html con il file aggiornato `public/terms.html` (la sezione 8 ora dice che l'app è gratuita).
+- **Termini d'uso**: sostituisci anche https://progetti.creationstudio.workers.dev/termini-diario-auto.html con il file aggiornato `public/terms.html` (la sezione 8 ora dice che l'app è gratuita).
 
 - **Permesso posizione**: è in primo piano, non in background, quindi non serve il modulo speciale per la posizione in background.
 - **Microfono**: non serve nessuna dichiarazione speciale, basta il modulo Sicurezza dei dati.
