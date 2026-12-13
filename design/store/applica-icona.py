@@ -1,6 +1,9 @@
-"""Icone dell'app a partire da design/store/icona-finale-1024.png (tachimetro e libretto, tutto in tonalità di blu
-con il tachimetro giallo; ottenuta come spiegato in design/store/senza-auto/LEGGIMI.txt).
-Rigenera tutte le icone: python3 design/store/applica-icona.py (dalla cartella del progetto)."""
+"""Icone dell'app a partire da design/store/icona-finale-1024.png (pompa di benzina, libretto con spunta
+verde e auto, bianchi su sfondo azzurro scuro #082B63 -> #0A5A8A; sostituisce l'Icona v2 con tachimetro
+giallo). I PNG pronti stanno anche in base64 in design/store/icona-azzurro-scuro.json e vengono scritti
+a ogni build da design/store/applica-icone.mjs (hook prebuild), perche il connettore GitHub accetta
+solo file di testo. Rigenera tutte le icone dal master: python3 design/store/applica-icona.py
+(dalla cartella del progetto)."""
 import base64, glob, io
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -38,7 +41,7 @@ icon.resize((512, 512), Image.LANCZOS).save('docs/play-store/icona-512.png')
 maskable.resize((512, 512), Image.LANCZOS).save('public/icons/icon-maskable-512.png')
 maskable.resize((192, 192), Image.LANCZOS).save('public/icons/icon-maskable-192.png')
 fav = icon.resize((32, 32), Image.LANCZOS).convert('RGBA'); fav.putalpha(Image.open('public/favicon-32.png').convert('RGBA').getchannel('A')); fav.save('public/favicon-32.png')
-buf = io.BytesIO(); icon.resize((192, 192), Image.LANCZOS).save(buf, 'PNG')
+buf = io.BytesIO(); icon.resize((512, 512), Image.LANCZOS).save(buf, 'PNG')
 open('public/icon.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><image width="192" height="192" href="data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode() + '"/></svg>\n')
 
 # Schermata di avvio (Android vecchi): l'icona arrotondata al centro su fondo scuro

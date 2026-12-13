@@ -1,9 +1,10 @@
 {
   "name": "auto",
   "private": true,
-  "version": "1.0.105",
+  "version": "1.0.106",
   "type": "module",
   "scripts": {
+    "prebuild": "node design/store/applica-icone.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
