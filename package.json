@@ -1,7 +1,7 @@
 {
   "name": "auto",
   "private": true,
-  "version": "1.0.107",
+  "version": "1.0.108",
   "type": "module",
   "scripts": {
     "prebuild": "node design/store/applica-icone.mjs",
