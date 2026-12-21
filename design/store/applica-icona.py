@@ -1,6 +1,5 @@
-"""Icone dell'app a partire da design/store/icona-finale-1024.png (pompa di benzina, libretto con spunta
-verde e auto, bianchi su sfondo azzurro scuro #082B63 -> #0A5A8A; sostituisce l'Icona v2 con tachimetro
-giallo). I PNG pronti stanno anche in base64 in design/store/icona-azzurro-scuro.json e vengono scritti
+"""Icone dell'app a partire da design/store/icona-finale-1024.png (pompa di benzina e libretto con spunta
+verde, bianchi su sfondo azzurro scuro #082B63 -> #0A5A8A; variante B senza auto approvata 2026-12-21). I PNG pronti stanno anche in base64 in design/store/icona-azzurro-scuro.json e vengono scritti
 a ogni build da design/store/applica-icone.mjs (hook prebuild), perche il connettore GitHub accetta
 solo file di testo. Rigenera tutte le icone dal master: python3 design/store/applica-icona.py
 (dalla cartella del progetto)."""

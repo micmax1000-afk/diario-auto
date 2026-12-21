@@ -1,4 +1,4 @@
-// Scrive le icone dell'app (pompa + libretto + auto su azzurro scuro) nelle
+// Scrive le icone dell'app (pompa + libretto con spunta verde su azzurro scuro, senza auto) nelle
 // posizioni giuste: Android (mipmap + splash), web/PWA e asset Play Store.
 //
 // I PNG stanno in base64 dentro icona-azzurro-scuro.json perché il connettore
