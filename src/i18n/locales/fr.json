@@ -895,7 +895,8 @@
   "bottomNav": {
     "ariaLabel": "Navigation principale",
     "dashboard": "Tableau de bord",
-    "maintenance": "Entretien", "maintenanceShort": "Entretien",
+    "maintenance": "Entretien",
+    "maintenanceShort": "Entretien",
     "reminders": "Rappels",
     "stats": "Statistiques",
     "garage": "Garage",
@@ -1202,7 +1203,15 @@
     "declineNote": "Vous devez accepter les avertissements pour utiliser l'app.",
     "readAlso": "À lire aussi :"
   },
-  "utilities": {"title": "Utilitaires", "obdLive": "Données OBD2 en direct", "obdLiveSub": "régime, température, codes défaut", "open": "Ouvrir", "noVehicle": "Ajoutez un véhicule pour utiliser ces fonctions."},
+  "utilities": {
+    "title": "Utilitaires",
+    "obdLive": "Données OBD2 en direct",
+    "obdLiveSub": "régime, température, codes défaut",
+    "open": "Ouvrir",
+    "noVehicle": "Ajoutez un véhicule pour utiliser ces fonctions.",
+    "share": "Partager l'app",
+    "shareText": "Diario Auto : coûts, dépenses et consommation de votre voiture, pleins à la voix et prix du carburant à proximité. Gratuit sur Google Play :"
+  },
   "fleet": {
     "all": "Tous les véhicules",
     "last12": "12 derniers mois",
@@ -1548,7 +1557,8 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.", "priceCorrected": "J’ai corrigé « {{said}} » en {{price}}/l. Si c’est faux, touchez le prix pour le changer."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.",
+    "priceCorrected": "J’ai corrigé « {{said}} » en {{price}}/l. Si c’est faux, touchez le prix pour le changer."
   },
   "restoreOffer": {
     "title": "As-tu déjà utilisé Diario Auto ?",

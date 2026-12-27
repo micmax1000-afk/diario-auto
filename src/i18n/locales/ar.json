@@ -899,7 +899,8 @@
   "bottomNav": {
     "ariaLabel": "التنقل الرئيسي",
     "dashboard": "لوحة التحكم",
-    "maintenance": "الصيانة", "maintenanceShort": "الصيانة",
+    "maintenance": "الصيانة",
+    "maintenanceShort": "الصيانة",
     "reminders": "التذكيرات",
     "stats": "الإحصائيات",
     "garage": "المرآب",
@@ -1214,7 +1215,15 @@
     "declineNote": "يجب الموافقة على التنبيهات لاستخدام التطبيق.",
     "readAlso": "اقرأ أيضًا:"
   },
-  "utilities": {"title": "الأدوات", "obdLive": "بيانات OBD2 المباشرة", "obdLiveSub": "عدد الدورات، الحرارة، رموز الأعطال", "open": "افتح", "noVehicle": "أضف مركبة لاستخدام هذه الميزات."},
+  "utilities": {
+    "title": "الأدوات",
+    "obdLive": "بيانات OBD2 المباشرة",
+    "obdLiveSub": "عدد الدورات، الحرارة، رموز الأعطال",
+    "open": "افتح",
+    "noVehicle": "أضف مركبة لاستخدام هذه الميزات.",
+    "share": "مشاركة التطبيق",
+    "shareText": "Diario Auto: تكاليف سيارتك ومصاريفها واستهلاك الوقود، تسجيل التزود بالوقود بالصوت وأسعار الوقود القريبة. مجانًا على Google Play:"
+  },
   "fleet": {
     "all": "كل المركبات",
     "last12": "آخر 12 شهرًا",
@@ -1560,7 +1569,8 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.", "priceCorrected": "صحّحت «{{said}}» إلى {{price}}/لتر. إذا كان خاطئًا، اضغط على السعر وغيّره."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.",
+    "priceCorrected": "صحّحت «{{said}}» إلى {{price}}/لتر. إذا كان خاطئًا، اضغط على السعر وغيّره."
   },
   "restoreOffer": {
     "title": "هل سبق لك استخدام «Diario Auto»؟",

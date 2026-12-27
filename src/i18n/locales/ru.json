@@ -897,7 +897,8 @@
   "bottomNav": {
     "ariaLabel": "Главная навигация",
     "dashboard": "Главная",
-    "maintenance": "Обслуживание", "maintenanceShort": "Обслуж.",
+    "maintenance": "Обслуживание",
+    "maintenanceShort": "Обслуж.",
     "reminders": "Напоминания",
     "stats": "Статистика",
     "garage": "Гараж",
@@ -1208,7 +1209,15 @@
     "declineNote": "Чтобы пользоваться приложением, нужно принять предупреждения.",
     "readAlso": "Прочитайте также:"
   },
-  "utilities": {"title": "Сервис", "obdLive": "Данные OBD2", "obdLiveSub": "обороты, температура, коды ошибок", "open": "Открыть", "noVehicle": "Добавьте автомобиль, чтобы пользоваться этими функциями."},
+  "utilities": {
+    "title": "Сервис",
+    "obdLive": "Данные OBD2",
+    "obdLiveSub": "обороты, температура, коды ошибок",
+    "open": "Открыть",
+    "noVehicle": "Добавьте автомобиль, чтобы пользоваться этими функциями.",
+    "share": "Поделиться приложением",
+    "shareText": "Diario Auto: расходы и расход топлива вашего автомобиля, заправки голосом и цены на топливо рядом. Бесплатно в Google Play:"
+  },
   "fleet": {
     "all": "Все автомобили",
     "last12": "Последние 12 месяцев",
@@ -1554,7 +1563,8 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.", "priceCorrected": "Я исправил «{{said}}» на {{price}}/л. Если неверно, нажмите на цену и измените её."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.",
+    "priceCorrected": "Я исправил «{{said}}» на {{price}}/л. Если неверно, нажмите на цену и измените её."
   },
   "restoreOffer": {
     "title": "Вы уже пользовались «Diario Auto»?",

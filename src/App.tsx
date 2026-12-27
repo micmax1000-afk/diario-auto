@@ -52,7 +52,6 @@ import ObdAdapters from "./components/ObdAdapters";
 import VoiceFuelSheet from "./components/VoiceFuelSheet";
 import FuelStations from "./components/FuelStations";
 import AddSheet, { type AddAction } from "./components/AddSheet";
-import MenuSections from "./components/MenuSections";
 import UtilitiesScreen from "./components/UtilitiesScreen";
 import BottomTabBar, { type TabId } from "./components/BottomTabBar";
 import VehiclePickerModal from "./components/VehiclePickerModal";
@@ -1022,6 +1021,13 @@ export default function App() {
               </button>
             </div>
 
+            <div className="menu-garage__actions" style={{ marginBottom: "1rem" }}>
+              <button type="button" className="btn btn--primary btn--small" onClick={handleRequestAddVehicle}>
+                + {t("menu.addVehicle")}
+                {!isPro && activeVehicleCount <= FREE_VEHICLE_LIMIT && ` (${activeVehicleCount}/${FREE_VEHICLE_LIMIT})`}
+              </button>
+            </div>
+
             {vehicles.filter((v) => !v.archived).length === 0 ? (
               <div className="empty-state">
                 <p className="empty-state__title">{t("vehicles.emptyActiveTitle")}</p>
@@ -1115,16 +1121,7 @@ export default function App() {
               onOpenBackup={() => setShowBackup(true)}
               themeMode={themeMode}
               onThemeMode={handleThemeMode}
-              title={t("menu.title")}
-              beforeList={
-                <MenuSections
-                  vehicles={activeOrderedVehicles}
-                  isPro={isPro}
-                  onEditVehicle={(v) => setEditingVehicle(v)}
-                  onAddVehicle={handleRequestAddVehicle}
-                  onManageVehicles={() => setShowManageVehicles(true)}
-                />
-              }
+              title={t("settingsScreen.title")}
             />
           </Suspense>
         )}
@@ -1144,6 +1141,7 @@ export default function App() {
             }}
             onOpenReminders={() => requestVehicleAction({ kind: "navigate", tab: "scadenze" })}
             onOpenAdapters={() => setShowAdapters(true)}
+            onOpenGarage={() => setShowManageVehicles(true)}
           />
         )}
 

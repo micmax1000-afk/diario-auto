@@ -4,6 +4,7 @@ import { formatDistance, isLikelyItaly } from "../utils/settings";
 import { getNumberLocale } from "../utils/locale";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import ActionGridIcon from "./ActionGridIcon";
+import { shareApp } from "../utils/shareApp";
 
 interface Props {
   vehicle?: Vehicle;
@@ -15,12 +16,14 @@ interface Props {
   onOpenKmHistory: () => void;
   onOpenReminders: () => void;
   onOpenAdapters: () => void;
+  onOpenGarage: () => void;
 }
 
 /**
  * Schermata Utilità (voce della barra in basso, al posto di OBD2):
- * dati OBD2 live in alto, poi le funzioni che prima stavano dietro
- * l'ingranaggio. Riusa le schermate esistenti.
+ * dati OBD2 live in alto, poi Garage e le funzioni che prima stavano
+ * dietro l'ingranaggio (che ora apre solo le Impostazioni).
+ * Riusa le schermate esistenti.
  */
 export default function UtilitiesScreen(p: Props) {
   const { t, i18n } = useTranslation();
@@ -64,13 +67,15 @@ export default function UtilitiesScreen(p: Props) {
       </button>
 
       <div className="add-sheet__grid">
+        {tile("car", "green", t("menu.garage"), p.onOpenGarage)}
         {isLikelyItaly(i18n.language) &&
           tile("pin", "blue", t("stations.title"), p.onOpenStations)}
-        {tile("route", "amber", t("trips.title"), p.onOpenTrips, noVehicle)}
+        {tile("briefcase", "amber", t("trips.title"), p.onOpenTrips, noVehicle)}
         {tile("route", "green", t("detail.tabs.commute"), p.onOpenCommute, noVehicle)}
         {tile("folder", "red", t("detail.expensesTitle"), p.onOpenExpenses, noVehicle)}
         {tile("chart", "blue", t("kmHistory.title"), p.onOpenKmHistory, noVehicle)}
         {tile("bell", "amber", t("dashboardGarage.deadlines"), p.onOpenReminders, noVehicle)}
+        {tile("share", "blue", t("utilities.share"), () => void shareApp(t("utilities.shareText")))}
       </div>
 
       <button type="button" className="utilities__row" onClick={p.onOpenAdapters}>
