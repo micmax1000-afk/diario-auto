@@ -86,7 +86,8 @@
     "bodyTypeHint": "Pilih jenisnya untuk menampilkan gambar mobil.",
     "bodyNone": "Tidak ada",
     "carColorTitle": "Warna mobil",
-    "dualFuelGroup": "Bahan bakar ganda"
+    "dualFuelGroup": "Bahan bakar ganda",
+    "errorYear": "Tahun tidak valid: periksa apakah tahunnya nyata."
   },
   "fuelType": {
     "benzina": "Bensin",
@@ -970,7 +971,8 @@
     "moveDown": "Turun",
     "charge": "Isi daya",
     "refuelCount_other": "{{count}} pengisian BBM",
-    "chargeCount_other": "{{count}} pengisian daya"
+    "chargeCount_other": "{{count}} pengisian daya",
+    "reorder": "Urutkan ulang kendaraan"
   },
   "premium": {
     "title": "Diario Auto Premium",
@@ -1324,7 +1326,9 @@
     "partialFill": "Pengisian sebagian",
     "charge": "Pengisian daya",
     "exampleBadge": "Contoh",
-    "exampleBody": "Angka ini adalah contoh: dengan mobil Anda, Anda akan melihat pengeluaran bulan ini, konsumsi nyata, dan biaya per km."
+    "exampleBody": "Angka ini adalah contoh: dengan mobil Anda, Anda akan melihat pengeluaran bulan ini, konsumsi nyata, dan biaya per km.",
+    "consumptionMissing": "Isi penuh untuk menghitungnya: hanya dengan pengisian sebagian, konsumsi belum bisa diketahui.",
+    "consumptionMissingCharge": "Isi daya lagi untuk menghitungnya: perlu pengisian kedua dengan km."
   },
   "addSheet": {
     "open": "Catat",

@@ -86,7 +86,8 @@
     "bodyTypeHint": "Choisissez un type pour afficher une photo de la voiture.",
     "bodyNone": "Aucun",
     "carColorTitle": "Couleur de la voiture",
-    "dualFuelGroup": "Double alimentation"
+    "dualFuelGroup": "Double alimentation",
+    "errorYear": "Année invalide : vérifiez qu'il s'agit d'une année réelle."
   },
   "fuelType": {
     "benzina": "Essence",
@@ -973,7 +974,8 @@
     "refuelCount_one": "{{count}} plein",
     "refuelCount_other": "{{count}} pleins",
     "chargeCount_one": "{{count}} recharge",
-    "chargeCount_other": "{{count}} recharges"
+    "chargeCount_other": "{{count}} recharges",
+    "reorder": "Réorganiser les véhicules"
   },
   "premium": {
     "title": "Diario Auto Premium",
@@ -1327,7 +1329,9 @@
     "partialFill": "Plein partiel",
     "charge": "Recharge",
     "exampleBadge": "Exemple",
-    "exampleBody": "Ces chiffres sont un exemple : avec votre voiture, vous verrez la dépense du mois, la consommation réelle et le coût au km."
+    "exampleBody": "Ces chiffres sont un exemple : avec votre voiture, vous verrez la dépense du mois, la consommation réelle et le coût au km.",
+    "consumptionMissing": "Faites le plein pour le calculer : avec des pleins partiels seulement, la consommation ne peut pas encore être connue.",
+    "consumptionMissingCharge": "Rechargez à nouveau pour le calculer : une deuxième recharge avec km est nécessaire."
   },
   "addSheet": {
     "open": "Enregistrer",

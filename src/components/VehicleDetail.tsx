@@ -760,6 +760,9 @@ export default function VehicleDetail({
                   </b>
                 </div>
               </div>
+              {(isElectric ? averageElectric === null && chargingEntries.length > 0 : averageConsumption === null && fuelEntries.length > 0) && (
+                <p className="stotal__note">{t(isElectric ? "home.consumptionMissingCharge" : "home.consumptionMissing")}</p>
+              )}
             </section>
 
             <section className="sbreak">

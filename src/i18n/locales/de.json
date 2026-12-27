@@ -86,7 +86,8 @@
     "bodyTypeHint": "Wähle einen Typ aus, um ein Bild des Autos anzuzeigen.",
     "bodyNone": "Keine",
     "carColorTitle": "Autofarbe",
-    "dualFuelGroup": "Zwei Kraftstoffe"
+    "dualFuelGroup": "Zwei Kraftstoffe",
+    "errorYear": "Ungültiges Jahr: Prüfe, ob es ein echtes Jahr ist."
   },
   "fuelType": {
     "benzina": "Benzin",
@@ -973,7 +974,8 @@
     "refuelCount_one": "{{count}} Tankvorgang",
     "refuelCount_other": "{{count}} Tankvorgänge",
     "chargeCount_one": "{{count}} Ladevorgang",
-    "chargeCount_other": "{{count}} Ladevorgänge"
+    "chargeCount_other": "{{count}} Ladevorgänge",
+    "reorder": "Fahrzeuge neu anordnen"
   },
   "premium": {
     "title": "Diario Auto Premium",
@@ -1327,7 +1329,9 @@
     "partialFill": "Teiltankung",
     "charge": "Ladevorgang",
     "exampleBadge": "Beispiel",
-    "exampleBody": "Diese Zahlen sind ein Beispiel: Mit deinem Auto siehst du Monatsausgaben, echten Verbrauch und Kosten pro km."
+    "exampleBody": "Diese Zahlen sind ein Beispiel: Mit deinem Auto siehst du Monatsausgaben, echten Verbrauch und Kosten pro km.",
+    "consumptionMissing": "Volltanken zum Berechnen: Nur mit Teilbetankungen ist der Verbrauch noch nicht bekannt.",
+    "consumptionMissingCharge": "Erneut laden zum Berechnen: Eine zweite Ladung mit km ist nötig."
   },
   "addSheet": {
     "open": "Erfassen",

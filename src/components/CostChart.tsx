@@ -5,6 +5,7 @@ import type { FuelEntry, ChargingEntry, MaintenanceEntry, ExpenseEntry } from ".
 import { getNumberLocale } from "../utils/locale";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import { getCurrencySymbol, kmToDisplayDistance } from "../utils/settings";
+import { kmDrivenInMonth } from "../utils/calculations";
 
 interface Props {
   fuelEntries: FuelEntry[];
@@ -28,21 +29,6 @@ function monthKey(iso: string): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-/**
- * Km percorsi in un mese (AAAA-MM): lettura più alta del mese meno la più alta
- * dei mesi precedenti. null se mancano letture nel mese o prima.
- */
-function kmDrivenInMonth(readings: { date: string; km: number }[], month: string): number | null {
-  let inMonth = -Infinity;
-  let before = -Infinity;
-  for (const r of readings) {
-    const key = monthKey(r.date);
-    if (key === month) inMonth = Math.max(inMonth, r.km);
-    else if (key < month) before = Math.max(before, r.km);
-  }
-  if (!Number.isFinite(inMonth) || !Number.isFinite(before) || inMonth <= before) return null;
-  return inMonth - before;
-}
 
 function monthLabel(key: string, locale: string): string {
   const [year, month] = key.split("-");
