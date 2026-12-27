@@ -327,12 +327,46 @@ export async function buildBackup(): Promise<BackupData> {
 export function isValidBackupData(data: unknown): data is BackupData {
   if (!data || typeof data !== "object") return false;
   const d = data as Record<string, unknown>;
+  if (typeof d.version !== "number") return false;
+  // Ogni elemento deve essere un oggetto con id: un backup con voci
+  // corrotte (null, numeri, oggetti senza id) viene rifiutato PRIMA di
+  // toccare i dati sul telefono, non a ripristino iniziato.
+  const isEntryList = (v: unknown): boolean =>
+    Array.isArray(v) &&
+    v.every(
+      (e) =>
+        !!e &&
+        typeof e === "object" &&
+        typeof (e as Record<string, unknown>).id === "string" &&
+        ((e as Record<string, unknown>).id as string).length > 0,
+    );
+  const optionalEntryList = (v: unknown): boolean => v === undefined || isEntryList(v);
+  // Profili/impostazioni per veicolo: chiave vehicleId invece di id.
+  const optionalVehicleKeyedList = (v: unknown): boolean =>
+    v === undefined ||
+    (Array.isArray(v) &&
+      v.every(
+        (e) =>
+          !!e &&
+          typeof e === "object" &&
+          typeof (e as Record<string, unknown>).vehicleId === "string",
+      ));
+  if (!isEntryList(d.vehicles) || !isEntryList(d.fuelEntries)) return false;
+  if (!isEntryList(d.maintenanceEntries) || !isEntryList(d.reminders)) return false;
+  // Veicoli con nome/km illeggibili bloccherebbero la Home: rifiutati qui.
+  const vehiclesOk = (d.vehicles as Record<string, unknown>[]).every(
+    (v) => typeof v.name === "string" && typeof v.currentKm === "number" && Number.isFinite(v.currentKm),
+  );
+  if (!vehiclesOk) return false;
   return (
-    typeof d.version === "number" &&
-    Array.isArray(d.vehicles) &&
-    Array.isArray(d.fuelEntries) &&
-    Array.isArray(d.maintenanceEntries) &&
-    Array.isArray(d.reminders)
+    optionalEntryList(d.chargingEntries) &&
+    optionalEntryList(d.expenseEntries) &&
+    optionalEntryList(d.logSessions) &&
+    optionalEntryList(d.commuteScenarios) &&
+    optionalEntryList(d.tripEntries) &&
+    optionalVehicleKeyedList(d.obdProfiles) &&
+    optionalVehicleKeyedList(d.commuteSettings) &&
+    optionalVehicleKeyedList(d.homeChargingDefaults)
   );
 }
 
@@ -378,8 +412,11 @@ export function daysSince(iso: string): number {
 export function toCsvRow(values: (string | number)[]): string {
   return values
     .map((v) => {
-      const s = String(v ?? "");
-      if (s.includes(";") || s.includes('"') || s.includes("\n")) {
+      let s = String(v ?? "");
+      // Celle che iniziano con = + - @ verrebbero eseguite come formule dal
+      // foglio di calcolo: apostrofo davanti, il testo resta leggibile.
+      if (/^[=+\-@]/.test(s)) s = `'${s}`;
+      if (s.includes(";") || s.includes('"') || s.includes("\n") || s.includes("\r")) {
         return `"${s.replace(/"/g, '""')}"`;
       }
       return s;

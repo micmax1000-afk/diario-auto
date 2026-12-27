@@ -701,7 +701,10 @@
     "soon": "Coming Soon",
     "dueOnPrefix": "due",
     "inDays_one": "in {{count}} day",
-    "inDays_other": "in {{count}} days"
+    "inDays_other": "in {{count}} days",
+    "promptBody": "Want a warning before deadlines? We notify you 30 and 7 days before and on the day. Android will ask for permission.",
+    "promptEnable": "Enable alerts",
+    "promptLater": "Not now"
   },
   "commute": {
     "title": "Commute cost",

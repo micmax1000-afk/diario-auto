@@ -55,6 +55,10 @@ export function notificationsShownAsOn(): boolean {
 }
 
 /** true se l'utente non ha mai scelto (né concesso né negato né disattivato). */
+export function notificationsNeverDecided(): boolean {
+  return neverDecided();
+}
+
 function neverDecided(): boolean {
   try {
     return localStorage.getItem(NOTIFICATIONS_ENABLED_KEY) === null;
@@ -83,12 +87,9 @@ function emitChange(): void {
  * ha già risposto o le ha disattivate, non chiede più nulla.
  */
 export async function autoEnableNotifications(): Promise<boolean> {
-  if (!isNative() || !neverDecided()) return areNotificationsEnabled();
-  try {
-    return await enableNotifications();
-  } catch {
-    return false;
-  }
+  // Niente richiesta di sistema a sorpresa: l'app spiega prima con un
+  // avviso in Home e chiede il permesso solo se l'utente tocca "Attiva".
+  return areNotificationsEnabled();
 }
 
 export function isNotificationSupported(): boolean {

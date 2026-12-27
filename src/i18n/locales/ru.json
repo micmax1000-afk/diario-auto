@@ -703,7 +703,10 @@
     "inDays_one": "через {{count}} день",
     "inDays_few": "через {{count}} дня",
     "inDays_many": "через {{count}} дней",
-    "inDays_other": "через {{count}} дня"
+    "inDays_other": "через {{count}} дня",
+    "promptBody": "Хочешь предупреждение о сроках? Напомним за 30 и 7 дней и в сам день. Android попросит разрешение.",
+    "promptEnable": "Включить напоминания",
+    "promptLater": "Не сейчас"
   },
   "commute": {
     "title": "Стоимость поездок на работу",

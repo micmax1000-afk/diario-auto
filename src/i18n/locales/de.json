@@ -701,7 +701,10 @@
     "soon": "Demnächst",
     "dueOnPrefix": "fällig",
     "inDays_one": "in {{count}} Tag",
-    "inDays_other": "in {{count}} Tagen"
+    "inDays_other": "in {{count}} Tagen",
+    "promptBody": "Willst du vor Fristen gewarnt werden? Wir melden uns 30 und 7 Tage vorher und am Tag selbst. Android fragt nach der Erlaubnis.",
+    "promptEnable": "Hinweise aktivieren",
+    "promptLater": "Nicht jetzt"
   },
   "commute": {
     "title": "Kosten des Arbeitswegs",

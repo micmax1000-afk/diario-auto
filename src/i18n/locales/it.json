@@ -701,7 +701,10 @@
     "soon": "In arrivo",
     "dueOnPrefix": "scadenza",
     "inDays_one": "tra {{count}} giorno",
-    "inDays_other": "tra {{count}} giorni"
+    "inDays_other": "tra {{count}} giorni",
+    "promptBody": "Vuoi un avviso prima delle scadenze? Ti avvisiamo 30 e 7 giorni prima e il giorno stesso. Android ti chiederà il permesso.",
+    "promptEnable": "Attiva avvisi",
+    "promptLater": "Non ora"
   },
   "commute": {
     "title": "Costo del tragitto",

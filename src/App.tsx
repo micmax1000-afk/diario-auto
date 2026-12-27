@@ -31,6 +31,8 @@ import {
 import {
   areNotificationsEnabled,
   autoEnableNotifications,
+  enableNotifications,
+  notificationsNeverDecided,
   notifyDueReminders,
   onNotificationsChange,
   scheduleUpcomingReminders,
@@ -395,6 +397,7 @@ export default function App() {
   // Notifiche delle scadenze: sull'app Android si attivano da sole la prima
   // volta che c'è una scadenza (chiedendo il permesso), senza pulsanti da trovare.
   const [notificationsEnabled, setNotificationsEnabled] = useState(() => areNotificationsEnabled());
+  const [notifPromptDismissed, setNotifPromptDismissed] = useState(false);
   useEffect(() => onNotificationsChange(() => setNotificationsEnabled(areNotificationsEnabled())), []);
   useEffect(() => {
     if (loading || !reminders.some((r) => !r.completed)) return;
@@ -1539,6 +1542,27 @@ export default function App() {
           }}
           onDismiss={() => setUndoable(null)}
         />
+      )}
+
+      {!loading && !notifPromptDismissed && notificationsNeverDecided() && reminders.some((r) => !r.completed) && (
+        <div className="auto-backup-alert" role="status">
+          <p>{t("notif.promptBody")}</p>
+          <div>
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => setNotifPromptDismissed(true)}>
+              {t("notif.promptLater")}
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--small"
+              onClick={() => {
+                setNotifPromptDismissed(true);
+                void enableNotifications();
+              }}
+            >
+              {t("notif.promptEnable")}
+            </button>
+          </div>
+        </div>
       )}
 
       {priceDrop && (

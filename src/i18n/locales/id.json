@@ -700,7 +700,10 @@
     "overdue": "Lewat jatuh tempo",
     "soon": "Segera",
     "dueOnPrefix": "jatuh tempo",
-    "inDays_other": "dalam {{count}} hari"
+    "inDays_other": "dalam {{count}} hari",
+    "promptBody": "Mau diingatkan sebelum tenggat? Kami memberi tahu 30 dan 7 hari sebelumnya dan pada harinya. Android akan meminta izin.",
+    "promptEnable": "Aktifkan pengingat",
+    "promptLater": "Nanti saja"
   },
   "commute": {
     "title": "Biaya perjalanan kerja",

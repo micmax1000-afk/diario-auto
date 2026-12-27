@@ -705,7 +705,10 @@
     "inDays_two": "خلال يومين",
     "inDays_few": "خلال {{count}} أيام",
     "inDays_many": "خلال {{count}} يومًا",
-    "inDays_other": "خلال {{count}} يوم"
+    "inDays_other": "خلال {{count}} يوم",
+    "promptBody": "هل تريد تنبيهًا قبل المواعيد؟ ننبّهك قبل 30 و7 أيام وفي اليوم نفسه. سيطلب Android الإذن.",
+    "promptEnable": "تفعيل التنبيهات",
+    "promptLater": "ليس الآن"
   },
   "commute": {
     "title": "تكلفة التنقل اليومي",

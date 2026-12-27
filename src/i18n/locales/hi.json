@@ -701,7 +701,10 @@
     "soon": "जल्द देय",
     "dueOnPrefix": "देय तिथि",
     "inDays_one": "{{count}} दिन में",
-    "inDays_other": "{{count}} दिनों में"
+    "inDays_other": "{{count}} दिनों में",
+    "promptBody": "समय-सीमा से पहले चेतावनी चाहिए? हम 30 और 7 दिन पहले और उसी दिन बताते हैं। Android अनुमति माँगेगा।",
+    "promptEnable": "अलर्ट चालू करें",
+    "promptLater": "अभी नहीं"
   },
   "commute": {
     "title": "आने-जाने की लागत",

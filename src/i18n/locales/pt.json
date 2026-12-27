@@ -701,7 +701,10 @@
     "soon": "Em breve",
     "dueOnPrefix": "prazo",
     "inDays_one": "daqui a {{count}} dia",
-    "inDays_other": "daqui a {{count}} dias"
+    "inDays_other": "daqui a {{count}} dias",
+    "promptBody": "Queres um aviso antes dos prazos? Avisamos 30 e 7 dias antes e no próprio dia. O Android vai pedir permissão.",
+    "promptEnable": "Ativar avisos",
+    "promptLater": "Agora não"
   },
   "commute": {
     "title": "Custo do trajeto",

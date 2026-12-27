@@ -701,7 +701,10 @@
     "soon": "Próximo",
     "dueOnPrefix": "vence",
     "inDays_one": "dentro de {{count}} día",
-    "inDays_other": "dentro de {{count}} días"
+    "inDays_other": "dentro de {{count}} días",
+    "promptBody": "¿Quieres un aviso antes de los vencimientos? Te avisamos 30 y 7 días antes y el mismo día. Android pedirá permiso.",
+    "promptEnable": "Activar avisos",
+    "promptLater": "Ahora no"
   },
   "commute": {
     "title": "Coste del trayecto",

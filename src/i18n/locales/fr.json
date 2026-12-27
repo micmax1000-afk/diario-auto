@@ -701,7 +701,10 @@
     "soon": "À venir",
     "dueOnPrefix": "échéance",
     "inDays_one": "dans {{count}} jour",
-    "inDays_other": "dans {{count}} jours"
+    "inDays_other": "dans {{count}} jours",
+    "promptBody": "Veux-tu être prévenu avant les échéances ? On t'avertit 30 et 7 jours avant et le jour même. Android demandera l'autorisation.",
+    "promptEnable": "Activer les alertes",
+    "promptLater": "Pas maintenant"
   },
   "commute": {
     "title": "Coût du trajet",
