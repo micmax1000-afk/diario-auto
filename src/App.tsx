@@ -74,6 +74,7 @@ import { cheapestWithin, isPriceDrop, type CheapestStation } from "./utils/price
 import { isLikelyItaly } from "./utils/settings";
 import { useProStatus, FREE_VEHICLE_LIMIT } from "./services/billing/useProStatus";
 import { estimateKmPerDay, reminderStatus, setKmPerDayRates } from "./utils/kmForecast";
+import { legacyRouteToAutoSegment } from "./utils/navigation";
 
 // Schermate raggiunte solo dopo un'azione dell'utente (mai visibili al primo
 // avvio): caricate solo quando servono davvero, invece di appesantire il
@@ -94,11 +95,10 @@ type PendingAction =
   | { kind: "quickFuel" }
   | { kind: "quickCharge" };
 
-const MAIN_TAB_TO_DETAIL_TAB: Record<"manutenzione" | "statistiche" | "movimenti" | "obd", DetailTabTarget> = {
+const MAIN_TAB_TO_DETAIL_TAB: Record<"auto" | "statistiche" | "obd", DetailTabTarget> = {
   obd: "live",
-  manutenzione: "manutenzioni",
+  auto: "scadenze",
   statistiche: "riepilogo",
-  movimenti: "rifornimenti",
 };
 
 function LazyFallback() {
@@ -135,7 +135,7 @@ export default function App() {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [vehicleOrder, setVehicleOrder] = useState<string[]>([]);
 
-  const [mainTab, setMainTab] = useState<TabId>("garage");
+  const [mainTab, setMainTab] = useState<TabId>("home");
   const [quickFuelVehicleId, setQuickFuelVehicleId] = useState<string | null>(null);
   const [quickChargeVehicleId, setQuickChargeVehicleId] = useState<string | null>(null);
   const [showBackup, setShowBackup] = useState(false);
@@ -223,7 +223,7 @@ export default function App() {
   // chiude sempre solo quello aperto più di recente.
   useBackButtonClose(showNewVehicleForm, () => setShowNewVehicleForm(false));
   useBackButtonClose(editingVehicle !== null, () => setEditingVehicle(null));
-  useBackButtonClose(showManageVehicles, () => setShowManageVehicles(false));
+  useBackButtonClose(showManageVehicles && mainTab !== "garage", () => setShowManageVehicles(false));
   useBackButtonClose(showBackup, () => { setShowBackup(false); setMainTab("impostazioni"); });
   useBackButtonClose(showPremium, () => setShowPremium(false));
   useBackButtonClose(showAdapters, () => setShowAdapters(false));
@@ -234,7 +234,7 @@ export default function App() {
   useBackButtonClose(quickFuelVehicleId !== null, () => setQuickFuelVehicleId(null));
   useBackButtonClose(quickChargeVehicleId !== null, () => setQuickChargeVehicleId(null));
   useBackButtonClose(openVehicleId !== null, () => handleBackFromDetail());
-  useBackButtonClose(mainTab === "impostazioni", () => setMainTab("garage"));
+  useBackButtonClose(mainTab === "impostazioni" || mainTab === "utilita" || mainTab === "garage" || mainTab === "auto", () => { setOpenVehicleId(null); setShowManageVehicles(false); setMainTab("home"); });
 
   // Applica il tema al <html> e alla barra di stato del browser subito
   // all'avvio: senza questo, il tema salvato/di sistema resta "scritto"
@@ -958,26 +958,21 @@ export default function App() {
     } else if (action === "km") {
       setQuickKmVehicle(v);
     } else if (action === "maintenance") {
-      setMainTab("manutenzione");
+      setMainTab("auto");
       completeVehicleAction(v.id, { kind: "navigate", tab: "manutenzioni" }, "maintenance");
     } else if (action === "reminder") {
-      setMainTab("manutenzione");
+      setMainTab("auto");
       completeVehicleAction(v.id, { kind: "navigate", tab: "scadenze" }, "reminder");
     } else if (action === "expense") {
+      setMainTab("auto");
       completeVehicleAction(v.id, { kind: "navigate", tab: "spese" }, "expense");
     }
   }
 
   function handleOpenActivity(vehicleId: string, kind: ActivityKind) {
-    if (kind === "maintenance") {
-      setMainTab("manutenzione");
-      completeVehicleAction(vehicleId, { kind: "navigate", tab: "manutenzioni" });
-    } else if (kind === "expense") {
-      completeVehicleAction(vehicleId, { kind: "navigate", tab: "spese" });
-    } else {
-      setMainTab("movimenti");
-      completeVehicleAction(vehicleId, { kind: "navigate", tab: "rifornimenti" });
-    }
+    const legacy = kind === "maintenance" ? "manutenzione" : kind === "expense" ? "spese" : "movimenti";
+    setMainTab("auto");
+    completeVehicleAction(vehicleId, { kind: "navigate", tab: legacyRouteToAutoSegment(legacy) ?? "scadenze" });
   }
 
   const urgentTotalCount = reminders.filter((r) => {
@@ -991,14 +986,21 @@ export default function App() {
   function handleMainTabChange(tab: TabId) {
     setShowFleet(false);
     setShowBackup(false);
-    setShowManageVehicles(false);
     setShowAddSheet(false);
-    if (tab === "garage") {
-      setMainTab("garage");
+    if (tab === "home") {
+      setShowManageVehicles(false);
+      setMainTab("home");
       setOpenVehicleId(null);
       return;
     }
-    if (tab === "movimenti" || tab === "manutenzione" || tab === "statistiche" || tab === "obd") {
+    if (tab === "garage") {
+      setMainTab("garage");
+      setOpenVehicleId(null);
+      setShowManageVehicles(true);
+      return;
+    }
+    setShowManageVehicles(false);
+    if (tab === "auto" || tab === "statistiche" || tab === "obd") {
       setMainTab(tab);
       const action: PendingAction = { kind: "navigate", tab: MAIN_TAB_TO_DETAIL_TAB[tab] };
       // Si resta sul veicolo in uso (scheda aperta o quello in primo piano nella Home):
@@ -1021,13 +1023,15 @@ export default function App() {
       setOpenVehicleId(null);
       return;
     }
-    setMainTab("garage");
+    setMainTab("home");
     setOpenVehicleId(null);
   }
 
+  // Indietro dal dettaglio: si torna alla scheda da cui si è arrivati
+  // (Auto/statistiche restano lì, le altre tornano in Home).
   function handleBackFromDetail() {
     setOpenVehicleId(null);
-    setMainTab("garage");
+    setMainTab("home");
   }
 
   function urgentRemindersCount(vehicleId: string, currentKm: number): number {
@@ -1127,10 +1131,12 @@ export default function App() {
           <section>
             <div className="section-head">
               <h1>{t("vehicles.title")}</h1>
-              <button type="button" className="btn btn--ghost" onClick={() => setShowManageVehicles(false)}>
-                {isRtlLanguage(i18n.language) ? "→ " : "← "}
-                {t("detail.back")}
-              </button>
+              {mainTab !== "garage" && (
+                <button type="button" className="btn btn--ghost" onClick={() => setShowManageVehicles(false)}>
+                  {isRtlLanguage(i18n.language) ? "→ " : "← "}
+                  {t("detail.back")}
+                </button>
+              )}
             </div>
 
             <div className="menu-garage__actions" style={{ marginBottom: "1rem" }}>
@@ -1163,8 +1169,10 @@ export default function App() {
                       <VehicleCard
                         vehicle={v}
                         onOpen={(id) => {
-                          setOpenVehicleId(id);
-                          setDetailInitialTab("live");
+                          setHomeVehicleId(id);
+                          setShowManageVehicles(false);
+                          setMainTab("auto");
+                          completeVehicleAction(id, { kind: "navigate", tab: "scadenze" });
                         }}
                         onEdit={(id) => setEditingVehicle(vehicles.find((veh) => veh.id === id) ?? null)}
                         onQuickKm={(id) => setQuickKmVehicle(vehicles.find((veh) => veh.id === id) ?? null)}
@@ -1229,7 +1237,7 @@ export default function App() {
         {!showBackup && !showManageVehicles && !openVehicle && mainTab === "impostazioni" && (
           <Suspense fallback={<LazyFallback />}>
             <SettingsScreen
-              onClose={() => setMainTab("garage")}
+              onClose={() => setMainTab("home")}
               onOpenBackup={() => setShowBackup(true)}
               themeMode={themeMode}
               onThemeMode={handleThemeMode}
@@ -1253,11 +1261,11 @@ export default function App() {
             }}
             onOpenReminders={() => requestVehicleAction({ kind: "navigate", tab: "scadenze" })}
             onOpenAdapters={() => setShowAdapters(true)}
-            onOpenGarage={() => setShowManageVehicles(true)}
+            onOpenGarage={() => handleMainTabChange("garage")}
           />
         )}
 
-        {!showBackup && !showManageVehicles && !openVehicle && mainTab !== "impostazioni" && mainTab !== "utilita" && (
+        {!showBackup && !showManageVehicles && !openVehicle && mainTab === "home" && (
           <Dashboard
             vehicles={orderedVehicles}
             reminders={reminders}
@@ -1269,12 +1277,12 @@ export default function App() {
             onSelectVehicle={setHomeVehicleId}
             onAddVehicle={handleRequestAddVehicle}
             onOpenReminder={(vehicleId) => {
-              setMainTab("manutenzione");
+              setMainTab("auto");
               completeVehicleAction(vehicleId, { kind: "navigate", tab: "scadenze" });
             }}
             onOpenReminders={() => {
               if (!currentVehicle) return;
-              setMainTab("manutenzione");
+              setMainTab("auto");
               completeVehicleAction(currentVehicle.id, { kind: "navigate", tab: "scadenze" });
             }}
             onOpenStats={() => handleMainTabChange("statistiche")}
@@ -1311,7 +1319,8 @@ export default function App() {
               expenseEntries={expenseEntries.filter((e) => e.vehicleId === openVehicle.id)}
               reminders={reminders.filter((r) => r.vehicleId === openVehicle.id)}
               initialTab={detailInitialTab}
-              restrictToTab={detailInitialTab}
+              autoMode={mainTab === "auto"}
+              restrictToTab={mainTab === "auto" ? undefined : detailInitialTab}
               autoOpenForm={detailAutoOpen}
               onAutoOpenHandled={() => setDetailAutoOpen(undefined)}
               onOpenAdapters={() => setShowAdapters(true)}
@@ -1340,13 +1349,13 @@ export default function App() {
                 setDetailAutoOpen(undefined);
               }}
               onOpenFleet={() => (isPro ? setShowFleet(true) : setShowPremium(true))}
-              onOpenRemindersTab={() => completeVehicleAction(openVehicle.id, { kind: "navigate", tab: "scadenze" })}
+              onOpenRemindersTab={() => { setMainTab("auto"); completeVehicleAction(openVehicle.id, { kind: "navigate", tab: "scadenze" }); }}
             />
           </Suspense>
         )}
       </main>
 
-      {!showManageVehicles && (
+      {(
         <BottomTabBar
           active={mainTab}
           onChange={handleMainTabChange}

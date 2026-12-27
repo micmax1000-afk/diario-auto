@@ -87,7 +87,20 @@
     "bodyNone": "Ninguno",
     "carColorTitle": "Color del coche",
     "dualFuelGroup": "Doble alimentación",
-    "errorYear": "Año no válido: comprueba que sea un año real."
+    "errorYear": "Año no válido: comprueba que sea un año real.",
+    "stepOf": "Paso {{step}} de 3",
+    "step1Body": "Tres cosas y listo. El resto puedes añadirlo cuando quieras.",
+    "step2Body": "Detalles opcionales. Sáltalos si no los tienes a mano.",
+    "step3Body": "Aspecto opcional. Mira cómo se verá en Inicio.",
+    "editHint": "Lo importante está abierto. El resto está debajo.",
+    "saveNow": "Guardar ahora",
+    "continue": "Continuar",
+    "skip": "Saltar",
+    "moreCombos": "Otras dobles alimentaciones",
+    "kmHint": "El que lees en el salpicadero. Una estimación también vale.",
+    "sectionEssential": "Esenciales",
+    "sectionDetails": "Detalles opcionales",
+    "sectionLook": "Aspecto"
   },
   "fuelType": {
     "benzina": "Gasolina",
@@ -920,7 +933,8 @@
     "dataQualityHint": "Registra al menos dos repostajes marcados como «lleno» para obtener un consumo medio fiable.",
     "movements": "Repostaje",
     "home": "Inicio",
-    "obd": "OBD"
+    "obd": "OBD",
+    "auto": "Coche"
   },
   "dashboardGarage": {
     "heroLabel": "Tu garaje,",
@@ -1349,7 +1363,9 @@
     "exampleBody": "Estos números son un ejemplo: con tu coche verás gasto del mes, consumo real y coste por km.",
     "consumptionMissing": "Llena el depósito para calcularlo: solo con repostajes parciales aún no se puede saber el consumo.",
     "consumptionMissingCharge": "Carga de nuevo para calcularlo: hace falta una segunda carga con km.",
-    "vehiclePosition": "Vehículo {{current}} de {{total}}: {{name}}"
+    "vehiclePosition": "Vehículo {{current}} de {{total}}: {{name}}",
+    "statsComplete": "Completas",
+    "totalAlways": "Total siempre"
   },
   "addSheet": {
     "open": "Registrar",
@@ -1686,5 +1702,15 @@
     "languageLabel": "Idioma",
     "themeLabel": "Tema",
     "textSizeLabel": "Tamaño del texto"
+  },
+  "auto": {
+    "segmentsLabel": "Secciones del coche",
+    "nextDeadline": "Próximo vencimiento",
+    "nextDeadlineHint": "Toca para marcarlo hecho o aplazarlo",
+    "daysShort": "{{count}} d",
+    "timeline": "Cronología única",
+    "filter": "Filtrar",
+    "filterAll": "Todo",
+    "timelineEmpty": "Nada que mostrar con este filtro."
   }
 }

@@ -47,6 +47,10 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
   const [picker, setPicker] = useState<"brand" | "model" | null>(null);
   const [query, setQuery] = useState("");
   const [confirmSold, setConfirmSold] = useState(false);
+  const [step, setStep] = useState(1);
+  const [openSection, setOpenSection] = useState<1 | 2 | 3>(1);
+  const [showAllCombos, setShowAllCombos] = useState(false);
+  useBackButtonClose(!isEditing && step > 1, () => setStep((v) => Math.max(1, v - 1)));
   useBackButtonClose(picker !== null, () => setPicker(null));
   useBackButtonClose(confirmSold, () => setConfirmSold(false));
 
@@ -90,23 +94,33 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
     updateSelection({ model: value });
   }
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-
-    if (!name.trim()) {
-      setError(t("vehicleForm.errorNameGeneric"));
-      return;
-    }
+  function validateEssential(): boolean {
+    if (!name.trim()) { setError(t("vehicleForm.errorNameGeneric")); return false; }
+    const kmValue = Number(currentKm);
+    if (currentKm.trim() === "" || Number.isNaN(kmValue) || kmValue < 0) { setError(t("vehicleForm.errorKm")); return false; }
+    setError("");
+    return true;
+  }
+  function validateYear(): boolean {
     const yearValue = year.trim() ? Number(year) : undefined;
     if (yearValue !== undefined && (!Number.isInteger(yearValue) || yearValue < 1950 || yearValue > new Date().getFullYear() + 1)) {
       setError(t("vehicleForm.errorYear"));
-      return;
+      return false;
     }
+    setError("");
+    return true;
+  }
+  function goStep(next: number) {
+    if (next > step && step === 1 && !validateEssential()) return;
+    if (next > step && step === 2 && !validateYear()) return;
+    setStep(next);
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!validateEssential() || !validateYear()) return;
+    const yearValue = year.trim() ? Number(year) : undefined;
     const kmValue = Number(currentKm);
-    if (currentKm.trim() === "" || Number.isNaN(kmValue) || kmValue < 0) {
-      setError(t("vehicleForm.errorKm"));
-      return;
-    }
 
     const vehicle: Vehicle = {
       id: initialVehicle?.id ?? generateId(),
@@ -148,6 +162,15 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
         </div>
 
         <form onSubmit={handleSubmit} className="vehicle-form">
+          {!isEditing && (
+            <div className="vform-steps" aria-label={t("vehicleForm.stepOf", { step, defaultValue: "Passo {{step}} di 3" })}>
+              <span>{t("vehicleForm.stepOf", { step, defaultValue: "Passo {{step}} di 3" })}</span>
+              <span className="vform-steps__bars" aria-hidden="true">{[1, 2, 3].map((n) => <i key={n} className={n <= step ? "is-on" : ""} />)}</span>
+              <p>{t(step === 1 ? "vehicleForm.step1Body" : step === 2 ? "vehicleForm.step2Body" : "vehicleForm.step3Body")}</p>
+            </div>
+          )}
+          {isEditing && <p className="vform-edit-hint">{t("vehicleForm.editHint", "Le cose importanti sono aperte. Il resto è qui sotto.")}</p>}
+          {(isEditing || step === 3) && (
           <div
             className={`vform-hero${!photo && !color ? " vform-hero--plain" : ""}`}
             style={photo ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.6)), url(${photo})` } : { backgroundImage: `linear-gradient(135deg, ${shade(shownColor, -0.12)}, ${shade(shownColor, -0.45)})` }}
@@ -165,7 +188,19 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
               </span>
             </span>
           </div>
+          )}
 
+          {(!isEditing && step === 2) && (
+            <p className="vform-summary"><b>{name.trim()}</b><span>{fuelLabel(t, { fuelType, secondFuel })} · {currentKm} km</span></p>
+          )}
+
+          {(isEditing || step === 1) && (<>
+          {isEditing && (
+            <button type="button" className="vform-section-head" aria-expanded={openSection === 1} onClick={() => setOpenSection(1)}>
+              <span>1 · {t("vehicleForm.sectionEssential", "Essenziali")}</span><span aria-hidden="true">{openSection === 1 ? "⌄" : "›"}</span>
+            </button>
+          )}
+          {(!isEditing || openSection === 1) && (<>
           <div className="field-row">
             <div className="field">
               <span className="field__label">{t("vehicleForm.brandOptional")}</span>
@@ -241,44 +276,29 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
             {nameAuto && <small className="vform-auto">✓ {t("vehicleForm.nameAuto")}</small>}
           </div>
 
-          <div className="field-row">
-            <div className="field">
-              <label htmlFor="fuelType">{t("vehicleForm.fuelType")}</label>
-              <select
-                id="fuelType"
-                value={fuelSelectValue(fuelType, secondFuel)}
-                onChange={(e) => {
-                  const p = parseFuelSelect(e.target.value);
-                  setFuelType(p.fuelType);
-                  setSecondFuel(p.secondFuel);
-                }}
-              >
-                {FUEL_TYPES.map((value) => (
-                  <option key={value} value={value}>
-                    {t(`fuelType.${value}`)}
-                  </option>
-                ))}
-                <optgroup label={t("vehicleForm.dualFuelGroup")}>
-                  {FUEL_COMBOS.map((c) => (
-                    <option key={comboValue(c)} value={comboValue(c)}>
-                      {t(`fuelType.${c.first}`)} + {t(`fuelType.${c.second}`)}
-                    </option>
-                  ))}
-                </optgroup>
-              </select>
+          <div className="field">
+            <span className="field__label">{t("vehicleForm.fuelType")}</span>
+            <div className="vform-chips" role="radiogroup" aria-label={t("vehicleForm.fuelType")}>
+              {FUEL_TYPES.map((value) => (
+                <button key={value} type="button" role="radio" aria-checked={fuelSelectValue(fuelType, secondFuel) === value}
+                  className={fuelSelectValue(fuelType, secondFuel) === value ? "is-on" : ""}
+                  onClick={() => { setFuelType(value); setSecondFuel(undefined); }}>
+                  {t(`fuelType.${value}`)}
+                </button>
+              ))}
+              {(showAllCombos ? FUEL_COMBOS : FUEL_COMBOS.slice(0, 1)).map((c) => (
+                <button key={comboValue(c)} type="button" role="radio" aria-checked={fuelSelectValue(fuelType, secondFuel) === comboValue(c)}
+                  className={fuelSelectValue(fuelType, secondFuel) === comboValue(c) ? "is-on" : ""}
+                  onClick={() => { const parsed = parseFuelSelect(comboValue(c)); setFuelType(parsed.fuelType); setSecondFuel(parsed.secondFuel); }}>
+                  {t(`fuelType.${c.first}`)} + {t(`fuelType.${c.second}`)}
+                </button>
+              ))}
             </div>
-
-            <div className="field">
-              <label htmlFor="year">{t("vehicleForm.year")} <small>{t("vehicleForm.optional")}</small></label>
-              <input
-                id="year"
-                type="number"
-                inputMode="numeric"
-                placeholder={t("vehicleForm.yearPlaceholder")}
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-              />
-            </div>
+            {!showAllCombos && (
+              <button type="button" className="dash-link" onClick={() => setShowAllCombos(true)}>
+                {t("vehicleForm.moreCombos", "Altre doppie alimentazioni")} ›
+              </button>
+            )}
           </div>
 
           <div className="field-row">
@@ -294,18 +314,46 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
               />
             </div>
 
+          </div>
+          <small className="vform-hint">{t("vehicleForm.kmHint", "Quelli che leggi sul cruscotto. Va bene anche una stima.")}</small>
+          </>)}
+          </>)}
+
+          {(isEditing || step === 2) && (<>
+          {isEditing && (
+            <button type="button" className="vform-section-head" aria-expanded={openSection === 2} onClick={() => setOpenSection(2)}>
+              <span>2 · {t("vehicleForm.sectionDetails", "Dettagli facoltativi")}</span>
+              <small>{[year || "—", plate].filter(Boolean).join(" · ")}</small>
+              <span aria-hidden="true">{openSection === 2 ? "⌄" : "›"}</span>
+            </button>
+          )}
+          {(!isEditing || openSection === 2) && (<>
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="year">{t("vehicleForm.year")} <small>{t("vehicleForm.optional")}</small></label>
+              <input id="year" type="number" inputMode="numeric" placeholder={t("vehicleForm.yearPlaceholder")} value={year} onChange={(e) => setYear(e.target.value)} />
+            </div>
             <div className="field">
               <label htmlFor="plate">{t("vehicleForm.plate")} <small>{t("vehicleForm.optional")}</small></label>
-              <input
-                id="plate"
-                type="text"
-                placeholder={t("vehicleForm.platePlaceholder")}
-                value={plate}
-                onChange={(e) => setPlate(e.target.value.toUpperCase())}
-              />
+              <input id="plate" type="text" placeholder={t("vehicleForm.platePlaceholder")} value={plate} onChange={(e) => setPlate(e.target.value.toUpperCase())} />
             </div>
           </div>
+          <div className="field">
+            <label htmlFor="notes">{t("vehicleForm.notes")} <small>{t("vehicleForm.optional")}</small></label>
+            <textarea id="notes" placeholder={t("vehicleForm.notesPlaceholder")} value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
+          </div>
+          </>)}
+          </>)}
 
+          {(isEditing || step === 3) && (<>
+          {isEditing && (
+            <button type="button" className="vform-section-head" aria-expanded={openSection === 3} onClick={() => setOpenSection(3)}>
+              <span>3 · {t("vehicleForm.sectionLook", "Aspetto")}</span>
+              <small>{bodyType ? t(`bodyType.${bodyType}`) : ""}</small>
+              <span aria-hidden="true">{openSection === 3 ? "⌄" : "›"}</span>
+            </button>
+          )}
+          {(!isEditing || openSection === 3) && (<>
           <div className="field">
             <span className="vform-title">{t("vehicleForm.colorTitle")}</span>
             <div className="vcolor">
@@ -386,16 +434,8 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
 
           <PhotoPicker id="vehicle-photo" value={photo} onChange={setPhoto} keyPrefix="vehicleForm" aspect={16 / 9} />
 
-          <div className="field">
-            <label htmlFor="notes">{t("vehicleForm.notes")}</label>
-            <textarea
-              id="notes"
-              placeholder={t("vehicleForm.notesPlaceholder")}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={3}
-            />
-          </div>
+          </>)}
+          </>)}
 
           {isEditing && onArchive && initialVehicle && (
             <button type="button" className="vform-sold" onClick={() => setConfirmSold(true)}>
@@ -412,13 +452,28 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
 
           {error && <p className="form-error">{error}</p>}
 
-          <div className="modal__actions">
-            <button type="button" className="btn btn--ghost" onClick={onClose}>
-              {t("vehicleForm.cancel")}
-            </button>
-            <button type="submit" className="btn btn--primary">
-              {isEditing ? t("vehicleForm.saveEdit") : t("vehicleForm.saveNew")}
-            </button>
+          <div className="modal__actions vform-actions">
+            {isEditing ? (
+              <>
+                <button type="button" className="btn btn--ghost" onClick={onClose}>{t("vehicleForm.cancel")}</button>
+                <button type="submit" className="btn btn--primary">{t("vehicleForm.saveEdit")}</button>
+              </>
+            ) : step === 1 ? (
+              <>
+                <button type="submit" className="btn btn--ghost">{t("vehicleForm.saveNow", "Salva ora")}</button>
+                <button type="button" className="btn btn--primary" onClick={() => goStep(2)}>{t("vehicleForm.continue", "Continua")} ›</button>
+              </>
+            ) : step === 2 ? (
+              <>
+                <button type="button" className="btn btn--ghost" onClick={() => setStep(3)}>{t("vehicleForm.skip", "Salta")}</button>
+                <button type="button" className="btn btn--primary" onClick={() => goStep(3)}>{t("vehicleForm.continue", "Continua")} ›</button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="btn btn--ghost" onClick={() => setStep(2)}>‹ {t("detail.back")}</button>
+                <button type="submit" className="btn btn--primary">{t("vehicleForm.saveNew")}</button>
+              </>
+            )}
           </div>
         </form>
       </div>

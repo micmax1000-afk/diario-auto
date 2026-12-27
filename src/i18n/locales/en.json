@@ -87,7 +87,20 @@
     "bodyNone": "None",
     "carColorTitle": "Car color",
     "dualFuelGroup": "Dual fuel",
-    "errorYear": "Invalid year: check it is a real year."
+    "errorYear": "Invalid year: check it is a real year.",
+    "stepOf": "Step {{step}} of 3",
+    "step1Body": "Three things and you are done. Add the rest whenever you like.",
+    "step2Body": "Optional details. Skip them if they are not at hand.",
+    "step3Body": "Optional look. See how it will appear on Home.",
+    "editHint": "The important things are open. The rest is below.",
+    "saveNow": "Save now",
+    "continue": "Continue",
+    "skip": "Skip",
+    "moreCombos": "More dual-fuel options",
+    "kmHint": "The reading on your dashboard. An estimate is fine too.",
+    "sectionEssential": "Essentials",
+    "sectionDetails": "Optional details",
+    "sectionLook": "Look"
   },
   "fuelType": {
     "benzina": "Gasoline",
@@ -920,7 +933,8 @@
     "dataQualityHint": "Log at least two refuels marked as full tank to get a reliable average consumption.",
     "movements": "Refuel",
     "home": "Home",
-    "obd": "OBD"
+    "obd": "OBD",
+    "auto": "Car"
   },
   "dashboardGarage": {
     "heroLabel": "Your garage,",
@@ -1349,7 +1363,9 @@
     "exampleBody": "These numbers are an example: with your car you will see monthly spend, real consumption and cost per km.",
     "consumptionMissing": "Fill up to calculate it: with partial fills only, consumption can't be known yet.",
     "consumptionMissingCharge": "Charge again to calculate it: a second charge with km is needed.",
-    "vehiclePosition": "Vehicle {{current}} of {{total}}: {{name}}"
+    "vehiclePosition": "Vehicle {{current}} of {{total}}: {{name}}",
+    "statsComplete": "Full",
+    "totalAlways": "All-time total"
   },
   "addSheet": {
     "open": "Add record",
@@ -1686,5 +1702,15 @@
     "languageLabel": "Language",
     "themeLabel": "Theme",
     "textSizeLabel": "Text size"
+  },
+  "auto": {
+    "segmentsLabel": "Car sections",
+    "nextDeadline": "Next deadline",
+    "nextDeadlineHint": "Tap to mark it done or postpone it",
+    "daysShort": "{{count}} d",
+    "timeline": "Unified timeline",
+    "filter": "Filter",
+    "filterAll": "All",
+    "timelineEmpty": "Nothing to show for this filter."
   }
 }

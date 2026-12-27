@@ -87,7 +87,20 @@
     "bodyNone": "Nenhum",
     "carColorTitle": "Cor do carro",
     "dualFuelGroup": "Dois combustíveis",
-    "errorYear": "Ano inválido: verifique se é um ano real."
+    "errorYear": "Ano inválido: verifique se é um ano real.",
+    "stepOf": "Passo {{step}} de 3",
+    "step1Body": "Três coisas e terminou. O resto pode adicionar quando quiser.",
+    "step2Body": "Detalhes opcionais. Salte se não os tiver à mão.",
+    "step3Body": "Aspeto opcional. Veja como aparecerá no Início.",
+    "editHint": "O importante está aberto. O resto está abaixo.",
+    "saveNow": "Guardar agora",
+    "continue": "Continuar",
+    "skip": "Saltar",
+    "moreCombos": "Outras alimentações duplas",
+    "kmHint": "O que lê no painel. Uma estimativa também serve.",
+    "sectionEssential": "Essenciais",
+    "sectionDetails": "Detalhes opcionais",
+    "sectionLook": "Aspeto"
   },
   "fuelType": {
     "benzina": "Gasolina",
@@ -920,7 +933,8 @@
     "dataQualityHint": "Registe pelo menos dois reabastecimentos marcados como «cheio» para obter um consumo médio fiável.",
     "movements": "Abastecimento",
     "home": "Início",
-    "obd": "OBD"
+    "obd": "OBD",
+    "auto": "Carro"
   },
   "dashboardGarage": {
     "heroLabel": "A sua garagem,",
@@ -1349,7 +1363,9 @@
     "exampleBody": "Estes números são um exemplo: com o seu carro verá a despesa do mês, o consumo real e o custo por km.",
     "consumptionMissing": "Encha o depósito para calcular: só com abastecimentos parciais ainda não dá para saber o consumo.",
     "consumptionMissingCharge": "Carregue de novo para calcular: é preciso um segundo carregamento com km.",
-    "vehiclePosition": "Veículo {{current}} de {{total}}: {{name}}"
+    "vehiclePosition": "Veículo {{current}} de {{total}}: {{name}}",
+    "statsComplete": "Completas",
+    "totalAlways": "Total sempre"
   },
   "addSheet": {
     "open": "Registar",
@@ -1686,5 +1702,15 @@
     "languageLabel": "Idioma",
     "themeLabel": "Tema",
     "textSizeLabel": "Tamanho do texto"
+  },
+  "auto": {
+    "segmentsLabel": "Secções do carro",
+    "nextDeadline": "Próximo prazo",
+    "nextDeadlineHint": "Toque para marcar como feito ou adiar",
+    "daysShort": "{{count}} d",
+    "timeline": "Cronologia única",
+    "filter": "Filtrar",
+    "filterAll": "Tudo",
+    "timelineEmpty": "Nada para mostrar neste filtro."
   }
 }
