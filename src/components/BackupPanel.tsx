@@ -150,6 +150,7 @@ export default function BackupPanel({ vehicles, fuelEntries, maintenanceEntries,
     if (err instanceof DriveError) {
       if (err.reason === "not_configured") return t("backupPanel.driveNotConfigured");
       if (err.reason === "cancelled") return t("backupPanel.driveCancelled");
+      if (err.reason === "developer_error") return t("backupPanel.driveDeveloperError");
       if (err.reason === "script_failed") return t("backupPanel.driveScriptFailed");
       return t("backupPanel.driveGenericError");
     }

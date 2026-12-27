@@ -447,6 +447,7 @@
     "driveNoBackups": "Aucune sauvegarde trouvée sur Google Drive.",
     "driveNotConfigured": "Cette fonction n'est pas encore active sur cet appareil — le service est en cours de configuration.",
     "driveCancelled": "Accès à Google annulé.",
+    "driveDeveloperError": "Google a refusé la connexion : la signature de cette version de l'app n'est pas enregistrée pour la sauvegarde Drive. Si c'est une version de test (debug), c'est normal et ce n'est pas de ta faute : la version Google Play utilise une autre signature. En attendant, exporte la sauvegarde JSON ci-dessus.",
     "driveScriptFailed": "Impossible de contacter les services Google. Veuillez réessayer.",
     "driveGenericError": "Échec de l'opération sur Google Drive. Veuillez réessayer.",
     "driveHint": "Enregistrez une copie de vos données sur votre Google Drive personnel (dans le dossier privé de l'application, et non dans le reste de votre Drive). Cela peut s'avérer utile si vous changez de téléphone.",

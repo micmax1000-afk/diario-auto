@@ -447,6 +447,7 @@
     "driveNoBackups": "Auf Google Drive wurde kein Backup gefunden.",
     "driveNotConfigured": "Diese Funktion ist auf diesem Gerät noch nicht aktiviert – der Dienst wird gerade eingerichtet.",
     "driveCancelled": "Der Zugriff auf Google wurde abgebrochen.",
+    "driveDeveloperError": "Google hat die Anmeldung abgelehnt: Die Signatur dieser App-Version ist für das Drive-Backup nicht registriert. Bei einer Testversion (Debug) ist das normal und nicht dein Fehler: Die Google-Play-Version nutzt eine andere Signatur. Du kannst oben das JSON-Backup exportieren.",
     "driveScriptFailed": "Die Google-Dienste konnten nicht kontaktiert werden. Bitte versuche es erneut.",
     "driveGenericError": "Der Vorgang auf Google Drive ist fehlgeschlagen. Bitte versuche es erneut.",
     "driveHint": "Speichere eine Kopie deiner Daten auf deinem persönlichen Google Drive (im privaten Ordner der App, nicht im restlichen Drive). Das ist nützlich, wenn du das Handy wechselst.",

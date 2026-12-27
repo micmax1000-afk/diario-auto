@@ -447,6 +447,7 @@
     "driveNoBackups": "Nessun backup trovato su Google Drive.",
     "driveNotConfigured": "Funzione non ancora attiva su questo dispositivo — servizio in configurazione.",
     "driveCancelled": "Accesso a Google annullato.",
+    "driveDeveloperError": "Google ha rifiutato l'accesso: la firma di questa versione dell'app non è registrata per il backup su Drive. Se è una versione di prova (debug) è normale e non è un tuo errore: la versione di Google Play usa un'altra firma. Intanto puoi esportare il backup JSON qui sopra.",
     "driveScriptFailed": "Impossibile contattare i servizi Google. Riprova.",
     "driveGenericError": "Operazione su Google Drive non riuscita. Riprova.",
     "driveHint": "Salva una copia dei tuoi dati sul tuo Google Drive personale (nella cartella privata dell'app, non nel resto del tuo Drive). Utile se cambi telefono.",

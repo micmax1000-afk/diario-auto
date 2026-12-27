@@ -447,6 +447,7 @@
     "driveNoBackups": "Não foi encontrada nenhuma cópia de segurança no Google Drive.",
     "driveNotConfigured": "Esta função ainda não está ativa neste dispositivo — o serviço está em fase de configuração.",
     "driveCancelled": "Acesso ao Google cancelado.",
+    "driveDeveloperError": "O Google recusou o acesso: a assinatura desta versão do app não está registada para o backup no Drive. Se for uma versão de teste (debug), é normal e não é culpa tua: a versão do Google Play usa outra assinatura. Entretanto, exporta o backup JSON acima.",
     "driveScriptFailed": "Não foi possível estabelecer contacto com os serviços do Google. Tente novamente.",
     "driveGenericError": "A operação no Google Drive não foi bem-sucedida. Tente novamente.",
     "driveHint": "Guarde uma cópia dos seus dados no seu Google Drive pessoal (na pasta privada da aplicação, não no resto do seu Drive). Útil se mudar de telemóvel.",

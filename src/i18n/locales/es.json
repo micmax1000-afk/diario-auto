@@ -447,6 +447,7 @@
     "driveNoBackups": "No se ha encontrado ninguna copia de seguridad en Google Drive.",
     "driveNotConfigured": "Esta función aún no está activa en este dispositivo: el servicio se está configurando.",
     "driveCancelled": "Se ha cancelado el acceso a Google.",
+    "driveDeveloperError": "Google ha rechazado el acceso: la firma de esta versión de la app no está registrada para la copia en Drive. Si es una versión de prueba (debug) es normal y no es culpa tuya: la versión de Google Play usa otra firma. Mientras tanto puedes exportar la copia JSON de arriba.",
     "driveScriptFailed": "No se puede establecer conexión con los servicios de Google. Inténtalo de nuevo.",
     "driveGenericError": "La operación en Google Drive no se ha podido realizar. Inténtalo de nuevo.",
     "driveHint": "Guarda una copia de tus datos en tu Google Drive personal (en la carpeta privada de la aplicación, no en el resto de tu Drive). Te resultará útil si cambias de teléfono.",

@@ -447,6 +447,7 @@
     "driveNoBackups": "No backups found on Google Drive.",
     "driveNotConfigured": "This feature is not yet available on this device — the service is currently being configured.",
     "driveCancelled": "Google sign-in cancelled.",
+    "driveDeveloperError": "Google refused sign-in: this app version's signature is not registered for Drive backup. If this is a test (debug) build that is expected and not your fault: the Google Play version uses a different signature. Meanwhile you can export the JSON backup above.",
     "driveScriptFailed": "Unable to contact Google services. Please try again.",
     "driveGenericError": "The operation on Google Drive failed. Please try again.",
     "driveHint": "Save a copy of your data to your personal Google Drive (in the app's private folder, not in the rest of your Drive). This is useful if you switch phones.",

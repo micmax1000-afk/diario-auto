@@ -56,7 +56,6 @@ import UtilitiesScreen from "./components/UtilitiesScreen";
 import BottomTabBar, { type TabId } from "./components/BottomTabBar";
 import VehiclePickerModal from "./components/VehiclePickerModal";
 import LanguagePicker from "./components/LanguagePicker";
-import DisclaimerGate from "./components/DisclaimerGate";
 import FirstStartWizard, { type FirstStartResult } from "./components/FirstStartWizard";
 import RestoreOffer from "./components/RestoreOffer";
 import { getMeta, setMeta } from "./utils/db";
@@ -106,9 +105,9 @@ function LazyFallback() {
   );
 }
 
-// Cambia la versione se il testo delle avvertenze cambia in modo sostanziale: verranno riproposte a tutti.
-const DISCLAIMER_META_KEY = "disclaimer:accepted";
-const DISCLAIMER_VERSION = "v1";
+// Le avvertenze importanti stanno in Impostazioni (sola lettura): niente
+// schermata bloccante al primo avvio. La vecchia chiave
+// "disclaimer:accepted" nei dati esistenti resta inutilizzata, senza danni.
 const GUIDE_META_KEY = "welcome-guide:seen";
 const FIRST_START_META_KEY = "first-start:done";
 const RESTORE_OFFER_KEY = "restore-offer:seen";
@@ -117,7 +116,6 @@ export default function App() {
   const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [disclaimerAccepted, setDisclaimerAccepted] = useState(true);
   const [firstStartDone, setFirstStartDone] = useState(true);
   const [restoreOfferSeen, setRestoreOfferSeen] = useState(true);
   // Scorciatoia scelta tenendo premuta l'icona (diarioauto://shortcut/...), eseguita appena i dati sono pronti.
@@ -289,17 +287,11 @@ export default function App() {
       } catch { /* ordine non leggibile: si usa quello di default */ }
       const seen = await getMeta("onboarding:seen");
       setShowOnboarding(seen !== "true");
-      setDisclaimerAccepted((await getMeta(DISCLAIMER_META_KEY)) === DISCLAIMER_VERSION);
       setFirstStartDone((await getMeta(FIRST_START_META_KEY)) === "true");
       setRestoreOfferSeen((await getMeta(RESTORE_OFFER_KEY)) === "true");
       setLoading(false);
     })();
   }, []);
-
-  async function handleDisclaimerAccepted() {
-    await setMeta(DISCLAIMER_META_KEY, DISCLAIMER_VERSION);
-    setDisclaimerAccepted(true);
-  }
 
   async function handleRestoreOfferDone(restored: boolean) {
     await setMeta(RESTORE_OFFER_KEY, "true");
@@ -915,7 +907,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!pendingShortcut || loading || showOnboarding || !disclaimerAccepted) return;
+    if (!pendingShortcut || loading || showOnboarding) return;
     const action = pendingShortcut;
     setPendingShortcut(null);
     setShowAddSheet(false);
@@ -930,7 +922,7 @@ export default function App() {
     else if (action === "fuel") handleAddAction(electric ? "charge" : "fuel");
     else if (action === "km") handleAddAction("km");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingShortcut, loading, showOnboarding, disclaimerAccepted]);
+  }, [pendingShortcut, loading, showOnboarding]);
 
   function handleAddAction(action: AddAction) {
     const v = currentVehicle;
@@ -1050,10 +1042,6 @@ export default function App() {
 
   if (showOnboarding) {
     return <LanguagePicker onDone={handleLanguagePickerDone} />;
-  }
-
-  if (!disclaimerAccepted) {
-    return <DisclaimerGate onAccept={handleDisclaimerAccepted} />;
   }
 
   // Primo avvio guidato: solo per chi parte da zero (nessun veicolo e nessun

@@ -26,7 +26,7 @@ function loadGisScript(): Promise<void> {
   return gisLoadPromise;
 }
 
-export type DriveErrorReason = "not_configured" | "script_failed" | "cancelled" | "auth_failed" | "network" | "not_signed_in";
+export type DriveErrorReason = "not_configured" | "script_failed" | "cancelled" | "auth_failed" | "network" | "not_signed_in" | "developer_error";
 
 export class DriveError extends Error {
   reason: DriveErrorReason;
@@ -51,7 +51,7 @@ async function getAccessToken(interactive = true): Promise<string> {
       return accessToken;
     } catch (err) {
       const code = (err as { code?: string })?.code;
-      const reason: DriveErrorReason = code === "cancelled" ? "cancelled" : code === "not_signed_in" ? "not_signed_in" : code === "network" ? "network" : "auth_failed";
+      const reason: DriveErrorReason = code === "cancelled" ? "cancelled" : code === "not_signed_in" ? "not_signed_in" : code === "network" ? "network" : code === "developer_error" ? "developer_error" : "auth_failed";
       throw new DriveError(reason, "Autenticazione Google fallita");
     }
   }

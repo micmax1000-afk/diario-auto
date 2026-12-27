@@ -1626,7 +1626,7 @@ body {
 .sheet { padding-bottom: calc(1.2rem + var(--sab)); max-height: 88dvh; }
 .modal { padding-bottom: var(--sab); max-height: 92dvh; }
 .modal form .modal__actions { padding-bottom: calc(0.9rem + var(--sab)); }
-.content { padding-bottom: calc(7rem + var(--sab)); }
+.content { padding-bottom: calc(9.5rem + var(--sab)); }
 
 /* =====================================================================
    Modulo veicolo

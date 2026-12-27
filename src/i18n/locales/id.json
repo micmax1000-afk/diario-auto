@@ -447,6 +447,7 @@
     "driveNoBackups": "Tidak ditemukan cadangan apa pun di Google Drive.",
     "driveNotConfigured": "Fungsi ini belum aktif di perangkat ini — layanan sedang dalam proses konfigurasi.",
     "driveCancelled": "Akses ke Google telah dibatalkan.",
+    "driveDeveloperError": "Google menolak masuk: tanda tangan versi aplikasi ini tidak terdaftar untuk cadangan Drive. Jika ini versi uji (debug), itu normal dan bukan kesalahanmu: versi Google Play memakai tanda tangan lain. Sementara itu, ekspor cadangan JSON di atas.",
     "driveScriptFailed": "Tidak dapat menghubungi layanan Google. Silakan coba lagi.",
     "driveGenericError": "Operasi di Google Drive gagal. Silakan coba lagi.",
     "driveHint": "Simpan salinan data Anda di Google Drive pribadi Anda (di folder pribadi aplikasi, bukan di bagian lain Drive Anda). Berguna jika Anda mengganti ponsel.",

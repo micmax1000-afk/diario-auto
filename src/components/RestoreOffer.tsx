@@ -34,6 +34,7 @@ export default function RestoreOffer({ onRestored, onSkip }: Props) {
 
   function driveError(err: unknown): string {
     if (err instanceof DriveError && err.reason === "cancelled") return t("backupPanel.driveCancelled");
+    if (err instanceof DriveError && err.reason === "developer_error") return t("backupPanel.driveDeveloperError");
     if (err instanceof DriveError && err.reason === "not_configured") return t("backupPanel.driveNotConfigured");
     return t("backupPanel.driveGenericError");
   }

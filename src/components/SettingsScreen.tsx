@@ -8,6 +8,7 @@ import { ACCENTS, getStoredAccent, getStoredTextSize, setAccent, setTextSize, ty
 import { SUPPORTED_LANGUAGES, changeLanguage } from "../i18n";
 import { isGoogleDriveConfigured } from "../services/googleDrive/config";
 import QuickEntryHeader from "./QuickEntryHeader";
+import DisclaimerScreen from "./DisclaimerGate";
 import { PRIVACY_URL, TERMS_URL } from "../utils/links";
 import {
   disableNotifications,
@@ -63,6 +64,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
   const { t, i18n } = useTranslation();
   const { currency, setCurrency, distanceUnit, setDistanceUnit, temperatureUnit, setTemperatureUnit } = useAppSettings();
   const [openRow, setOpenRow] = useState<RowId>(null);
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [notificationsOn, setNotificationsOn] = useState(() => notificationsShownAsOn());
   const [notificationMsg, setNotificationMsg] = useState<string | null>(null);
   const [notificationBusy, setNotificationBusy] = useState(false);
@@ -92,6 +94,10 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
 
   function toggleRow(row: RowId) {
     setOpenRow((prev) => (prev === row ? null : row));
+  }
+
+  if (showDisclaimer) {
+    return <DisclaimerScreen onBack={() => setShowDisclaimer(false)} />;
   }
 
   return (
@@ -304,6 +310,15 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
           </span>
           <span className="settings-row__chevron">↗</span>
         </a>
+
+        {/* Avvertenze importanti (sola lettura) */}
+        <div className="settings-row" onClick={() => setShowDisclaimer(true)} role="button" tabIndex={0}>
+          <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.info} /></svg></span>
+          <span className="settings-row__text">
+            <span className="settings-row__label">{t("disclaimer.title")}</span>
+          </span>
+          <span className="settings-row__chevron">›</span>
+        </div>
 
         {/* Info */}
         <div className="settings-row settings-row--static">

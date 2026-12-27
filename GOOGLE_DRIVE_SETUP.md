@@ -35,6 +35,14 @@ Il permesso `drive.file` è il più limitato possibile: l'app vede **solo i file
 Servono due impronte, perché l'app ha due firme diverse:
 
 **a) Build di debug (il tuo APK di prova):**
+
+> Attenzione: l'APK debug prodotto da GitHub Actions **non** ha una firma
+> stabile: ogni run usa un keystore di debug nuovo del runner, quindi la sua
+> SHA-1 cambia a ogni build e non si può registrare una volta per tutte.
+> Per provare Drive da un APK di prova serve firmarlo con una chiave stabile
+> (es. la chiave di caricamento) e registrare la SHA-1 di quella chiave come
+> client Android aggiuntivo; in alternativa prova dalla versione Play
+> (anche traccia interna), che usa la firma Play del punto (b).
 ```bash
 keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA1
 ```
