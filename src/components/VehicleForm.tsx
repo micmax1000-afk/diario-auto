@@ -196,7 +196,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
 
           {(isEditing || step === 1) && (<>
           {isEditing && (
-            <button type="button" className="vform-section-head" aria-expanded={openSection === 1} onClick={() => setOpenSection(1)}>
+            <button type="button" className="utilities__row vform-section-head" aria-expanded={openSection === 1} onClick={() => setOpenSection(1)}>
               <span>1 · {t("vehicleForm.sectionEssential", "Essenziali")}</span><span aria-hidden="true">{openSection === 1 ? "⌄" : "›"}</span>
             </button>
           )}
@@ -278,17 +278,17 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
 
           <div className="field">
             <span className="field__label">{t("vehicleForm.fuelType")}</span>
-            <div className="vform-chips" role="radiogroup" aria-label={t("vehicleForm.fuelType")}>
+            <div className="first-start__chips vform-chips" role="radiogroup" aria-label={t("vehicleForm.fuelType")}>
               {FUEL_TYPES.map((value) => (
                 <button key={value} type="button" role="radio" aria-checked={fuelSelectValue(fuelType, secondFuel) === value}
-                  className={fuelSelectValue(fuelType, secondFuel) === value ? "is-on" : ""}
+                  className={`first-start__chip${fuelSelectValue(fuelType, secondFuel) === value ? " is-on" : ""}`}
                   onClick={() => { setFuelType(value); setSecondFuel(undefined); }}>
                   {t(`fuelType.${value}`)}
                 </button>
               ))}
               {(showAllCombos ? FUEL_COMBOS : FUEL_COMBOS.slice(0, 1)).map((c) => (
                 <button key={comboValue(c)} type="button" role="radio" aria-checked={fuelSelectValue(fuelType, secondFuel) === comboValue(c)}
-                  className={fuelSelectValue(fuelType, secondFuel) === comboValue(c) ? "is-on" : ""}
+                  className={`first-start__chip${fuelSelectValue(fuelType, secondFuel) === comboValue(c) ? " is-on" : ""}`}
                   onClick={() => { const parsed = parseFuelSelect(comboValue(c)); setFuelType(parsed.fuelType); setSecondFuel(parsed.secondFuel); }}>
                   {t(`fuelType.${c.first}`)} + {t(`fuelType.${c.second}`)}
                 </button>
@@ -321,7 +321,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
 
           {(isEditing || step === 2) && (<>
           {isEditing && (
-            <button type="button" className="vform-section-head" aria-expanded={openSection === 2} onClick={() => setOpenSection(2)}>
+            <button type="button" className="utilities__row vform-section-head" aria-expanded={openSection === 2} onClick={() => setOpenSection(2)}>
               <span>2 · {t("vehicleForm.sectionDetails", "Dettagli facoltativi")}</span>
               <small>{[year || "—", plate].filter(Boolean).join(" · ")}</small>
               <span aria-hidden="true">{openSection === 2 ? "⌄" : "›"}</span>
@@ -347,7 +347,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
 
           {(isEditing || step === 3) && (<>
           {isEditing && (
-            <button type="button" className="vform-section-head" aria-expanded={openSection === 3} onClick={() => setOpenSection(3)}>
+            <button type="button" className="utilities__row vform-section-head" aria-expanded={openSection === 3} onClick={() => setOpenSection(3)}>
               <span>3 · {t("vehicleForm.sectionLook", "Aspetto")}</span>
               <small>{bodyType ? t(`bodyType.${bodyType}`) : ""}</small>
               <span aria-hidden="true">{openSection === 3 ? "⌄" : "›"}</span>
