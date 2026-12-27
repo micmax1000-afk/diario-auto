@@ -1616,5 +1616,10 @@
     "dueDate": "Due date",
     "reminderOptional": "Optional: you can add it later from the Deadlines screen.",
     "finish": "Start"
+  },
+  "voiceEntry": {
+    "expense": "Expense",
+    "reminder": "Deadline",
+    "dueDate": "Date"
   }
 }

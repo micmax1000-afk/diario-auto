@@ -1616,5 +1616,10 @@
     "dueDate": "Fälligkeitsdatum",
     "reminderOptional": "Optional: Du kannst ihn später unter Termine hinzufügen.",
     "finish": "Starten"
+  },
+  "voiceEntry": {
+    "expense": "Ausgabe",
+    "reminder": "Termin",
+    "dueDate": "Datum"
   }
 }

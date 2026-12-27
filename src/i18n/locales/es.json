@@ -1616,5 +1616,10 @@
     "dueDate": "Fecha de vencimiento",
     "reminderOptional": "Opcional: puedes añadirlo después desde Vencimientos.",
     "finish": "Empezar"
+  },
+  "voiceEntry": {
+    "expense": "Gasto",
+    "reminder": "Vencimiento",
+    "dueDate": "Fecha"
   }
 }

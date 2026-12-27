@@ -1394,6 +1394,28 @@ export default function App() {
           vehicles={activeOrderedVehicles}
           currentVehicleId={voiceFuelVehicleId}
           onClose={() => setVoiceFuelVehicleId(null)}
+          onSaveEntry={(vehicleId, entry) => {
+            setVoiceFuelVehicleId(null);
+            if (entry.kind === "expense") {
+              void handleAddExpense({
+                id: generateId(),
+                vehicleId,
+                date: new Date().toISOString(),
+                category: entry.category,
+                description: entry.description,
+                amount: entry.amount,
+              });
+            } else {
+              void handleAddReminder({
+                id: generateId(),
+                vehicleId,
+                label: entry.label,
+                type: "data",
+                dueDate: entry.dueDate,
+                completed: false,
+              });
+            }
+          }}
           onContinue={(vehicleId, data, kind) => {
             setVoiceFuelVehicleId(null);
             if (kind === "charge") {

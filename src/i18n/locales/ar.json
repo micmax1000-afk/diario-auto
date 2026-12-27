@@ -1628,5 +1628,10 @@
     "dueDate": "تاريخ الاستحقاق",
     "reminderOptional": "اختياري: يمكنك إضافته لاحقًا من شاشة المواعيد.",
     "finish": "ابدأ"
+  },
+  "voiceEntry": {
+    "expense": "مصروف",
+    "reminder": "موعد",
+    "dueDate": "التاريخ"
   }
 }

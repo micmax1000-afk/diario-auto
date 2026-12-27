@@ -1616,5 +1616,10 @@
     "dueDate": "Data di scadenza",
     "reminderOptional": "Facoltativa: puoi aggiungerla dopo, dalla schermata Scadenze.",
     "finish": "Inizia"
+  },
+  "voiceEntry": {
+    "expense": "Spesa",
+    "reminder": "Scadenza",
+    "dueDate": "Data"
   }
 }

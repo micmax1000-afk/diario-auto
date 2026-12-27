@@ -1613,5 +1613,10 @@
     "dueDate": "Tanggal tenggat",
     "reminderOptional": "Opsional: Anda dapat menambahkannya nanti dari layar Tenggat.",
     "finish": "Mulai"
+  },
+  "voiceEntry": {
+    "expense": "Pengeluaran",
+    "reminder": "Tenggat",
+    "dueDate": "Tanggal"
   }
 }

@@ -1616,5 +1616,10 @@
     "dueDate": "Date d'échéance",
     "reminderOptional": "Facultatif : vous pourrez l'ajouter plus tard depuis Échéances.",
     "finish": "Commencer"
+  },
+  "voiceEntry": {
+    "expense": "Dépense",
+    "reminder": "Échéance",
+    "dueDate": "Date"
   }
 }
