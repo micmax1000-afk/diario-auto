@@ -97,6 +97,11 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
       setError(t("vehicleForm.errorNameGeneric"));
       return;
     }
+    const yearValue = year.trim() ? Number(year) : undefined;
+    if (yearValue !== undefined && (!Number.isInteger(yearValue) || yearValue < 1950 || yearValue > new Date().getFullYear() + 1)) {
+      setError(t("vehicleForm.errorYear"));
+      return;
+    }
     const kmValue = Number(currentKm);
     if (currentKm.trim() === "" || Number.isNaN(kmValue) || kmValue < 0) {
       setError(t("vehicleForm.errorKm"));
@@ -110,7 +115,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
       fuelType,
       secondFuel,
       currentKm: Math.round(kmValue),
-      year: year.trim() ? Number(year) : undefined,
+      year: yearValue,
       notes: notes.trim() || undefined,
       photo: photo ?? undefined,
       color,
@@ -264,7 +269,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
             </div>
 
             <div className="field">
-              <label htmlFor="year">{t("vehicleForm.year")}</label>
+              <label htmlFor="year">{t("vehicleForm.year")} <small>{t("vehicleForm.optional")}</small></label>
               <input
                 id="year"
                 type="number"
@@ -290,7 +295,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
             </div>
 
             <div className="field">
-              <label htmlFor="plate">{t("vehicleForm.plate")}</label>
+              <label htmlFor="plate">{t("vehicleForm.plate")} <small>{t("vehicleForm.optional")}</small></label>
               <input
                 id="plate"
                 type="text"

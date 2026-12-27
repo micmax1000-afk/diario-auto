@@ -320,3 +320,22 @@ export function suspectMissedFill(entries: Pick<FuelEntry, "km">[], newKm: numbe
   const gap = newKm - kms[kms.length - 1];
   return median > 0 && gap >= median * 1.8 && gap >= 300 ? gap : null;
 }
+
+/** Km percorsi in un mese (AAAA-MM): lettura più alta del mese meno la più alta dei mesi precedenti. */
+export function kmDrivenInMonth(readings: { date: string; km: number }[], month: string): number | null {
+  let inMonth = -Infinity;
+  let before = -Infinity;
+  for (const r of readings) {
+    const key = r.date.slice(0, 7);
+    if (key === month) inMonth = Math.max(inMonth, r.km);
+    else if (key < month) before = Math.max(before, r.km);
+  }
+  if (!Number.isFinite(inMonth) || !Number.isFinite(before) || inMonth <= before) return null;
+  return inMonth - before;
+}
+
+/** Costo al km di un mese: spesa del mese / km percorsi nel mese (come Statistiche). */
+export function monthCostPerKm(monthSpend: number, readings: { date: string; km: number }[], month: string): number | null {
+  const km = kmDrivenInMonth(readings, month);
+  return km && km > 0 ? monthSpend / km : null;
+}

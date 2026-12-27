@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import type { FuelEntry } from "../../types";
-import { averageConsumption, averageElectricConsumption, calculateConsumption, calculateElectricConsumption, calculateVehicleCosts, isReminderDue, mainFuelSource } from "../calculations";
+import { averageConsumption, averageElectricConsumption, calculateConsumption, calculateElectricConsumption, calculateVehicleCosts, isReminderDue, mainFuelSource, kmDrivenInMonth, monthCostPerKm } from "../calculations";
 
 let n = 0;
 function fuel(km: number, liters: number, fullTank: boolean, totalCost = liters * 2, source: FuelEntry["source"] = "benzina"): FuelEntry {
@@ -146,5 +146,25 @@ describe("auto a GPL con qualche pieno di benzina", () => {
     expect(mainFuelSource("benzina")).toBeUndefined();
     expect(mainFuelSource("diesel")).toBeUndefined();
     expect(mainFuelSource("metano")).toBe("metano");
+  });
+});
+
+describe("costo al km del mese (Home = Statistiche)", () => {
+  const readings = [
+    { date: "2026-11-20", km: 209735 },
+    { date: "2026-12-21", km: 210859 },
+    { date: "2026-12-26", km: 211169 },
+  ];
+  it("km percorsi nel mese dalla lettura precedente", () => {
+    expect(kmDrivenInMonth(readings, "2026-12")).toBe(1434);
+  });
+  it("esempio utente: 141,85 / 1434 km = 0,099", () => {
+    expect(monthCostPerKm(141.85, readings, "2026-12")).toBeCloseTo(0.099, 3);
+  });
+  it("esempio utente totale: 351,85 / 2264 km = 0,155", () => {
+    expect(351.85 / 2264).toBeCloseTo(0.155, 3);
+  });
+  it("senza lettura precedente nessun costo inventato", () => {
+    expect(monthCostPerKm(100, [{ date: "2026-12-01", km: 1000 }], "2026-12")).toBeNull();
   });
 });

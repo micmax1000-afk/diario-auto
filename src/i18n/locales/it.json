@@ -86,7 +86,8 @@
     "bodyTypeHint": "Scegli il tipo per vedere l'immagine dell'auto.",
     "bodyNone": "Nessuno",
     "carColorTitle": "Colore auto",
-    "dualFuelGroup": "Doppia alimentazione"
+    "dualFuelGroup": "Doppia alimentazione",
+    "errorYear": "Anno non valido: controlla che sia un anno reale."
   },
   "fuelType": {
     "benzina": "Benzina",
@@ -973,7 +974,8 @@
     "refuelCount_one": "{{count}} rifornimento",
     "refuelCount_other": "{{count}} rifornimenti",
     "chargeCount_one": "{{count}} ricarica",
-    "chargeCount_other": "{{count}} ricariche"
+    "chargeCount_other": "{{count}} ricariche",
+    "reorder": "Riordina veicoli"
   },
   "premium": {
     "title": "Diario Auto Premium",
@@ -1327,7 +1329,9 @@
     "partialFill": "Rifornimento parziale",
     "charge": "Ricarica",
     "exampleBadge": "Esempio",
-    "exampleBody": "Questi numeri sono un esempio: con la tua auto vedrai spesa del mese, consumo reale e costo al km."
+    "exampleBody": "Questi numeri sono un esempio: con la tua auto vedrai spesa del mese, consumo reale e costo al km.",
+    "consumptionMissing": "Fai un pieno per calcolarlo: con soli rifornimenti parziali il consumo non si può ancora sapere.",
+    "consumptionMissingCharge": "Ricarica di nuovo per calcolarlo: serve una seconda ricarica con i km."
   },
   "addSheet": {
     "open": "Registra",

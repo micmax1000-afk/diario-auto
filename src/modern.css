@@ -696,16 +696,14 @@ body {
 /* Riordino veicoli nella gestione */
 .vehicle-grid__item { position: relative; }
 .vehicle-grid__move {
-  position: absolute;
-  top: -10px;
-  right: 1rem;
-  z-index: 1;
   display: flex;
-  gap: 4px;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 .vehicle-grid__move button {
-  width: 30px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: 9px;
   background: var(--surface-alt);
@@ -714,7 +712,7 @@ body {
   cursor: pointer;
   box-shadow: var(--shadow-card);
 }
-.vehicle-grid__move button:disabled { opacity: 0.35; cursor: default; }
+.vehicle-grid__move button:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
 
 /* =====================================================================
    Tappa 2: schermate del veicolo
@@ -2369,3 +2367,12 @@ body { font-size: 0.9375rem; }
 .whats-new__list { margin: 0.6rem 0 1.1rem; padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.55rem; }
 .whats-new__ok { width: 100%; min-height: 48px; }
 .list-show-more { width: 100%; min-height: 48px; margin-top: 0.7rem; }
+
+/* Badge km pulito: le frecce di riordino stanno in una riga separata sotto la scheda. */
+.vehicle-card__stamp { inset-inline-end: 1rem; right: auto; }
+.vehicle-card__header { padding-inline-end: 3.5rem; }
+/* Foglio veicolo: il footer sticky non copre colori/foto, fine contenuto raggiungibile. */
+.modal .vehicle-form { padding-bottom: 1rem; scroll-padding-bottom: 6rem; }
+.modal form .modal__actions { margin-top: 1rem; }
+/* Nota consumo mancante sotto i KPI Home/Statistiche */
+.home-kpi-note, .stotal__note { margin: 0.5rem 0.15rem 0; font-size: 0.82rem; color: var(--text-muted); }

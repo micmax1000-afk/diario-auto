@@ -86,7 +86,8 @@
     "bodyTypeHint": "कार की तस्वीर दिखाने के लिए एक प्रकार चुनें।",
     "bodyNone": "कोई नहीं",
     "carColorTitle": "कार का रंग",
-    "dualFuelGroup": "दोहरा ईंधन"
+    "dualFuelGroup": "दोहरा ईंधन",
+    "errorYear": "अमान्य वर्ष: जाँचें कि यह वास्तविक वर्ष है।"
   },
   "fuelType": {
     "benzina": "पेट्रोल",
@@ -973,7 +974,8 @@
     "refuelCount_one": "{{count}} ईंधन भराई",
     "refuelCount_other": "{{count}} ईंधन भराई",
     "chargeCount_one": "{{count}} चार्जिंग",
-    "chargeCount_other": "{{count}} चार्जिंग"
+    "chargeCount_other": "{{count}} चार्जिंग",
+    "reorder": "वाहन पुनः क्रमबद्ध करें"
   },
   "premium": {
     "title": "Diario Auto Premium",
@@ -1327,7 +1329,9 @@
     "partialFill": "आंशिक ईंधन",
     "charge": "चार्जिंग",
     "exampleBadge": "उदाहरण",
-    "exampleBody": "ये संख्याएँ उदाहरण हैं: आपकी कार के साथ आप महीने का खर्च, वास्तविक खपत और प्रति km लागत देखेंगे।"
+    "exampleBody": "ये संख्याएँ उदाहरण हैं: आपकी कार के साथ आप महीने का खर्च, वास्तविक खपत और प्रति km लागत देखेंगे।",
+    "consumptionMissing": "गणना के लिए टैंक पूरा भरें: केवल आंशिक भरने से खपत अभी नहीं जानी जा सकती।",
+    "consumptionMissingCharge": "गणना के लिए फिर चार्ज करें: km के साथ दूसरा चार्ज चाहिए।"
   },
   "addSheet": {
     "open": "दर्ज करें",

@@ -1155,12 +1155,6 @@ export default function App() {
                 {activeOrderedVehicles
                   .map((v, index) => (
                     <div key={v.id} className="vehicle-grid__item">
-                      {activeOrderedVehicles.length > 1 && (
-                        <span className="vehicle-grid__move">
-                          <button type="button" disabled={index === 0} onClick={() => moveVehicle(v.id, -1)} aria-label={t("dashboardGarage.moveUp", "Sposta su")}>▲</button>
-                          <button type="button" disabled={index === activeOrderedVehicles.length - 1} onClick={() => moveVehicle(v.id, 1)} aria-label={t("dashboardGarage.moveDown", "Sposta giù")}>▼</button>
-                        </span>
-                      )}
                       {hasUrgentReminder(v.id, v.currentKm) && (
                         <span className="vehicle-grid__alert" title={t("vehicles.urgentReminderTitle")}>
                           ⚠ {urgentRemindersCount(v.id, v.currentKm)}
@@ -1176,6 +1170,12 @@ export default function App() {
                         onQuickKm={(id) => setQuickKmVehicle(vehicles.find((veh) => veh.id === id) ?? null)}
                         onDelete={handleArchiveVehicle}
                       />
+                      {activeOrderedVehicles.length > 1 && (
+                        <div className="vehicle-grid__move" role="group" aria-label={t("dashboardGarage.reorder", "Riordina veicoli")}>
+                          <button type="button" disabled={index === 0} onClick={() => moveVehicle(v.id, -1)} aria-label={t("dashboardGarage.moveUp", "Sposta su")}>↑</button>
+                          <button type="button" disabled={index === activeOrderedVehicles.length - 1} onClick={() => moveVehicle(v.id, 1)} aria-label={t("dashboardGarage.moveDown", "Sposta giù")}>↓</button>
+                        </div>
+                      )}
                     </div>
                   ))}
               </div>

@@ -86,7 +86,8 @@
     "bodyTypeHint": "Pick a type to show a picture of the car.",
     "bodyNone": "None",
     "carColorTitle": "Car color",
-    "dualFuelGroup": "Dual fuel"
+    "dualFuelGroup": "Dual fuel",
+    "errorYear": "Invalid year: check it is a real year."
   },
   "fuelType": {
     "benzina": "Gasoline",
@@ -973,7 +974,8 @@
     "refuelCount_one": "{{count}} refuel",
     "refuelCount_other": "{{count}} refuels",
     "chargeCount_one": "{{count}} charge",
-    "chargeCount_other": "{{count}} charges"
+    "chargeCount_other": "{{count}} charges",
+    "reorder": "Reorder vehicles"
   },
   "premium": {
     "title": "Diario Auto Premium",
@@ -1327,7 +1329,9 @@
     "partialFill": "Partial refuel",
     "charge": "Charge",
     "exampleBadge": "Example",
-    "exampleBody": "These numbers are an example: with your car you will see monthly spend, real consumption and cost per km."
+    "exampleBody": "These numbers are an example: with your car you will see monthly spend, real consumption and cost per km.",
+    "consumptionMissing": "Fill up to calculate it: with partial fills only, consumption can't be known yet.",
+    "consumptionMissingCharge": "Charge again to calculate it: a second charge with km is needed."
   },
   "addSheet": {
     "open": "Add record",

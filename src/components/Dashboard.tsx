@@ -17,6 +17,7 @@ import {
   consumptionAlert,
   consumptionUnit,
   quantityUnit,
+  monthCostPerKm,
 } from "../utils/calculations";
 import { getMeta, setMeta } from "../utils/db";
 import { isoToLocalDate, localMonthString } from "../utils/dates";
@@ -41,8 +42,6 @@ interface Props {
   onOpenActivity: (vehicleId: string, kind: ActivityKind) => void;
   onOpenSettings: () => void;
 }
-
-const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 export default function Dashboard({
   vehicles,
@@ -183,11 +182,9 @@ export default function Dashboard({
     ? null
     : consumptionAlert(vehicleConsumptionPoints(vFuel, current).filter((p) => !mainFuelSource(current.fuelType) || p.source === mainFuelSource(current.fuelType)));
   const alertKey = `consumption-alert-${current.id}`;
-  const yearAgo = Date.now() - YEAR_MS;
-  const inYear = (d: string) => new Date(d).getTime() >= yearAgo;
-  const yearKms = [...vFuel, ...vCharge].filter((e) => inYear(e.date)).map((e) => e.km);
-  const yearKm = yearKms.length > 1 ? Math.max(...yearKms) - Math.min(...yearKms) : 0;
-  const costPerKm = yearKm > 0 ? sum(allCosts, inYear) / yearKm : null;
+  // Costo/km dello stesso mese della spesa mostrata accanto (come Statistiche).
+  const costPerKm = monthCostPerKm(monthSpend, [...vFuel, ...vCharge, ...vMaint], ym);
+  const consumptionMissing = per100 === null && (vFuel.length > 0 || vCharge.length > 0);
   const monthName = new Date().toLocaleDateString(locale, { month: "long" });
 
   // ---- Attività recente ----
@@ -309,9 +306,10 @@ export default function Dashboard({
         </span>
         <span className="home-kpi">
           <span className="home-kpi__label">{t("home.costPerKm")}</span>
-          <b>{costPerKm !== null ? formatMoney(costPerKm, 2) : "–"}</b>
+          <b>{costPerKm !== null ? formatMoney(costPerKm, 3) : "–"}</b>
         </span>
       </button>
+      {consumptionMissing && <p className="home-kpi-note">{t(electric ? "home.consumptionMissingCharge" : "home.consumptionMissing")}</p>}
 
       <div className="home-sect">
         <h2>{t("home.upcoming")}</h2>
