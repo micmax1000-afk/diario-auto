@@ -44,6 +44,8 @@ export default function FuelChargeList({
   const locale = getNumberLocale(i18n.language);
   const [filter, setFilter] = useState<Filter>("all");
   const [period, setPeriod] = useState<Period>("12m");
+  // Anni di storico: si disegnano le prime 100 voci, il resto a richiesta.
+  const [visibleCount, setVisibleCount] = useState(100);
 
   const rows: Row[] = [
     ...fuelEntries.map((entry): Row => ({ kind: "fuel", entry })),
@@ -202,7 +204,7 @@ export default function FuelChargeList({
       )}
 
       <div className="fc-list__items">
-        {groupByMonth(periodFilteredRows, (r) => r.entry.date, locale).map((group) => (
+        {groupByMonth(periodFilteredRows.slice(0, visibleCount), (r) => r.entry.date, locale).map((group) => (
           <section key={group.key} className="fc-month">
             <div className="fc-month__head">
               <span className="fc-month__label">{group.label}</span>
@@ -255,6 +257,11 @@ export default function FuelChargeList({
           </section>
         ))}
       </div>
+      {periodFilteredRows.length > visibleCount && (
+        <button type="button" className="btn btn--ghost list-show-more" onClick={() => setVisibleCount((n) => n + 100)}>
+          {t("common.showMore", { count: periodFilteredRows.length - visibleCount })}
+        </button>
+      )}
     </div>
   );
 }

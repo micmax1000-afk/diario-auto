@@ -220,7 +220,8 @@
     "menu": "القائمة",
     "notifications": "الإشعارات",
     "delete": "حذف",
-    "tapToEdit": "اضغط للتعديل"
+    "tapToEdit": "اضغط للتعديل",
+    "showMore": "إظهار المزيد ({{count}})"
   },
   "backup": {
     "title": "النسخ الاحتياطي والتصدير"

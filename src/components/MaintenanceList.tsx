@@ -15,6 +15,7 @@ export default function MaintenanceList({ entries, onEdit }: Props) {
   const { t, i18n } = useTranslation();
   const { formatMoney, distanceUnit } = useAppSettings();
   const [zoomPhoto, setZoomPhoto] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(100);
   const sorted = [...entries].sort((a, b) => b.km - a.km);
 
   if (entries.length === 0) {
@@ -31,7 +32,7 @@ export default function MaintenanceList({ entries, onEdit }: Props) {
   return (
     <div>
       <div className="mlist">
-        {sorted.map((entry) => {
+        {sorted.slice(0, visibleCount).map((entry) => {
           const title = t(`maintenanceCategory.${entry.category}`);
           const sub = [
             entry.description,
@@ -86,6 +87,12 @@ export default function MaintenanceList({ entries, onEdit }: Props) {
           );
         })}
       </div>
+
+      {sorted.length > visibleCount && (
+        <button type="button" className="btn btn--ghost list-show-more" onClick={() => setVisibleCount((n) => n + 100)}>
+          {t("common.showMore", { count: sorted.length - visibleCount })}
+        </button>
+      )}
 
       {zoomPhoto && (
         <div className="modal-overlay" onClick={() => setZoomPhoto(null)}>

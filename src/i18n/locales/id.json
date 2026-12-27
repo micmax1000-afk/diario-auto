@@ -220,7 +220,8 @@
     "menu": "Menu",
     "notifications": "Notifikasi",
     "delete": "Hapus",
-    "tapToEdit": "Ketuk untuk mengubah"
+    "tapToEdit": "Ketuk untuk mengubah",
+    "showMore": "Tampilkan lagi ({{count}})"
   },
   "backup": {
     "title": "Pencadangan dan ekspor"

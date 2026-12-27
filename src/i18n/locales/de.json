@@ -220,7 +220,8 @@
     "menu": "Menü",
     "notifications": "Benachrichtigungen",
     "delete": "Löschen",
-    "tapToEdit": "Zum Bearbeiten tippen"
+    "tapToEdit": "Zum Bearbeiten tippen",
+    "showMore": "Mehr anzeigen ({{count}})"
   },
   "backup": {
     "title": "Sicherung und Export"

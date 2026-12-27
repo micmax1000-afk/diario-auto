@@ -220,7 +220,8 @@
     "menu": "Menú",
     "notifications": "Notificaciones",
     "delete": "Eliminar",
-    "tapToEdit": "Toca para editar"
+    "tapToEdit": "Toca para editar",
+    "showMore": "Mostrar más ({{count}})"
   },
   "backup": {
     "title": "Copias de seguridad y exportación"
