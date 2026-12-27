@@ -141,6 +141,16 @@ export default function Dashboard({
             {t("home.welcomeCta")}
           </button>
         </section>
+        {/* Anteprima dichiarata: così si capisce cosa mostrerà la Home con i propri dati. */}
+        <section className="home-example" aria-label={t("home.exampleBadge")}>
+          <span className="home-example__badge">{t("home.exampleBadge")}</span>
+          <div className="home-example__nums">
+            <span>{t("home.thisMonth")}<b>{formatMoney(132, 0)}</b></span>
+            <span>{t("home.consumption")}<b>6,4 <small>l/100</small></b></span>
+            <span>{t("home.costPerKm")}<b>{formatMoney(0.21, 2)}</b></span>
+          </div>
+          <p className="home-empty">{t("home.exampleBody")}</p>
+        </section>
       </div>
     );
   }

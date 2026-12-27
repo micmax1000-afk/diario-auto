@@ -2299,3 +2299,19 @@ body {
 .utilities__row > span:first-child { flex: 1; min-width: 0; }
 .add-sheet__tile { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
 .voice-chip--tap { border: 2px solid var(--warn, #d97706); font: inherit; text-align: start; cursor: pointer; }
+
+/* Primo avvio guidato (3 passi) */
+.first-start__count { color: var(--text-muted); font-size: 0.85rem; font-weight: 650; }
+.first-start__body { align-items: stretch; text-align: start; }
+.first-start__field { margin-top: 1.2rem; }
+.first-start__field input { width: 100%; font-size: 1.05rem; padding: 0.8rem 0.9rem; border-radius: 14px; }
+.first-start__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.first-start__chip { border: 2px solid transparent; border-radius: 999px; padding: 0.55rem 1rem; background: var(--surface-alt); color: var(--text); font: inherit; font-weight: 650; cursor: pointer; }
+.first-start__chip.is-on { border-color: var(--amber); background: var(--amber-soft); }
+.first-start__hint { margin-top: 0.8rem; font-size: 0.85rem; }
+/* Home d'esempio (nessun veicolo): numeri dichiarati come esempio */
+.home-example { margin: 1rem; padding: 1rem; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-card); }
+.home-example__badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); font-size: 0.75rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.04em; }
+.home-example__nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.9rem 0; }
+.home-example__nums span { display: flex; flex-direction: column; gap: 0.15rem; color: var(--text-muted); font-size: 0.78rem; }
+.home-example__nums b { color: var(--text); font-size: 1.05rem; }

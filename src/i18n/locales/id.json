@@ -1309,7 +1309,9 @@
     "recentEmpty": "Belum ada catatan. Ketuk + untuk mulai.",
     "fullTank": "Tangki penuh",
     "partialFill": "Pengisian sebagian",
-    "charge": "Pengisian daya"
+    "charge": "Pengisian daya",
+    "exampleBadge": "Contoh",
+    "exampleBody": "Angka ini adalah contoh: dengan mobil Anda, Anda akan melihat pengeluaran bulan ini, konsumsi nyata, dan biaya per km."
   },
   "addSheet": {
     "open": "Catat",
@@ -1598,5 +1600,17 @@
     "verde": "Hijau",
     "blu": "Biru",
     "viola": "Ungu"
+  },
+  "firstStart": {
+    "stepOf": "Langkah {{step}} dari {{total}}",
+    "step1Title": "Mobil Anda",
+    "step1Body": "Nama dan jenis bahan bakar cukup untuk memulai; tambahkan sisanya kapan saja.",
+    "step2Title": "Berapa km?",
+    "step2Body": "Odometer saat ini: diperlukan untuk konsumsi dan tenggat.",
+    "step3Title": "Tenggat pertama",
+    "step3Body": "Inspeksi, pajak, atau asuransi: kami akan mengingatkan sebelum berakhir.",
+    "dueDate": "Tanggal tenggat",
+    "reminderOptional": "Opsional: Anda dapat menambahkannya nanti dari layar Tenggat.",
+    "finish": "Mulai"
   }
 }

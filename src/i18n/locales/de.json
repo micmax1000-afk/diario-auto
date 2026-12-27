@@ -1312,7 +1312,9 @@
     "recentEmpty": "Noch keine Einträge. Tippe auf +, um zu starten.",
     "fullTank": "Volltanken",
     "partialFill": "Teiltankung",
-    "charge": "Ladevorgang"
+    "charge": "Ladevorgang",
+    "exampleBadge": "Beispiel",
+    "exampleBody": "Diese Zahlen sind ein Beispiel: Mit deinem Auto siehst du Monatsausgaben, echten Verbrauch und Kosten pro km."
   },
   "addSheet": {
     "open": "Erfassen",
@@ -1601,5 +1603,17 @@
     "verde": "Grün",
     "blu": "Blau",
     "viola": "Violett"
+  },
+  "firstStart": {
+    "stepOf": "Schritt {{step}} von {{total}}",
+    "step1Title": "Dein Auto",
+    "step1Body": "Name und Kraftstoff genügen für den Anfang; den Rest ergänzt du später.",
+    "step2Title": "Wie viele km hat es?",
+    "step2Body": "Aktueller Kilometerstand: nötig für Verbrauch und Termine.",
+    "step3Title": "Erster Termin",
+    "step3Body": "Hauptuntersuchung, Steuer oder Versicherung: Wir warnen dich vor Ablauf.",
+    "dueDate": "Fälligkeitsdatum",
+    "reminderOptional": "Optional: Du kannst ihn später unter Termine hinzufügen.",
+    "finish": "Starten"
   }
 }

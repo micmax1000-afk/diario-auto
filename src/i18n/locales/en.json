@@ -1312,7 +1312,9 @@
     "recentEmpty": "Nothing recorded yet. Tap + to start.",
     "fullTank": "Full tank",
     "partialFill": "Partial refuel",
-    "charge": "Charge"
+    "charge": "Charge",
+    "exampleBadge": "Example",
+    "exampleBody": "These numbers are an example: with your car you will see monthly spend, real consumption and cost per km."
   },
   "addSheet": {
     "open": "Add record",
@@ -1601,5 +1603,17 @@
     "verde": "Green",
     "blu": "Blue",
     "viola": "Purple"
+  },
+  "firstStart": {
+    "stepOf": "Step {{step}} of {{total}}",
+    "step1Title": "Your car",
+    "step1Body": "Name and fuel type are enough to start; add the rest whenever you like.",
+    "step2Title": "How many km on it?",
+    "step2Body": "Current odometer reading: needed for consumption and deadlines.",
+    "step3Title": "First deadline",
+    "step3Body": "Inspection, road tax or insurance: we will warn you before it expires.",
+    "dueDate": "Due date",
+    "reminderOptional": "Optional: you can add it later from the Deadlines screen.",
+    "finish": "Start"
   }
 }

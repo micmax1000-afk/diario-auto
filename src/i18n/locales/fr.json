@@ -1312,7 +1312,9 @@
     "recentEmpty": "Aucun enregistrement. Touchez + pour commencer.",
     "fullTank": "Plein",
     "partialFill": "Plein partiel",
-    "charge": "Recharge"
+    "charge": "Recharge",
+    "exampleBadge": "Exemple",
+    "exampleBody": "Ces chiffres sont un exemple : avec votre voiture, vous verrez la dépense du mois, la consommation réelle et le coût au km."
   },
   "addSheet": {
     "open": "Enregistrer",
@@ -1601,5 +1603,17 @@
     "verde": "Vert",
     "blu": "Bleu",
     "viola": "Violet"
+  },
+  "firstStart": {
+    "stepOf": "Étape {{step}} sur {{total}}",
+    "step1Title": "Votre voiture",
+    "step1Body": "Nom et carburant suffisent pour commencer ; ajoutez le reste plus tard.",
+    "step2Title": "Combien de km ?",
+    "step2Body": "Kilométrage actuel : nécessaire pour la consommation et les échéances.",
+    "step3Title": "Première échéance",
+    "step3Body": "Contrôle technique, taxe ou assurance : nous vous préviendrons avant l'échéance.",
+    "dueDate": "Date d'échéance",
+    "reminderOptional": "Facultatif : vous pourrez l'ajouter plus tard depuis Échéances.",
+    "finish": "Commencer"
   }
 }

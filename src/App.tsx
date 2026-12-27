@@ -57,7 +57,7 @@ import BottomTabBar, { type TabId } from "./components/BottomTabBar";
 import VehiclePickerModal from "./components/VehiclePickerModal";
 import LanguagePicker from "./components/LanguagePicker";
 import DisclaimerGate from "./components/DisclaimerGate";
-import WelcomeGuide from "./components/WelcomeGuide";
+import FirstStartWizard, { type FirstStartResult } from "./components/FirstStartWizard";
 import RestoreOffer from "./components/RestoreOffer";
 import { getMeta, setMeta } from "./utils/db";
 import { resolveVehicleColors, VEHICLE_COLORS } from "./utils/vehicleColor";
@@ -106,6 +106,7 @@ function LazyFallback() {
 const DISCLAIMER_META_KEY = "disclaimer:accepted";
 const DISCLAIMER_VERSION = "v1";
 const GUIDE_META_KEY = "welcome-guide:seen";
+const FIRST_START_META_KEY = "first-start:done";
 const RESTORE_OFFER_KEY = "restore-offer:seen";
 
 export default function App() {
@@ -113,7 +114,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(true);
-  const [guideSeen, setGuideSeen] = useState(true);
+  const [firstStartDone, setFirstStartDone] = useState(true);
   const [restoreOfferSeen, setRestoreOfferSeen] = useState(true);
   // Scorciatoia scelta tenendo premuta l'icona (diarioauto://shortcut/...), eseguita appena i dati sono pronti.
   const [pendingShortcut, setPendingShortcut] = useState<string | null>(null);
@@ -285,7 +286,7 @@ export default function App() {
       const seen = await getMeta("onboarding:seen");
       setShowOnboarding(seen !== "true");
       setDisclaimerAccepted((await getMeta(DISCLAIMER_META_KEY)) === DISCLAIMER_VERSION);
-      setGuideSeen((await getMeta(GUIDE_META_KEY)) === "true");
+      setFirstStartDone((await getMeta(FIRST_START_META_KEY)) === "true");
       setRestoreOfferSeen((await getMeta(RESTORE_OFFER_KEY)) === "true");
       setLoading(false);
     })();
@@ -310,7 +311,35 @@ export default function App() {
 
   async function handleGuideDone() {
     await setMeta(GUIDE_META_KEY, "true");
-    setGuideSeen(true);
+  }
+
+  async function handleFirstStartSkip() {
+    await setMeta(FIRST_START_META_KEY, "true");
+    await handleGuideDone();
+    setFirstStartDone(true);
+  }
+
+  async function handleFirstStartDone(result: FirstStartResult) {
+    const vehicle: Vehicle = {
+      id: generateId(),
+      name: result.name,
+      fuelType: result.fuelType,
+      currentKm: result.currentKm,
+      createdAt: new Date().toISOString(),
+    };
+    await handleSaveVehicle(vehicle);
+    if (result.reminder) {
+      await handleAddReminder({
+        id: generateId(),
+        vehicleId: vehicle.id,
+        label: result.reminder.label,
+        type: "data",
+        dueDate: result.reminder.dueDate,
+        completed: false,
+      });
+    }
+    setHomeVehicleId(vehicle.id);
+    await handleFirstStartSkip();
   }
 
   async function handleLanguagePickerDone() {
@@ -972,11 +1001,15 @@ export default function App() {
     return <DisclaimerGate onAccept={handleDisclaimerAccepted} />;
   }
 
-  // Guida iniziale: solo per chi parte da zero (chi aggiorna l'app ha già i suoi veicoli).
-  if (!guideSeen && vehicles.length === 0) {
+  // Primo avvio guidato: solo per chi parte da zero (nessun veicolo e nessun
+  // dato). Chi aggiorna l'app o ha già usato Diario Auto non lo vede mai.
+  const hasAnyData =
+    vehicles.length > 0 || fuelEntries.length > 0 || chargingEntries.length > 0 ||
+    maintenanceEntries.length > 0 || expenseEntries.length > 0 || reminders.length > 0;
+  if (!firstStartDone && !hasAnyData) {
     return (
       <>
-        <WelcomeGuide onDone={handleGuideDone} />
+        <FirstStartWizard onDone={(r) => void handleFirstStartDone(r)} onSkip={() => void handleFirstStartSkip()} />
         {!restoreOfferSeen && (
           <RestoreOffer onRestored={() => void handleRestoreOfferDone(true)} onSkip={() => void handleRestoreOfferDone(false)} />
         )}

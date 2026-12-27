@@ -1312,7 +1312,9 @@
     "recentEmpty": "Ancora nessuna registrazione. Tocca + per iniziare.",
     "fullTank": "Pieno",
     "partialFill": "Rifornimento parziale",
-    "charge": "Ricarica"
+    "charge": "Ricarica",
+    "exampleBadge": "Esempio",
+    "exampleBody": "Questi numeri sono un esempio: con la tua auto vedrai spesa del mese, consumo reale e costo al km."
   },
   "addSheet": {
     "open": "Registra",
@@ -1601,5 +1603,17 @@
     "verde": "Verde",
     "blu": "Blu",
     "viola": "Viola"
+  },
+  "firstStart": {
+    "stepOf": "Passo {{step}} di {{total}}",
+    "step1Title": "La tua auto",
+    "step1Body": "Nome e alimentazione: bastano per iniziare, il resto lo aggiungi quando vuoi.",
+    "step2Title": "Quanti km ha?",
+    "step2Body": "I km attuali sul contachilometri: servono per consumi e scadenze.",
+    "step3Title": "Prima scadenza",
+    "step3Body": "Revisione, bollo o assicurazione: ti avvisiamo prima che scada.",
+    "dueDate": "Data di scadenza",
+    "reminderOptional": "Facoltativa: puoi aggiungerla dopo, dalla schermata Scadenze.",
+    "finish": "Inizia"
   }
 }

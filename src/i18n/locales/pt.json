@@ -1312,7 +1312,9 @@
     "recentEmpty": "Ainda sem registos. Toque em + para começar.",
     "fullTank": "Depósito cheio",
     "partialFill": "Abastecimento parcial",
-    "charge": "Carregamento"
+    "charge": "Carregamento",
+    "exampleBadge": "Exemplo",
+    "exampleBody": "Estes números são um exemplo: com o seu carro verá a despesa do mês, o consumo real e o custo por km."
   },
   "addSheet": {
     "open": "Registar",
@@ -1601,5 +1603,17 @@
     "verde": "Verde",
     "blu": "Azul",
     "viola": "Roxo"
+  },
+  "firstStart": {
+    "stepOf": "Passo {{step}} de {{total}}",
+    "step1Title": "O seu carro",
+    "step1Body": "Nome e combustível bastam para começar; adicione o resto quando quiser.",
+    "step2Title": "Quantos km tem?",
+    "step2Body": "Quilometragem atual: necessária para consumo e prazos.",
+    "step3Title": "Primeiro prazo",
+    "step3Body": "Inspeção, imposto ou seguro: avisamos antes de vencer.",
+    "dueDate": "Data de vencimento",
+    "reminderOptional": "Opcional: pode adicioná-lo depois no ecrã Prazos.",
+    "finish": "Começar"
   }
 }
