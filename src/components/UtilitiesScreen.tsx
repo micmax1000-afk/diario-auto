@@ -26,20 +26,19 @@ export default function UtilitiesScreen(p: Props) {
   const { t, i18n } = useTranslation();
   const { distanceUnit } = useAppSettings();
   const locale = getNumberLocale(i18n.language);
+  // Stessa tessera del menu + (AddSheet): fondo piatto, icona colorata, solo nome.
   const tile = (
     icon: Parameters<typeof ActionGridIcon>[0]["name"],
     tone: string,
     label: string,
-    sub: string,
     onClick: () => void,
     disabled = false,
   ) => (
-    <button type="button" className="utilities__tile" onClick={onClick} disabled={disabled}>
+    <button type="button" className="add-sheet__tile" onClick={onClick} disabled={disabled}>
       <span className={`add-sheet__icon add-sheet__icon--${tone}`}>
         <ActionGridIcon name={icon} />
       </span>
-      <b>{label}</b>
-      <span>{sub}</span>
+      {label}
     </button>
   );
   const noVehicle = !p.vehicle;
@@ -53,28 +52,30 @@ export default function UtilitiesScreen(p: Props) {
       )}
       {noVehicle && <p className="utilities__sub">{t("utilities.noVehicle")}</p>}
 
-      <button type="button" className="utilities__obd" onClick={p.onOpenObdLive} disabled={noVehicle}>
-        <span className="utilities__obd-text">
+      <button type="button" className="add-sheet__repeat utilities__obd" onClick={p.onOpenObdLive} disabled={noVehicle}>
+        <span className="add-sheet__icon add-sheet__icon--solid">
+          <ActionGridIcon name="obd" />
+        </span>
+        <span className="add-sheet__repeat-text">
           <b>{t("utilities.obdLive")}</b>
           <span>{t("utilities.obdLiveSub")}</span>
         </span>
-        <span className="utilities__obd-go">{t("utilities.open")}</span>
+        <span className="add-sheet__go">{t("utilities.open")}</span>
       </button>
 
-      <div className="utilities__grid">
+      <div className="add-sheet__grid">
         {isLikelyItaly(i18n.language) &&
-          tile("pin", "blue", t("stations.title"), t("stations.menuSub"), p.onOpenStations)}
-        {tile("route", "amber", t("trips.title"), t("menu.tripsSub"), p.onOpenTrips, noVehicle)}
-        {tile("route", "green", t("detail.tabs.commute"), t("menu.commuteSub"), p.onOpenCommute, noVehicle)}
-        {tile("folder", "red", t("detail.expensesTitle"), t("menu.expensesSub"), p.onOpenExpenses, noVehicle)}
-        {tile("chart", "blue", t("kmHistory.title"), t("menu.kmSub"), p.onOpenKmHistory, noVehicle)}
-        {tile("bell", "amber", t("dashboardGarage.deadlines"), t("menu.remindersSub"), p.onOpenReminders, noVehicle)}
+          tile("pin", "blue", t("stations.title"), p.onOpenStations)}
+        {tile("route", "amber", t("trips.title"), p.onOpenTrips, noVehicle)}
+        {tile("route", "green", t("detail.tabs.commute"), p.onOpenCommute, noVehicle)}
+        {tile("folder", "red", t("detail.expensesTitle"), p.onOpenExpenses, noVehicle)}
+        {tile("chart", "blue", t("kmHistory.title"), p.onOpenKmHistory, noVehicle)}
+        {tile("bell", "amber", t("dashboardGarage.deadlines"), p.onOpenReminders, noVehicle)}
       </div>
 
       <button type="button" className="utilities__row" onClick={p.onOpenAdapters}>
         <span>
           <b>{t("obdAdapters.menuTitle")}</b>
-          <span>{t("obdAdapters.menuSub")}</span>
         </span>
         <span className="settings-row__chevron" aria-hidden="true">›</span>
       </button>

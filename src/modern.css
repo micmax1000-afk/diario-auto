@@ -2275,74 +2275,27 @@ body {
 .utilities { max-width: 560px; margin: 0 auto; padding: 1rem 1rem 0; }
 .utilities__title { margin: 0; font-size: 1.6rem; }
 .utilities__sub { margin: 0.25rem 0 1rem; color: var(--text-muted); font-size: 0.9rem; }
-.utilities__obd {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  border: none;
-  border-radius: 20px;
-  padding: 1.1rem 1.1rem;
-  background: #232528;
-  color: #fff;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
+/* Grafica identica al menu +: fascia OBD come add-sheet__repeat,
+   tessere add-sheet__tile nella add-sheet__grid (classi riusate). */
+.utilities__obd { margin-bottom: 0.6rem; }
 .utilities__obd:disabled { opacity: 0.45; cursor: default; }
-.utilities__obd-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
-.utilities__obd-text b { font-size: 1.15rem; }
-.utilities__obd-text span { color: #bdbdbd; font-size: 0.85rem; }
-.utilities__obd-go {
-  flex: none;
-  padding: 0.55rem 1rem;
-  border-radius: 12px;
-  background: var(--amber);
-  color: #fff;
-  font-weight: 750;
-}
-.utilities__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-  margin-top: 0.8rem;
-}
-.utilities__tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  border: none;
-  border-radius: 18px;
-  padding: 0.95rem 0.4rem 0.85rem;
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-  color: var(--text);
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-  min-width: 0;
-}
-.utilities__tile:disabled { opacity: 0.45; cursor: default; }
-.utilities__tile b { font-size: 0.82rem; line-height: 1.2; overflow-wrap: anywhere; }
-.utilities__tile > span:last-child { font-size: 0.7rem; color: var(--text-muted); line-height: 1.25; overflow-wrap: anywhere; }
+.add-sheet__tile:disabled { opacity: 0.45; cursor: default; }
 .utilities__row {
   width: 100%;
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  margin-top: 0.8rem;
+  margin-top: 0.6rem;
   border: none;
-  border-radius: 18px;
-  padding: 0.95rem 1.1rem;
-  background: var(--card);
-  box-shadow: var(--shadow-card);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  background: var(--surface-alt);
   color: var(--text);
   font: inherit;
+  font-weight: 650;
   text-align: start;
   cursor: pointer;
 }
-.utilities__row > span:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-.utilities__row > span:first-child span { color: var(--text-muted); font-size: 0.82rem; }
+.utilities__row > span:first-child { flex: 1; min-width: 0; }
 .add-sheet__tile { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
 .voice-chip--tap { border: 2px solid var(--warn, #d97706); font: inherit; text-align: start; cursor: pointer; }
