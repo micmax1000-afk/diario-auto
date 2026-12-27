@@ -2302,7 +2302,7 @@ body {
 
 /* Primo avvio guidato (3 passi) */
 .first-start__count { color: var(--text-muted); font-size: 0.85rem; font-weight: 650; }
-.first-start__body { align-items: stretch; text-align: start; }
+.first-start__body { align-items: stretch; text-align: start; justify-content: flex-start; padding-top: 2rem; }
 .first-start__field { margin-top: 1.2rem; }
 .first-start__field input { width: 100%; font-size: 1.05rem; padding: 0.8rem 0.9rem; border-radius: 14px; }
 .first-start__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
