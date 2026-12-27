@@ -1626,7 +1626,7 @@ body {
 .sheet { padding-bottom: calc(1.2rem + var(--sab)); max-height: 88dvh; }
 .modal { padding-bottom: var(--sab); max-height: 92dvh; }
 .modal form .modal__actions { padding-bottom: calc(0.9rem + var(--sab)); }
-.content { padding-bottom: calc(7rem + var(--sab)); }
+.content { padding-bottom: calc(9.5rem + var(--sab)); }
 
 /* =====================================================================
    Modulo veicolo
@@ -2223,3 +2223,149 @@ body {
 :root[dir="rtl"] .home--hero .home-head { right: auto; left: 1rem; }
 :root[dir="rtl"] .home--hero .home-hero__car,
 :root[dir="rtl"] .home-hero__car { right: auto; left: 0.9rem; }
+
+/* =====================================================================
+   Barra in basso con le scritte + schermata Utilità (1.0.109)
+   ===================================================================== */
+.bottom-tabbar { height: 74px; padding: 0 6px; }
+.bottom-tabbar__item {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  height: 60px;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bottom-tabbar__label {
+  font-size: 0.62rem;
+  font-weight: 650;
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bottom-tabbar__fab-wrap {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 74px;
+  padding-bottom: 7px;
+  color: var(--text-muted);
+}
+.bottom-tabbar__fab { margin-top: -34px; flex: none; }
+@media (max-width: 380px) {
+  .bottom-tabbar__label { font-size: 0.58rem; }
+  .bottom-tabbar__item svg { width: 21px; height: 21px; }
+}
+
+.utilities { max-width: 560px; margin: 0 auto; padding: 1rem 1rem 0; }
+.utilities__title { margin: 0; font-size: 1.6rem; }
+.utilities__sub { margin: 0.25rem 0 1rem; color: var(--text-muted); font-size: 0.9rem; }
+/* Grafica identica al menu +: fascia OBD come add-sheet__repeat,
+   tessere add-sheet__tile nella add-sheet__grid (classi riusate). */
+.utilities__obd { margin-bottom: 0.6rem; }
+.utilities__obd:disabled { opacity: 0.45; cursor: default; }
+.add-sheet__tile:disabled { opacity: 0.45; cursor: default; }
+.utilities__row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.6rem;
+  border: none;
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  background: var(--surface-alt);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-align: start;
+  cursor: pointer;
+}
+.utilities__row > span:first-child { flex: 1; min-width: 0; }
+.add-sheet__tile { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.voice-chip--tap { border: 2px solid var(--warn, #d97706); font: inherit; text-align: start; cursor: pointer; }
+
+/* Primo avvio guidato (3 passi) */
+.first-start__count { color: var(--text-muted); font-size: 0.85rem; font-weight: 650; }
+.first-start__body { align-items: stretch; text-align: start; justify-content: flex-start; padding-top: 2rem; }
+.first-start__field { margin-top: 1.2rem; }
+.first-start__field input { width: 100%; font-size: 1.05rem; padding: 0.8rem 0.9rem; border-radius: 14px; }
+.first-start__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.first-start__chip { border: 2px solid transparent; border-radius: 999px; padding: 0.55rem 1rem; background: var(--surface-alt); color: var(--text); font: inherit; font-weight: 650; cursor: pointer; }
+.first-start__chip.is-on { border-color: var(--amber); background: var(--amber-soft); }
+.first-start__hint { margin-top: 0.8rem; font-size: 0.85rem; }
+/* Home d'esempio (nessun veicolo): numeri dichiarati come esempio */
+.home-example { margin: 1rem; padding: 1rem; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-card); }
+.home-example__badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); font-size: 0.75rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.04em; }
+.home-example__nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.9rem 0; }
+.home-example__nums span { display: flex; flex-direction: column; gap: 0.15rem; color: var(--text-muted); font-size: 0.78rem; }
+.home-example__nums b { color: var(--text); font-size: 1.05rem; }
+
+a.utilities__row { text-decoration: none; box-sizing: border-box; }
+
+/* =====================================================================
+   Controllo professionale 1.0.109: contrasto, tocco, focus, RTL, testi
+   ===================================================================== */
+/* Testi secondari leggibili anche in chiaro (≥4,5:1 su fondo e surface-alt) */
+:root[data-theme="light"] { --text-muted: #5f6268; --chrome-text-muted: #62666d; }
+/* Il testo eredita la base rem: l'opzione "testo grande" vale per tutto */
+body { font-size: 0.9375rem; }
+/* Testo sui fondi accento: inchiostro scelto per accento, non bianco fisso */
+.btn--primary, .add-sheet__go, .bottom-tabbar__fab { color: var(--on-amber, #fff); }
+/* Focus visibile ovunque (tastiera, switch, lettore di schermo) */
+:focus-visible { outline: 3px solid var(--amber-ink); outline-offset: 2px; }
+/* Target di tocco minimi 44px per azioni principali e chip */
+.btn--small, .settings-chip, .first-start__chip { min-height: 44px; }
+.modal__close, .quick-entry-page__back { min-width: 44px; min-height: 44px; }
+.dash-link, .sheet__link { padding: 0.65rem 0.4rem; }
+/* Barra in basso: altezza minima, etichette lunghe su due righe invece di "…" */
+.bottom-tabbar { height: auto; min-height: 74px; }
+.bottom-tabbar__item { height: auto; }
+.bottom-tabbar__label {
+  font-size: 0.66rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+@media (max-width: 380px) { .bottom-tabbar__label { font-size: 0.62rem; } }
+/* RTL: frecce e chevron specchiati, niente letter-spacing sull'arabo */
+:root[dir="rtl"] .back-arrow,
+:root[dir="rtl"] .settings-row__chevron,
+:root[dir="rtl"] .upcoming-reminders__chevron { transform: scaleX(-1); }
+:root[dir="rtl"] .settings-row__chevron.is-open { transform: scaleX(-1) rotate(90deg); }
+:root[dir="rtl"] .menu-sect,
+:root[dir="rtl"] .theme-panel__label,
+:root[dir="rtl"] .home-example__badge { letter-spacing: normal; text-transform: none; }
+/* Etichette KPI a capo invece di sparire con testi lunghi/font grande */
+.mtile span, .home-kpi__label { white-space: normal; overflow-wrap: anywhere; }
+/* Segnala un problema + Cosa c'è di nuovo */
+.report-problem__label { font-weight: 700; font-size: 0.88rem; }
+.report-problem__text {
+  width: 100%; box-sizing: border-box; font: inherit; padding: 0.7rem 0.8rem;
+  border-radius: 14px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); resize: vertical;
+}
+.report-problem__preview {
+  margin: 0; padding: 0.8rem; border-radius: 14px; background: var(--surface-alt);
+  color: var(--text); font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.whats-new__list { margin: 0.6rem 0 1.1rem; padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.55rem; }
+.whats-new__ok { width: 100%; min-height: 48px; }
+.list-show-more { width: 100%; min-height: 48px; margin-top: 0.7rem; }

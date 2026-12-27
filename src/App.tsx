@@ -31,13 +31,15 @@ import {
 import {
   areNotificationsEnabled,
   autoEnableNotifications,
+  enableNotifications,
+  notificationsNeverDecided,
   notifyDueReminders,
   onNotificationsChange,
   scheduleUpcomingReminders,
   type NotifiableReminder,
 } from "./utils/notifications";
 import { formatNumber, getNumberLocale } from "./utils/locale";
-import { averageConsumption, averageElectricConsumption, vehicleConsumptionPoints, calculateElectricConsumption, mainFuelSource } from "./utils/calculations";
+import { averageConsumption, averageElectricConsumption, vehicleConsumptionPoints, calculateElectricConsumption, mainFuelSource, consumptionUnit } from "./utils/calculations";
 import { formatDistance } from "./utils/settings";
 import { useAppSettings } from "./contexts/AppSettingsContext";
 import { APPEARANCE_EVENT, applyTheme, getStoredAccent, getStoredThemeMode, onSystemThemeChange, resolveTheme, setStoredThemeMode, type ThemeMode } from "./utils/theme";
@@ -52,19 +54,24 @@ import ObdAdapters from "./components/ObdAdapters";
 import VoiceFuelSheet from "./components/VoiceFuelSheet";
 import FuelStations from "./components/FuelStations";
 import AddSheet, { type AddAction } from "./components/AddSheet";
-import MenuSections from "./components/MenuSections";
+import UtilitiesScreen from "./components/UtilitiesScreen";
 import BottomTabBar, { type TabId } from "./components/BottomTabBar";
 import VehiclePickerModal from "./components/VehiclePickerModal";
 import LanguagePicker from "./components/LanguagePicker";
-import DisclaimerGate from "./components/DisclaimerGate";
-import WelcomeGuide from "./components/WelcomeGuide";
+import FirstStartWizard, { type FirstStartResult } from "./components/FirstStartWizard";
 import RestoreOffer from "./components/RestoreOffer";
+import WhatsNewSheet from "./components/WhatsNewSheet";
+import { shouldShowWhatsNew, WHATS_NEW_META_KEY, WHATS_NEW_VERSION } from "./utils/whatsNew";
 import { getMeta, setMeta } from "./utils/db";
 import { resolveVehicleColors, VEHICLE_COLORS } from "./utils/vehicleColor";
 import QuickFuelForm from "./components/QuickFuelForm";
 import QuickChargeForm from "./components/QuickChargeForm";
 import UndoToast from "./components/UndoToast";
 import { runAutoBackupIfDue } from "./utils/autoBackup";
+import { maybeRequestReview } from "./utils/inAppReview";
+import { loadNearbyStations, type StationFuel } from "./utils/fuelStations";
+import { cheapestWithin, isPriceDrop, type CheapestStation } from "./utils/priceDrop";
+import { isLikelyItaly } from "./utils/settings";
 import { useProStatus, FREE_VEHICLE_LIMIT } from "./services/billing/useProStatus";
 import { estimateKmPerDay, reminderStatus, setKmPerDayRates } from "./utils/kmForecast";
 
@@ -102,19 +109,21 @@ function LazyFallback() {
   );
 }
 
-// Cambia la versione se il testo delle avvertenze cambia in modo sostanziale: verranno riproposte a tutti.
-const DISCLAIMER_META_KEY = "disclaimer:accepted";
-const DISCLAIMER_VERSION = "v1";
+// Le avvertenze importanti stanno in Impostazioni (sola lettura): niente
+// schermata bloccante al primo avvio. La vecchia chiave
+// "disclaimer:accepted" nei dati esistenti resta inutilizzata, senza danni.
 const GUIDE_META_KEY = "welcome-guide:seen";
+const FIRST_START_META_KEY = "first-start:done";
 const RESTORE_OFFER_KEY = "restore-offer:seen";
 
 export default function App() {
   const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
+  const [startupError, setStartupError] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [disclaimerAccepted, setDisclaimerAccepted] = useState(true);
-  const [guideSeen, setGuideSeen] = useState(true);
+  const [firstStartDone, setFirstStartDone] = useState(true);
   const [restoreOfferSeen, setRestoreOfferSeen] = useState(true);
+  const [whatsNewSeenVersion, setWhatsNewSeenVersion] = useState<string | null>(WHATS_NEW_VERSION);
   // Scorciatoia scelta tenendo premuta l'icona (diarioauto://shortcut/...), eseguita appena i dati sono pronti.
   const [pendingShortcut, setPendingShortcut] = useState<string | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -275,6 +284,7 @@ export default function App() {
 
   useEffect(() => {
     (async () => {
+     try {
       // migra eventuali dati da localStorage (versioni precedenti dell'app) prima del primo caricamento
       await initStorage();
       await reloadAll();
@@ -284,17 +294,18 @@ export default function App() {
       } catch { /* ordine non leggibile: si usa quello di default */ }
       const seen = await getMeta("onboarding:seen");
       setShowOnboarding(seen !== "true");
-      setDisclaimerAccepted((await getMeta(DISCLAIMER_META_KEY)) === DISCLAIMER_VERSION);
-      setGuideSeen((await getMeta(GUIDE_META_KEY)) === "true");
+      setFirstStartDone((await getMeta(FIRST_START_META_KEY)) === "true");
       setRestoreOfferSeen((await getMeta(RESTORE_OFFER_KEY)) === "true");
+      setWhatsNewSeenVersion(await getMeta(WHATS_NEW_META_KEY));
       setLoading(false);
+     } catch {
+      // Database bloccato o corrotto: errore spiegato con Riprova,
+      // mai spinner infinito.
+      setStartupError(true);
+      setLoading(false);
+     }
     })();
   }, []);
-
-  async function handleDisclaimerAccepted() {
-    await setMeta(DISCLAIMER_META_KEY, DISCLAIMER_VERSION);
-    setDisclaimerAccepted(true);
-  }
 
   async function handleRestoreOfferDone(restored: boolean) {
     await setMeta(RESTORE_OFFER_KEY, "true");
@@ -310,7 +321,35 @@ export default function App() {
 
   async function handleGuideDone() {
     await setMeta(GUIDE_META_KEY, "true");
-    setGuideSeen(true);
+  }
+
+  async function handleFirstStartSkip() {
+    await setMeta(FIRST_START_META_KEY, "true");
+    await handleGuideDone();
+    setFirstStartDone(true);
+  }
+
+  async function handleFirstStartDone(result: FirstStartResult) {
+    const vehicle: Vehicle = {
+      id: generateId(),
+      name: result.name,
+      fuelType: result.fuelType,
+      currentKm: result.currentKm,
+      createdAt: new Date().toISOString(),
+    };
+    await handleSaveVehicle(vehicle);
+    if (result.reminder) {
+      await handleAddReminder({
+        id: generateId(),
+        vehicleId: vehicle.id,
+        label: result.reminder.label,
+        type: "data",
+        dueDate: result.reminder.dueDate,
+        completed: false,
+      });
+    }
+    setHomeVehicleId(vehicle.id);
+    await handleFirstStartSkip();
   }
 
   async function handleLanguagePickerDone() {
@@ -318,9 +357,55 @@ export default function App() {
     setShowOnboarding(false);
   }
 
+  // Calo prezzo carburante vicino: controllo all'apertura, una volta al
+  // giorno, solo per chi ha già usato i distributori (posto salvato o cache)
+  // e senza chiedere permessi nuovi. Dati Ministero già usati dalla mappa.
+  const [priceDrop, setPriceDrop] = useState<CheapestStation | null>(null);
+  const priceDropChecked = useRef(false);
+  useEffect(() => {
+    if (loading || priceDropChecked.current || !Capacitor.isNativePlatform()) return;
+    if (!isLikelyItaly(i18n.language)) return;
+    const v = vehicles.find((x) => !x.archived && x.fuelType !== "elettrico");
+    if (!v) return;
+    priceDropChecked.current = true;
+    const fuel: StationFuel = v.fuelType === "diesel" ? "gasolio" : v.fuelType === "gpl" ? "gpl" : v.fuelType === "metano" ? "metano" : "benzina";
+    void (async () => {
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        if ((await getMeta("price-drop:day")) === today) return;
+        let center: { lat: number; lng: number } | null = null;
+        const placeRaw = await getMeta("stations-place");
+        if (placeRaw) {
+          const place = JSON.parse(placeRaw) as { lat: number; lng: number };
+          if (place.lat && place.lng) center = place;
+        }
+        if (!center) {
+          const cacheRaw = await getMeta("stations-cache");
+          if (cacheRaw) {
+            const cache = JSON.parse(cacheRaw) as { lat: number; lng: number };
+            if (cache.lat && cache.lng) center = cache;
+          }
+        }
+        if (!center) return; // mai usato i distributori: niente controllo a sorpresa
+        const { stations } = await loadNearbyStations(center.lat, center.lng);
+        const best = cheapestWithin(stations, fuel);
+        if (!best) return;
+        const prevRaw = await getMeta(`price-drop:last:${fuel}`);
+        const prev = prevRaw ? Number(prevRaw) : null;
+        await setMeta("price-drop:day", today);
+        await setMeta(`price-drop:last:${fuel}`, String(best.price));
+        if (isPriceDrop(prev, best.price)) setPriceDrop(best);
+      } catch {
+        /* senza rete o dati: nessun avviso, nessun errore a schermo */
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, vehicles]);
+
   // Notifiche delle scadenze: sull'app Android si attivano da sole la prima
   // volta che c'è una scadenza (chiedendo il permesso), senza pulsanti da trovare.
   const [notificationsEnabled, setNotificationsEnabled] = useState(() => areNotificationsEnabled());
+  const [notifPromptDismissed, setNotifPromptDismissed] = useState(false);
   useEffect(() => onNotificationsChange(() => setNotificationsEnabled(areNotificationsEnabled())), []);
   useEffect(() => {
     if (loading || !reminders.some((r) => !r.completed)) return;
@@ -384,7 +469,7 @@ export default function App() {
       if (kwh) consumption = `${formatNumber(kwh, 1, locale)} kWh/100`;
     } else {
       const kmPerL = averageConsumption(vehicleConsumptionPoints(vFuel, primaryVehicle), mainFuelSource(primaryVehicle.fuelType));
-      if (kmPerL) consumption = `${formatNumber(100 / kmPerL, 1, locale)} l/100`;
+      if (kmPerL) consumption = `${formatNumber(100 / kmPerL, 1, locale)} ${consumptionUnit(primaryVehicle.fuelType)}`;
     }
 
     void updateWidgetData({
@@ -560,6 +645,12 @@ export default function App() {
     setFuelEntries((prev) => (exists ? prev.map((e) => (e.id === entry.id ? entry : e)) : [...prev, entry]));
     await putFuelEntry(entry);
     await bumpVehicleKmIfNeeded(entry.vehicleId, entry.km);
+    // Recensione Play: una volta sola, dopo il terzo rifornimento salvato,
+    // con un attimo di ritardo per non coprire la conferma di salvataggio.
+    if (!exists) {
+      const count = fuelEntries.length + 1;
+      window.setTimeout(() => void maybeRequestReview(count), 1200);
+    }
   }
 
   /** Mostra "Eliminato · Annulla": restore rimette il record nello stato e nel database. */
@@ -831,7 +922,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!pendingShortcut || loading || showOnboarding || !disclaimerAccepted) return;
+    if (!pendingShortcut || loading || showOnboarding) return;
     const action = pendingShortcut;
     setPendingShortcut(null);
     setShowAddSheet(false);
@@ -846,11 +937,15 @@ export default function App() {
     else if (action === "fuel") handleAddAction(electric ? "charge" : "fuel");
     else if (action === "km") handleAddAction("km");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingShortcut, loading, showOnboarding, disclaimerAccepted]);
+  }, [pendingShortcut, loading, showOnboarding]);
 
   function handleAddAction(action: AddAction) {
     const v = currentVehicle;
     setShowAddSheet(false);
+    if (action === "stations") {
+      setShowStations(true);
+      return;
+    }
     if (!v) return;
     if (action === "fuelVoice") {
       setVoiceFuelVehicleId(v.id);
@@ -916,6 +1011,11 @@ export default function App() {
       }
       return;
     }
+    if (tab === "utilita") {
+      setMainTab("utilita");
+      setOpenVehicleId(null);
+      return;
+    }
     if (tab === "impostazioni") {
       setMainTab("impostazioni");
       setOpenVehicleId(null);
@@ -955,19 +1055,33 @@ export default function App() {
     );
   }
 
+  if (startupError) {
+    return (
+      <div className="app">
+        <div className="empty-state" role="alert">
+          <p className="empty-state__title">{t("common.startupErrorTitle")}</p>
+          <p className="empty-state__body">{t("common.startupErrorBody")}</p>
+          <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
+            {t("common.retry")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (showOnboarding) {
     return <LanguagePicker onDone={handleLanguagePickerDone} />;
   }
 
-  if (!disclaimerAccepted) {
-    return <DisclaimerGate onAccept={handleDisclaimerAccepted} />;
-  }
-
-  // Guida iniziale: solo per chi parte da zero (chi aggiorna l'app ha già i suoi veicoli).
-  if (!guideSeen && vehicles.length === 0) {
+  // Primo avvio guidato: solo per chi parte da zero (nessun veicolo e nessun
+  // dato). Chi aggiorna l'app o ha già usato Diario Auto non lo vede mai.
+  const hasAnyData =
+    vehicles.length > 0 || fuelEntries.length > 0 || chargingEntries.length > 0 ||
+    maintenanceEntries.length > 0 || expenseEntries.length > 0 || reminders.length > 0;
+  if (!firstStartDone && !hasAnyData) {
     return (
       <>
-        <WelcomeGuide onDone={handleGuideDone} />
+        <FirstStartWizard onDone={(r) => void handleFirstStartDone(r)} onSkip={() => void handleFirstStartSkip()} />
         {!restoreOfferSeen && (
           <RestoreOffer onRestored={() => void handleRestoreOfferDone(true)} onSkip={() => void handleRestoreOfferDone(false)} />
         )}
@@ -975,8 +1089,15 @@ export default function App() {
     );
   }
 
+  const showWhatsNew = shouldShowWhatsNew({ hasAnyData, seenVersion: whatsNewSeenVersion });
+  async function handleWhatsNewClose() {
+    await setMeta(WHATS_NEW_META_KEY, WHATS_NEW_VERSION);
+    setWhatsNewSeenVersion(WHATS_NEW_VERSION);
+  }
+
   return (
     <div className="app">
+      {showWhatsNew && <WhatsNewSheet onClose={() => void handleWhatsNewClose()} />}
       <main
         className="content"
         key={`${mainTab}-${showBackup ? "backup" : "app"}-${openVehicleId ?? "list"}-${detailInitialTab}`}
@@ -1009,6 +1130,13 @@ export default function App() {
               <button type="button" className="btn btn--ghost" onClick={() => setShowManageVehicles(false)}>
                 {isRtlLanguage(i18n.language) ? "→ " : "← "}
                 {t("detail.back")}
+              </button>
+            </div>
+
+            <div className="menu-garage__actions" style={{ marginBottom: "1rem" }}>
+              <button type="button" className="btn btn--primary btn--small" onClick={handleRequestAddVehicle}>
+                + {t("menu.addVehicle")}
+                {!isPro && activeVehicleCount <= FREE_VEHICLE_LIMIT && ` (${activeVehicleCount}/${FREE_VEHICLE_LIMIT})`}
               </button>
             </div>
 
@@ -1105,30 +1233,31 @@ export default function App() {
               onOpenBackup={() => setShowBackup(true)}
               themeMode={themeMode}
               onThemeMode={handleThemeMode}
-              title={t("menu.title")}
-              beforeList={
-                <MenuSections
-                  vehicles={activeOrderedVehicles}
-                  isPro={isPro}
-                  onEditVehicle={(v) => setEditingVehicle(v)}
-                  onAddVehicle={handleRequestAddVehicle}
-                  onManageVehicles={() => setShowManageVehicles(true)}
-                  onOpenCommute={() => requestVehicleAction({ kind: "navigate", tab: "tragitto" })}
-                  onOpenTrips={() => requestVehicleAction({ kind: "navigate", tab: "viaggi" })}
-                  onOpenExpenses={() => requestVehicleAction({ kind: "navigate", tab: "spese" })}
-                  onOpenReminders={() => requestVehicleAction({ kind: "navigate", tab: "scadenze" })}
-                  onOpenKmHistory={() => {
-                    if (currentVehicle) setKmHistoryVehicleId(currentVehicle.id);
-                  }}
-                  onOpenAdapters={() => setShowAdapters(true)}
-                  onOpenStations={() => setShowStations(true)}
-                />
-              }
+              title={t("settingsScreen.title")}
             />
           </Suspense>
         )}
 
-        {!showBackup && !showManageVehicles && !openVehicle && mainTab !== "impostazioni" && (
+        {!showBackup && !showManageVehicles && !openVehicle && mainTab === "utilita" && (
+          <UtilitiesScreen
+            vehicle={currentVehicle}
+            onOpenObdLive={() => {
+              if (currentVehicle) completeVehicleAction(currentVehicle.id, { kind: "navigate", tab: "live" });
+            }}
+            onOpenStations={() => setShowStations(true)}
+            onOpenTrips={() => requestVehicleAction({ kind: "navigate", tab: "viaggi" })}
+            onOpenCommute={() => requestVehicleAction({ kind: "navigate", tab: "tragitto" })}
+            onOpenExpenses={() => requestVehicleAction({ kind: "navigate", tab: "spese" })}
+            onOpenKmHistory={() => {
+              if (currentVehicle) setKmHistoryVehicleId(currentVehicle.id);
+            }}
+            onOpenReminders={() => requestVehicleAction({ kind: "navigate", tab: "scadenze" })}
+            onOpenAdapters={() => setShowAdapters(true)}
+            onOpenGarage={() => setShowManageVehicles(true)}
+          />
+        )}
+
+        {!showBackup && !showManageVehicles && !openVehicle && mainTab !== "impostazioni" && mainTab !== "utilita" && (
           <Dashboard
             vehicles={orderedVehicles}
             reminders={reminders}
@@ -1337,6 +1466,28 @@ export default function App() {
           vehicles={activeOrderedVehicles}
           currentVehicleId={voiceFuelVehicleId}
           onClose={() => setVoiceFuelVehicleId(null)}
+          onSaveEntry={(vehicleId, entry) => {
+            setVoiceFuelVehicleId(null);
+            if (entry.kind === "expense") {
+              void handleAddExpense({
+                id: generateId(),
+                vehicleId,
+                date: new Date().toISOString(),
+                category: entry.category,
+                description: entry.description,
+                amount: entry.amount,
+              });
+            } else {
+              void handleAddReminder({
+                id: generateId(),
+                vehicleId,
+                label: entry.label,
+                type: "data",
+                dueDate: entry.dueDate,
+                completed: false,
+              });
+            }
+          }}
           onContinue={(vehicleId, data, kind) => {
             setVoiceFuelVehicleId(null);
             if (kind === "charge") {
@@ -1413,6 +1564,54 @@ export default function App() {
           }}
           onDismiss={() => setUndoable(null)}
         />
+      )}
+
+      {!loading && !notifPromptDismissed && notificationsNeverDecided() && reminders.some((r) => !r.completed) && (
+        <div className="auto-backup-alert" role="status">
+          <p>{t("notif.promptBody")}</p>
+          <div>
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => setNotifPromptDismissed(true)}>
+              {t("notif.promptLater")}
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--small"
+              onClick={() => {
+                setNotifPromptDismissed(true);
+                void enableNotifications();
+              }}
+            >
+              {t("notif.promptEnable")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {priceDrop && (
+        <div className="auto-backup-alert" role="status">
+          <p>
+            {t("priceDrop.body", {
+              brand: priceDrop.brand,
+              price: priceDrop.price.toLocaleString(getNumberLocale(i18n.language), { minimumFractionDigits: 3, maximumFractionDigits: 3 }),
+              km: priceDrop.km.toLocaleString(getNumberLocale(i18n.language), { maximumFractionDigits: 1 }),
+            })}
+          </p>
+          <div>
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => setPriceDrop(null)}>
+              {t("common.close")}
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--small"
+              onClick={() => {
+                setPriceDrop(null);
+                setShowStations(true);
+              }}
+            >
+              {t("priceDrop.open")}
+            </button>
+          </div>
+        </div>
       )}
 
       {autoBackupBlocked && !showBackup && (

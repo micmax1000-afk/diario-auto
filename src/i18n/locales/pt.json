@@ -220,7 +220,11 @@
     "menu": "Menu",
     "notifications": "Notificações",
     "delete": "Eliminar",
-    "tapToEdit": "Toque para editar"
+    "tapToEdit": "Toque para editar",
+    "showMore": "Mostrar mais ({{count}})",
+    "startupErrorTitle": "Não consigo abrir os teus dados",
+    "startupErrorBody": "A base de dados da app não responde. Os teus dados não foram tocados: fecha e reabre a app ou toca Tentar de novo. Se continuar, reporta o problema nas Definições.",
+    "retry": "Tentar de novo"
   },
   "backup": {
     "title": "Cópias de segurança e exportação"
@@ -447,6 +451,7 @@
     "driveNoBackups": "Não foi encontrada nenhuma cópia de segurança no Google Drive.",
     "driveNotConfigured": "Esta função ainda não está ativa neste dispositivo — o serviço está em fase de configuração.",
     "driveCancelled": "Acesso ao Google cancelado.",
+    "driveDeveloperError": "O Google recusou o acesso: a assinatura desta versão do app não está registada para o backup no Drive. Se for uma versão de teste (debug), é normal e não é culpa tua: a versão do Google Play usa outra assinatura. Entretanto, exporta o backup JSON acima.",
     "driveScriptFailed": "Não foi possível estabelecer contacto com os serviços do Google. Tente novamente.",
     "driveGenericError": "A operação no Google Drive não foi bem-sucedida. Tente novamente.",
     "driveHint": "Guarde uma cópia dos seus dados no seu Google Drive pessoal (na pasta privada da aplicação, não no resto do seu Drive). Útil se mudar de telemóvel.",
@@ -700,7 +705,10 @@
     "soon": "Em breve",
     "dueOnPrefix": "prazo",
     "inDays_one": "daqui a {{count}} dia",
-    "inDays_other": "daqui a {{count}} dias"
+    "inDays_other": "daqui a {{count}} dias",
+    "promptBody": "Queres um aviso antes dos prazos? Avisamos 30 e 7 dias antes e no próprio dia. O Android vai pedir permissão.",
+    "promptEnable": "Ativar avisos",
+    "promptLater": "Agora não"
   },
   "commute": {
     "title": "Custo do trajeto",
@@ -896,6 +904,7 @@
     "ariaLabel": "Navegação principal",
     "dashboard": "Painel",
     "maintenance": "Manutenção",
+    "maintenanceShort": "Manut.",
     "reminders": "Lembretes",
     "stats": "Estatísticas",
     "garage": "Garagem",
@@ -1134,7 +1143,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Grande"
-    }
+    },
+    "reportProblem": "Reportar um problema"
   },
   "passport": {
     "generate": "Passaporte de revisões",
@@ -1203,7 +1213,14 @@
     "readAlso": "Leia também:"
   },
   "utilities": {
-    "title": "Utilitários"
+    "title": "Utilitários",
+    "obdLive": "Dados OBD2 ao vivo",
+    "obdLiveSub": "rpm, temperatura, códigos de erro",
+    "open": "Abrir",
+    "noVehicle": "Adicione um veículo para usar estas funções.",
+    "share": "Partilhar a app",
+    "shareText": "Diario Auto: custos, despesas e consumo do seu carro, abastecimentos por voz e preços de combustível perto de si. Grátis no Google Play:",
+    "rate": "Avaliar a app"
   },
   "fleet": {
     "all": "Todos os veículos",
@@ -1240,7 +1257,10 @@
     "boostPressure": "Pressão de sobrealimentação",
     "exhaustGasSensor": "Sensor de gases de escape",
     "particulateFilter": "Filtro de partículas (DPF)",
-    "egrVvt": "EGR / distribuição variável"
+    "egrVvt": "EGR / distribuição variável",
+    "btPermissionMissing": "Permissão Bluetooth em falta.",
+    "btPermissionDenied": "Permissão Bluetooth negada. Concede-a nas definições Android para ligar o adaptador.",
+    "btConnectionFailed": "Ligação falhou: verifica se o adaptador está ligado e emparelhado."
   },
   "csvImport": {
     "title": "Importar abastecimentos de outra app",
@@ -1305,7 +1325,9 @@
     "recentEmpty": "Ainda sem registos. Toque em + para começar.",
     "fullTank": "Depósito cheio",
     "partialFill": "Abastecimento parcial",
-    "charge": "Carregamento"
+    "charge": "Carregamento",
+    "exampleBadge": "Exemplo",
+    "exampleBody": "Estes números são um exemplo: com o seu carro verá a despesa do mês, o consumo real e o custo por km."
   },
   "addSheet": {
     "open": "Registar",
@@ -1550,7 +1572,8 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.",
+    "priceCorrected": "Corrigi «{{said}}» para {{price}}/l. Se estiver errado, toque no preço e altere-o."
   },
   "restoreOffer": {
     "title": "Já utilizaste o Diario Auto?",
@@ -1593,5 +1616,53 @@
     "verde": "Verde",
     "blu": "Azul",
     "viola": "Roxo"
+  },
+  "firstStart": {
+    "stepOf": "Passo {{step}} de {{total}}",
+    "step1Title": "O seu carro",
+    "step1Body": "Nome e combustível bastam para começar; adicione o resto quando quiser.",
+    "step2Title": "Quantos km tem?",
+    "step2Body": "Quilometragem atual: necessária para consumo e prazos.",
+    "step3Title": "Primeiro prazo",
+    "step3Body": "Inspeção, imposto ou seguro: avisamos antes de vencer.",
+    "dueDate": "Data de vencimento",
+    "reminderOptional": "Opcional: pode adicioná-lo depois no ecrã Prazos.",
+    "finish": "Começar"
+  },
+  "voiceEntry": {
+    "expense": "Despesa",
+    "reminder": "Prazo",
+    "dueDate": "Data"
+  },
+  "priceDrop": {
+    "body": "Queda de preço perto de si: {{brand}} a {{price}} ({{km}} km).",
+    "open": "Ver postos"
+  },
+  "whatsNew": {
+    "title": "Novidades na {{version}}",
+    "ok": "Entendi",
+    "items": [
+      "Utilidades na barra inferior, com Garagem, Partilhar e Avaliar a app",
+      "Postos próximos também no menu +",
+      "Abastecimento por voz mais preciso, e voz também para despesas e prazos",
+      "Primeiro arranque guiado para novos utilizadores, sem avisos bloqueantes",
+      "Consumos reverificados para todos os combustíveis, metano em kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Descreve o que não funciona. O relatório contém apenas versão, plataforma, idioma e tema: nenhum dado pessoal. És tu que o envias, para quem quiseres.",
+    "descriptionLabel": "Descrição do problema",
+    "placeholder": "Ex.: ao registar um abastecimento por voz, o preço é mal entendido…",
+    "previewLabel": "Pré-visualização do relatório",
+    "share": "Partilhar relatório",
+    "copy": "Copiar",
+    "copied": "Relatório copiado.",
+    "copyFailed": "Cópia falhou: seleciona o texto da pré-visualização e copia manualmente.",
+    "reportTitle": "Relatório Diario Auto",
+    "versionLabel": "Versão da app",
+    "platformLabel": "Plataforma",
+    "languageLabel": "Idioma",
+    "themeLabel": "Tema",
+    "textSizeLabel": "Tamanho do texto"
   }
 }

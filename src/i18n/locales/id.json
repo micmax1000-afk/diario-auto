@@ -220,7 +220,11 @@
     "menu": "Menu",
     "notifications": "Notifikasi",
     "delete": "Hapus",
-    "tapToEdit": "Ketuk untuk mengubah"
+    "tapToEdit": "Ketuk untuk mengubah",
+    "showMore": "Tampilkan lagi ({{count}})",
+    "startupErrorTitle": "Data kamu tidak bisa dibuka",
+    "startupErrorBody": "Database aplikasi tidak merespons. Datamu tidak disentuh: tutup dan buka lagi aplikasi, atau ketuk Coba lagi. Jika berlanjut, laporkan masalah dari Pengaturan.",
+    "retry": "Coba lagi"
   },
   "backup": {
     "title": "Pencadangan dan ekspor"
@@ -447,6 +451,7 @@
     "driveNoBackups": "Tidak ditemukan cadangan apa pun di Google Drive.",
     "driveNotConfigured": "Fungsi ini belum aktif di perangkat ini — layanan sedang dalam proses konfigurasi.",
     "driveCancelled": "Akses ke Google telah dibatalkan.",
+    "driveDeveloperError": "Google menolak masuk: tanda tangan versi aplikasi ini tidak terdaftar untuk cadangan Drive. Jika ini versi uji (debug), itu normal dan bukan kesalahanmu: versi Google Play memakai tanda tangan lain. Sementara itu, ekspor cadangan JSON di atas.",
     "driveScriptFailed": "Tidak dapat menghubungi layanan Google. Silakan coba lagi.",
     "driveGenericError": "Operasi di Google Drive gagal. Silakan coba lagi.",
     "driveHint": "Simpan salinan data Anda di Google Drive pribadi Anda (di folder pribadi aplikasi, bukan di bagian lain Drive Anda). Berguna jika Anda mengganti ponsel.",
@@ -699,7 +704,10 @@
     "overdue": "Lewat jatuh tempo",
     "soon": "Segera",
     "dueOnPrefix": "jatuh tempo",
-    "inDays_other": "dalam {{count}} hari"
+    "inDays_other": "dalam {{count}} hari",
+    "promptBody": "Mau diingatkan sebelum tenggat? Kami memberi tahu 30 dan 7 hari sebelumnya dan pada harinya. Android akan meminta izin.",
+    "promptEnable": "Aktifkan pengingat",
+    "promptLater": "Nanti saja"
   },
   "commute": {
     "title": "Biaya perjalanan kerja",
@@ -895,6 +903,7 @@
     "ariaLabel": "Navigasi utama",
     "dashboard": "Dasbor",
     "maintenance": "Perawatan",
+    "maintenanceShort": "Perawatan",
     "reminders": "Pengingat",
     "stats": "Statistik",
     "garage": "Garasi",
@@ -1131,7 +1140,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Besar"
-    }
+    },
+    "reportProblem": "Laporkan masalah"
   },
   "passport": {
     "generate": "Paspor servis",
@@ -1200,7 +1210,14 @@
     "readAlso": "Baca juga:"
   },
   "utilities": {
-    "title": "Utilitas"
+    "title": "Utilitas",
+    "obdLive": "Data OBD2 langsung",
+    "obdLiveSub": "rpm, suhu, kode kesalahan",
+    "open": "Buka",
+    "noVehicle": "Tambahkan kendaraan untuk memakai fitur ini.",
+    "share": "Bagikan aplikasi",
+    "shareText": "Diario Auto: biaya, pengeluaran, dan konsumsi bahan bakar mobil Anda, isi bahan bakar dengan suara dan harga bahan bakar terdekat. Gratis di Google Play:",
+    "rate": "Nilai aplikasi"
   },
   "fleet": {
     "all": "Semua kendaraan",
@@ -1237,7 +1254,10 @@
     "boostPressure": "Tekanan turbo",
     "exhaustGasSensor": "Sensor gas buang",
     "particulateFilter": "Filter partikulat (DPF)",
-    "egrVvt": "EGR / timing katup variabel"
+    "egrVvt": "EGR / timing katup variabel",
+    "btPermissionMissing": "Izin Bluetooth belum ada.",
+    "btPermissionDenied": "Izin Bluetooth ditolak. Berikan di pengaturan Android untuk menghubungkan adaptor.",
+    "btConnectionFailed": "Koneksi gagal: pastikan adaptor menyala dan sudah dipasangkan."
   },
   "csvImport": {
     "title": "Impor pengisian dari aplikasi lain",
@@ -1302,7 +1322,9 @@
     "recentEmpty": "Belum ada catatan. Ketuk + untuk mulai.",
     "fullTank": "Tangki penuh",
     "partialFill": "Pengisian sebagian",
-    "charge": "Pengisian daya"
+    "charge": "Pengisian daya",
+    "exampleBadge": "Contoh",
+    "exampleBody": "Angka ini adalah contoh: dengan mobil Anda, Anda akan melihat pengeluaran bulan ini, konsumsi nyata, dan biaya per km."
   },
   "addSheet": {
     "open": "Catat",
@@ -1547,7 +1569,8 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.",
+    "priceCorrected": "Saya mengoreksi \"{{said}}\" menjadi {{price}}/l. Jika salah, ketuk harga dan ubah."
   },
   "restoreOffer": {
     "title": "Apakah kamu sudah pernah menggunakan Diario Auto?",
@@ -1590,5 +1613,53 @@
     "verde": "Hijau",
     "blu": "Biru",
     "viola": "Ungu"
+  },
+  "firstStart": {
+    "stepOf": "Langkah {{step}} dari {{total}}",
+    "step1Title": "Mobil Anda",
+    "step1Body": "Nama dan jenis bahan bakar cukup untuk memulai; tambahkan sisanya kapan saja.",
+    "step2Title": "Berapa km?",
+    "step2Body": "Odometer saat ini: diperlukan untuk konsumsi dan tenggat.",
+    "step3Title": "Tenggat pertama",
+    "step3Body": "Inspeksi, pajak, atau asuransi: kami akan mengingatkan sebelum berakhir.",
+    "dueDate": "Tanggal tenggat",
+    "reminderOptional": "Opsional: Anda dapat menambahkannya nanti dari layar Tenggat.",
+    "finish": "Mulai"
+  },
+  "voiceEntry": {
+    "expense": "Pengeluaran",
+    "reminder": "Tenggat",
+    "dueDate": "Tanggal"
+  },
+  "priceDrop": {
+    "body": "Harga bahan bakar turun di dekat Anda: {{brand}} {{price}} ({{km}} km).",
+    "open": "Lihat SPBU"
+  },
+  "whatsNew": {
+    "title": "Yang baru di {{version}}",
+    "ok": "Mengerti",
+    "items": [
+      "Utilitas di bilah bawah, dengan Garasi, Bagikan, dan Nilai aplikasi",
+      "SPBU terdekat juga di menu +",
+      "Catat pengisian lewat suara lebih akurat, suara juga untuk pengeluaran dan tenggat",
+      "Mulai pertama terpandu untuk pengguna baru, tanpa peringatan yang menghalangi",
+      "Konsumsi diperiksa ulang untuk semua bahan bakar, metana dalam kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Jelaskan yang tidak berfungsi. Laporan hanya berisi versi, platform, bahasa, dan tema: tanpa data pribadi. Kamu yang mengirimnya, ke siapa pun.",
+    "descriptionLabel": "Deskripsi masalah",
+    "placeholder": "Mis. saat mencatat pengisian lewat suara, harganya salah dipahami…",
+    "previewLabel": "Pratinjau laporan",
+    "share": "Bagikan laporan",
+    "copy": "Salin",
+    "copied": "Laporan disalin.",
+    "copyFailed": "Gagal menyalin: pilih teks pratinjau dan salin manual.",
+    "reportTitle": "Laporan Diario Auto",
+    "versionLabel": "Versi aplikasi",
+    "platformLabel": "Platform",
+    "languageLabel": "Bahasa",
+    "themeLabel": "Tema",
+    "textSizeLabel": "Ukuran teks"
   }
 }

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { FuelEntry, FuelSource, Vehicle } from "../types";
 import { checkFuelEntry, type EntryWarning } from "../utils/entryChecks";
 import { generateId } from "../utils/storage";
-import { calculateConsumption, averageConsumption, suspectMissedFill, bifuelSources } from "../utils/calculations";
+import { calculateConsumption, averageConsumption, suspectMissedFill, bifuelSources, quantityUnit, consumptionUnit } from "../utils/calculations";
 import { defaultBifuelSource } from "../utils/fuelCombos";
 import { formatNumber, getNumberLocale } from "../utils/locale";
 import { useAppSettings } from "../contexts/AppSettingsContext";
@@ -100,7 +100,7 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
       return;
     }
     if (Number.isNaN(priceValue) || priceValue <= 0) {
-      setError(t("fuelForm.errorPrice", { unit: "l" }));
+      setError(t("fuelForm.errorPrice", { unit: quantityUnit(source) }));
       return;
     }
     if (Number.isNaN(costValue) || costValue <= 0) {
@@ -171,7 +171,7 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
 
         <div className="quick-entry-inputs">
           <label className="quick-entry-input">
-            <span>{t("fuelForm.pricePerUnit", { unit: "l", cur })}</span>
+            <span>{t("fuelForm.pricePerUnit", { unit: quantityUnit(source), cur })}</span>
             <div className="quick-entry-input__row">
               <input
                 type="number"
@@ -181,7 +181,7 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
                 value={pricePerUnit}
                 onChange={(e) => setPricePerUnit(e.target.value)}
               />
-              <small>{getCurrencySymbol(currency)}/L</small>
+              <small>{getCurrencySymbol(currency)}/{quantityUnit(source)}</small>
             </div>
           </label>
           <label className="quick-entry-input">
@@ -221,7 +221,7 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
           <p className="quick-entry-calc__title">{t("quickEntry.autoCalcTitle")}</p>
           <div className="quick-entry-calc__row">
             <span>{t("quickEntry.litersDispensed")}</span>
-            <strong className="is-positive">{computedLiters !== null ? `${formatNumber(computedLiters, 2, locale)} L` : "—"}</strong>
+            <strong className="is-positive">{computedLiters !== null ? `${formatNumber(computedLiters, 2, locale)} ${quantityUnit(source)}` : "—"}</strong>
           </div>
           <div className="quick-entry-calc__row">
             <span>{t("quickEntry.costPerKm")}</span>
@@ -233,7 +233,7 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
           </div>
           {!pair && <div className="quick-entry-calc__row">
             <span>{t("quickEntry.newAvgConsumption")}</span>
-            <strong>{newAvgConsumption !== null && newAvgConsumption > 0 ? `${formatNumber(100 / newAvgConsumption, 1, locale)} l/100km` : "—"}</strong>
+            <strong>{newAvgConsumption !== null && newAvgConsumption > 0 ? `${formatNumber(100 / newAvgConsumption, 1, locale)} ${consumptionUnit(source)}km` : "—"}</strong>
           </div>}
         </div>
 

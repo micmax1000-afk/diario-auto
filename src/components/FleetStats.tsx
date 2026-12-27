@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Vehicle, FuelEntry, ChargingEntry, MaintenanceEntry, ExpenseEntry, Reminder } from "../types";
-import { vehicleConsumptionPoints, averageConsumption, calculateVehicleCosts, calculateElectricConsumption, averageElectricConsumption, mainFuelSource } from "../utils/calculations";
+import { vehicleConsumptionPoints, averageConsumption, calculateVehicleCosts, calculateElectricConsumption, averageElectricConsumption, mainFuelSource, consumptionUnit } from "../utils/calculations";
 import { getNumberLocale } from "../utils/locale";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import VehicleThumb from "./VehicleThumb";
@@ -90,7 +90,7 @@ export default function FleetStats({ vehicles, colors, fuelEntries, chargingEntr
               </span>
               <span>
                 <b>{r.consumption !== null ? r.consumption.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"}</b>
-                {r.electric ? "kWh/100km" : t("dashboardGarage.avgConsumptionUnit", "l/100km")}
+                {`${consumptionUnit(r.vehicle.fuelType)}km`}
               </span>
               <span>
                 <b className={r.urgent > 0 ? "is-urgent" : "is-ok"}>{r.urgent}</b>

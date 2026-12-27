@@ -270,7 +270,6 @@ export default function FuelStations({ defaultFuel, onBack, onUsePrice }: Props)
           <div className="empty-state">
             <p className="empty-state__title">{t("stations.errorTitle")}</p>
             <p className="empty-state__body">{t("stations.errorBody")}</p>
-            <p className="stations__detail">{state.detail}</p>
             <button type="button" className="btn btn--primary" onClick={() => void load(true, place ?? null)}>{t("stations.retry")}</button>
           </div>
         )}

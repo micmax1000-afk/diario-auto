@@ -220,7 +220,11 @@
     "menu": "Menú",
     "notifications": "Notificaciones",
     "delete": "Eliminar",
-    "tapToEdit": "Toca para editar"
+    "tapToEdit": "Toca para editar",
+    "showMore": "Mostrar más ({{count}})",
+    "startupErrorTitle": "No puedo abrir tus datos",
+    "startupErrorBody": "La base de datos de la app no responde. Tus datos no se han tocado: cierra y reabre la app o toca Reintentar. Si sigue, informa del problema desde Ajustes.",
+    "retry": "Reintentar"
   },
   "backup": {
     "title": "Copias de seguridad y exportación"
@@ -447,6 +451,7 @@
     "driveNoBackups": "No se ha encontrado ninguna copia de seguridad en Google Drive.",
     "driveNotConfigured": "Esta función aún no está activa en este dispositivo: el servicio se está configurando.",
     "driveCancelled": "Se ha cancelado el acceso a Google.",
+    "driveDeveloperError": "Google ha rechazado el acceso: la firma de esta versión de la app no está registrada para la copia en Drive. Si es una versión de prueba (debug) es normal y no es culpa tuya: la versión de Google Play usa otra firma. Mientras tanto puedes exportar la copia JSON de arriba.",
     "driveScriptFailed": "No se puede establecer conexión con los servicios de Google. Inténtalo de nuevo.",
     "driveGenericError": "La operación en Google Drive no se ha podido realizar. Inténtalo de nuevo.",
     "driveHint": "Guarda una copia de tus datos en tu Google Drive personal (en la carpeta privada de la aplicación, no en el resto de tu Drive). Te resultará útil si cambias de teléfono.",
@@ -700,7 +705,10 @@
     "soon": "Próximo",
     "dueOnPrefix": "vence",
     "inDays_one": "dentro de {{count}} día",
-    "inDays_other": "dentro de {{count}} días"
+    "inDays_other": "dentro de {{count}} días",
+    "promptBody": "¿Quieres un aviso antes de los vencimientos? Te avisamos 30 y 7 días antes y el mismo día. Android pedirá permiso.",
+    "promptEnable": "Activar avisos",
+    "promptLater": "Ahora no"
   },
   "commute": {
     "title": "Coste del trayecto",
@@ -896,6 +904,7 @@
     "ariaLabel": "Navegación principal",
     "dashboard": "Panel",
     "maintenance": "Mantenimiento",
+    "maintenanceShort": "Mant.",
     "reminders": "Recordatorios",
     "stats": "Estadísticas",
     "garage": "Garaje",
@@ -1134,7 +1143,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Grande"
-    }
+    },
+    "reportProblem": "Informar de un problema"
   },
   "passport": {
     "generate": "Historial de mantenimiento (PDF)",
@@ -1203,7 +1213,14 @@
     "readAlso": "Lee también:"
   },
   "utilities": {
-    "title": "Utilidades"
+    "title": "Utilidades",
+    "obdLive": "Datos OBD2 en vivo",
+    "obdLiveSub": "rpm, temperatura, códigos de error",
+    "open": "Abrir",
+    "noVehicle": "Añade un vehículo para usar estas funciones.",
+    "share": "Compartir la app",
+    "shareText": "Diario Auto: costes, gastos y consumo de tu coche, repostajes por voz y precios de combustible cercanos. Gratis en Google Play:",
+    "rate": "Valorar la app"
   },
   "fleet": {
     "all": "Todos los vehículos",
@@ -1240,7 +1257,10 @@
     "boostPressure": "Presión de sobrealimentación",
     "exhaustGasSensor": "Sensor de gases de escape",
     "particulateFilter": "Filtro de partículas (FAP/DPF)",
-    "egrVvt": "EGR / distribución variable"
+    "egrVvt": "EGR / distribución variable",
+    "btPermissionMissing": "Falta el permiso Bluetooth.",
+    "btPermissionDenied": "Permiso Bluetooth denegado. Concédelo en los ajustes de Android para conectar el adaptador.",
+    "btConnectionFailed": "Conexión fallida: comprueba que el adaptador esté encendido y emparejado."
   },
   "csvImport": {
     "title": "Importar repostajes de otra app",
@@ -1305,7 +1325,9 @@
     "recentEmpty": "Aún no hay registros. Toca + para empezar.",
     "fullTank": "Depósito lleno",
     "partialFill": "Repostaje parcial",
-    "charge": "Recarga"
+    "charge": "Recarga",
+    "exampleBadge": "Ejemplo",
+    "exampleBody": "Estos números son un ejemplo: con tu coche verás gasto del mes, consumo real y coste por km."
   },
   "addSheet": {
     "open": "Registrar",
@@ -1550,7 +1572,8 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.",
+    "priceCorrected": "Corregí «{{said}}» a {{price}}/l. Si está mal, toca el precio y cámbialo."
   },
   "restoreOffer": {
     "title": "¿Ya has utilizado Diario Auto?",
@@ -1593,5 +1616,53 @@
     "verde": "Verde",
     "blu": "Azul",
     "viola": "Violeta"
+  },
+  "firstStart": {
+    "stepOf": "Paso {{step}} de {{total}}",
+    "step1Title": "Tu coche",
+    "step1Body": "Nombre y combustible bastan para empezar; añade el resto cuando quieras.",
+    "step2Title": "¿Cuántos km tiene?",
+    "step2Body": "Kilometraje actual: sirve para consumo y vencimientos.",
+    "step3Title": "Primer vencimiento",
+    "step3Body": "Inspección, impuesto o seguro: te avisaremos antes de que venza.",
+    "dueDate": "Fecha de vencimiento",
+    "reminderOptional": "Opcional: puedes añadirlo después desde Vencimientos.",
+    "finish": "Empezar"
+  },
+  "voiceEntry": {
+    "expense": "Gasto",
+    "reminder": "Vencimiento",
+    "dueDate": "Fecha"
+  },
+  "priceDrop": {
+    "body": "Bajada de precio cerca de ti: {{brand}} a {{price}} ({{km}} km).",
+    "open": "Ver gasolineras"
+  },
+  "whatsNew": {
+    "title": "Novedades en la {{version}}",
+    "ok": "Entendido",
+    "items": [
+      "Utilidades en la barra inferior, con Garaje, Compartir y Valorar la app",
+      "Gasolineras cercanas también en el menú +",
+      "Repostaje por voz más preciso, y voz también para gastos y vencimientos",
+      "Primer inicio guiado para usuarios nuevos, sin avisos bloqueantes",
+      "Consumos revisados para todos los combustibles, metano en kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Describe qué no funciona. El informe solo contiene versión, plataforma, idioma y tema: ningún dato personal. Lo envías tú, a quien quieras.",
+    "descriptionLabel": "Descripción del problema",
+    "placeholder": "Ej.: al registrar un repostaje por voz, el precio se entiende mal…",
+    "previewLabel": "Vista previa del informe",
+    "share": "Compartir informe",
+    "copy": "Copiar",
+    "copied": "Informe copiado.",
+    "copyFailed": "No se pudo copiar: selecciona el texto de la vista previa y cópialo a mano.",
+    "reportTitle": "Informe Diario Auto",
+    "versionLabel": "Versión de la app",
+    "platformLabel": "Plataforma",
+    "languageLabel": "Idioma",
+    "themeLabel": "Tema",
+    "textSizeLabel": "Tamaño del texto"
   }
 }

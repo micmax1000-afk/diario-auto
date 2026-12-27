@@ -6,8 +6,9 @@ import { useAppSettings } from "../contexts/AppSettingsContext";
 import { useBackButtonClose } from "../utils/backButtonStack";
 import ActionGridIcon from "./ActionGridIcon";
 import VehicleThumb from "./VehicleThumb";
+import { isLikelyItaly } from "../utils/settings";
 
-export type AddAction = "fuel" | "fuelVoice" | "fuelRepeat" | "charge" | "maintenance" | "km" | "expense" | "reminder";
+export type AddAction = "fuel" | "fuelVoice" | "fuelRepeat" | "charge" | "maintenance" | "km" | "expense" | "reminder" | "stations";
 
 interface Props {
   vehicle: Vehicle;
@@ -113,6 +114,7 @@ export default function AddSheet({ vehicle, vehicles, lastFuel, onPick, onChange
               {tile("km", "gauge", "amber", t("addSheet.km"))}
               {tile("expense", "folder", "red", t("addSheet.expense"))}
               {tile("reminder", "bell", "amber", t("addSheet.reminder"))}
+              {isLikelyItaly(i18n.language) && tile("stations", "pin", "blue", t("stations.title"))}
             </div>
           </>
         )}

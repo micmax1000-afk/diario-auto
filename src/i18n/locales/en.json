@@ -220,7 +220,11 @@
     "menu": "Menu",
     "notifications": "Notifications",
     "delete": "Delete",
-    "tapToEdit": "Tap to edit"
+    "tapToEdit": "Tap to edit",
+    "showMore": "Show more ({{count}})",
+    "startupErrorTitle": "I can't open your data",
+    "startupErrorBody": "The app database is not responding. Your data has not been touched: close and reopen the app, or tap Retry. If it persists, report the problem from Settings.",
+    "retry": "Retry"
   },
   "backup": {
     "title": "Backup and Export"
@@ -447,6 +451,7 @@
     "driveNoBackups": "No backups found on Google Drive.",
     "driveNotConfigured": "This feature is not yet available on this device — the service is currently being configured.",
     "driveCancelled": "Google sign-in cancelled.",
+    "driveDeveloperError": "Google refused sign-in: this app version's signature is not registered for Drive backup. If this is a test (debug) build that is expected and not your fault: the Google Play version uses a different signature. Meanwhile you can export the JSON backup above.",
     "driveScriptFailed": "Unable to contact Google services. Please try again.",
     "driveGenericError": "The operation on Google Drive failed. Please try again.",
     "driveHint": "Save a copy of your data to your personal Google Drive (in the app's private folder, not in the rest of your Drive). This is useful if you switch phones.",
@@ -700,7 +705,10 @@
     "soon": "Coming Soon",
     "dueOnPrefix": "due",
     "inDays_one": "in {{count}} day",
-    "inDays_other": "in {{count}} days"
+    "inDays_other": "in {{count}} days",
+    "promptBody": "Want a warning before deadlines? We notify you 30 and 7 days before and on the day. Android will ask for permission.",
+    "promptEnable": "Enable alerts",
+    "promptLater": "Not now"
   },
   "commute": {
     "title": "Commute cost",
@@ -896,6 +904,7 @@
     "ariaLabel": "Main Navigation",
     "dashboard": "Dashboard",
     "maintenance": "Maintenance",
+    "maintenanceShort": "Maint.",
     "reminders": "Reminders",
     "stats": "Statistics",
     "garage": "Garage",
@@ -1134,7 +1143,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Large"
-    }
+    },
+    "reportProblem": "Report a problem"
   },
   "passport": {
     "generate": "Service history",
@@ -1203,7 +1213,14 @@
     "readAlso": "Also read:"
   },
   "utilities": {
-    "title": "Utilities"
+    "title": "Utilities",
+    "obdLive": "Live OBD2 data",
+    "obdLiveSub": "rpm, temperature, fault codes",
+    "open": "Open",
+    "noVehicle": "Add a vehicle to use these features.",
+    "share": "Share the app",
+    "shareText": "Diario Auto: your car costs, expenses and fuel consumption, voice fuel entry and nearby fuel prices. Free on Google Play:",
+    "rate": "Rate the app"
   },
   "fleet": {
     "all": "All vehicles",
@@ -1240,7 +1257,10 @@
     "boostPressure": "Boost pressure",
     "exhaustGasSensor": "Exhaust gas sensor",
     "particulateFilter": "Particulate filter (DPF)",
-    "egrVvt": "EGR / variable valve timing"
+    "egrVvt": "EGR / variable valve timing",
+    "btPermissionMissing": "Bluetooth permission missing.",
+    "btPermissionDenied": "Bluetooth permission denied. Grant it in Android settings to connect the adapter.",
+    "btConnectionFailed": "Connection failed: check the adapter is on and paired."
   },
   "csvImport": {
     "title": "Import refuels from another app",
@@ -1305,7 +1325,9 @@
     "recentEmpty": "Nothing recorded yet. Tap + to start.",
     "fullTank": "Full tank",
     "partialFill": "Partial refuel",
-    "charge": "Charge"
+    "charge": "Charge",
+    "exampleBadge": "Example",
+    "exampleBody": "These numbers are an example: with your car you will see monthly spend, real consumption and cost per km."
   },
   "addSheet": {
     "open": "Add record",
@@ -1550,7 +1572,8 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.",
+    "priceCorrected": "I corrected \"{{said}}\" to {{price}}/l. If it is wrong, tap the price and change it."
   },
   "restoreOffer": {
     "title": "Have you used Diario Auto before?",
@@ -1593,5 +1616,53 @@
     "verde": "Green",
     "blu": "Blue",
     "viola": "Purple"
+  },
+  "firstStart": {
+    "stepOf": "Step {{step}} of {{total}}",
+    "step1Title": "Your car",
+    "step1Body": "Name and fuel type are enough to start; add the rest whenever you like.",
+    "step2Title": "How many km on it?",
+    "step2Body": "Current odometer reading: needed for consumption and deadlines.",
+    "step3Title": "First deadline",
+    "step3Body": "Inspection, road tax or insurance: we will warn you before it expires.",
+    "dueDate": "Due date",
+    "reminderOptional": "Optional: you can add it later from the Deadlines screen.",
+    "finish": "Start"
+  },
+  "voiceEntry": {
+    "expense": "Expense",
+    "reminder": "Deadline",
+    "dueDate": "Date"
+  },
+  "priceDrop": {
+    "body": "Fuel price drop near you: {{brand}} at {{price}} ({{km}} km).",
+    "open": "See stations"
+  },
+  "whatsNew": {
+    "title": "What's new in {{version}}",
+    "ok": "Got it",
+    "items": [
+      "Utilities in the bottom bar, with Garage, Share and Rate the app",
+      "Nearby fuel stations also in the + menu",
+      "More accurate voice fuel entry, and voice for expenses and deadlines too",
+      "Guided first start for new users, no more blocking warnings",
+      "Consumption rechecked for every fuel type, methane in kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Describe what is not working. The report only contains version, platform, language and theme: no personal data. You send it, to whoever you like.",
+    "descriptionLabel": "Problem description",
+    "placeholder": "E.g. when I log a fill-up by voice, the price is misunderstood…",
+    "previewLabel": "Report preview",
+    "share": "Share report",
+    "copy": "Copy",
+    "copied": "Report copied.",
+    "copyFailed": "Copy failed: select the preview text and copy it manually.",
+    "reportTitle": "Diario Auto report",
+    "versionLabel": "App version",
+    "platformLabel": "Platform",
+    "languageLabel": "Language",
+    "themeLabel": "Theme",
+    "textSizeLabel": "Text size"
   }
 }

@@ -168,6 +168,9 @@ const OBD_TEXT_KEYS: Record<string, string> = {
   "Adattatore non riconosciuto: nessun servizio Bluetooth compatibile trovato.": "adapterUnknown",
   "Non connesso.": "notConnected",
   "Impossibile leggere i dispositivi accoppiati.": "pairedDevicesError",
+  "Permesso Bluetooth mancante.": "btPermissionMissing",
+  "Permesso Bluetooth negato.": "btPermissionDenied",
+  "Connessione fallita: verifica che l'adattatore sia acceso e accoppiato.": "btConnectionFailed",
 };
 
 /** Traduce nella lingua dell'app i testi OBD (scritti in italiano nella logica di connessione). */

@@ -73,15 +73,30 @@ class GoogleDriveAuthPlugin : Plugin() {
 
     @ActivityCallback
     private fun handleSignInResult(call: PluginCall, result: ActivityResult) {
-        if (result.resultCode != Activity.RESULT_OK) {
-            call.reject("Accesso annullato", "cancelled")
-            return
-        }
+        // Non basta resultCode: anche gli errori veri (es. DEVELOPER_ERROR,
+        // codice 10, quando la firma dell'app non e' registrata nel client
+        // OAuth Android) tornano con RESULT_CANCELED. Il codice vero sta
+        // nell'ApiException dentro l'intent: va letto sempre, altrimenti
+        // un errore di configurazione sembra un annullamento dell'utente.
         try {
             val account = GoogleSignIn.getSignedInAccountFromIntent(result.data).result
             resolveToken(call, account)
         } catch (e: ApiException) {
-            call.reject("Autenticazione Google fallita", "auth_failed", e)
+            when (e.statusCode) {
+                // 10 = DEVELOPER_ERROR: pacchetto/SHA-1 non registrati.
+                10 -> call.reject("Firma dell'app non registrata per Google Drive", "developer_error", e)
+                // 12501 = l'utente ha davvero annullato la scelta account.
+                12501 -> call.reject("Accesso annullato", "cancelled", e)
+                // 7 = rete non disponibile.
+                7 -> call.reject("Rete non disponibile", "network", e)
+                else -> {
+                    if (result.resultCode != Activity.RESULT_OK) {
+                        call.reject("Accesso annullato", "cancelled", e)
+                    } else {
+                        call.reject("Autenticazione Google fallita (${e.statusCode})", "auth_failed", e)
+                    }
+                }
+            }
         }
     }
 
@@ -106,6 +121,13 @@ class GoogleDriveAuthPlugin : Plugin() {
             } catch (e: UserRecoverableAuthException) {
                 // Serve di nuovo il consenso dell'utente (permesso revocato o scaduto).
                 call.reject("Serve un nuovo consenso per Google Drive", "not_signed_in", e)
+            } catch (e: com.google.android.gms.auth.GoogleAuthException) {
+                // DEVELOPER_ERROR puo' uscire anche qui, al momento del token.
+                if (e.message?.contains("DEVELOPER_ERROR") == true) {
+                    call.reject("Firma dell'app non registrata per Google Drive", "developer_error", e)
+                } else {
+                    call.reject("Impossibile ottenere l'accesso a Google Drive", "network", e)
+                }
             } catch (e: Exception) {
                 call.reject("Impossibile ottenere l'accesso a Google Drive", "network", e)
             }

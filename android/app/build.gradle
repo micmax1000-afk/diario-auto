@@ -8,8 +8,8 @@ android {
         applicationId "com.micmax.diarioauto"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 110
-        versionName "1.0.108"
+        versionCode 111
+        versionName "1.0.109"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -68,6 +68,9 @@ dependencies {
     // non abbonamento). Sostituisce la Digital Goods API, che esiste solo
     // dentro una TWA e non in un'app Capacitor come questa.
     implementation "com.android.billingclient:billing:8.0.0"
+    // Google Play In-App Review — finestra ufficiale di recensione, chiesta
+    // una sola volta dopo il terzo rifornimento (vedi InAppReviewPlugin.kt).
+    implementation "com.google.android.play:review:2.0.2"
     // Accesso Google nativo per il backup su Drive — sostituisce il login
     // basato su popup web (Google Identity Services), che Google blocca
     // attivamente dentro le WebView native per motivi di sicurezza.

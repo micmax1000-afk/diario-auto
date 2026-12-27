@@ -220,7 +220,11 @@
     "menu": "Menü",
     "notifications": "Benachrichtigungen",
     "delete": "Löschen",
-    "tapToEdit": "Zum Bearbeiten tippen"
+    "tapToEdit": "Zum Bearbeiten tippen",
+    "showMore": "Mehr anzeigen ({{count}})",
+    "startupErrorTitle": "Ich kann deine Daten nicht öffnen",
+    "startupErrorBody": "Die App-Datenbank antwortet nicht. Deine Daten wurden nicht berührt: App schließen und neu öffnen oder Erneut versuchen tippen. Bleibt es, Problem in den Einstellungen melden.",
+    "retry": "Erneut versuchen"
   },
   "backup": {
     "title": "Sicherung und Export"
@@ -447,6 +451,7 @@
     "driveNoBackups": "Auf Google Drive wurde kein Backup gefunden.",
     "driveNotConfigured": "Diese Funktion ist auf diesem Gerät noch nicht aktiviert – der Dienst wird gerade eingerichtet.",
     "driveCancelled": "Der Zugriff auf Google wurde abgebrochen.",
+    "driveDeveloperError": "Google hat die Anmeldung abgelehnt: Die Signatur dieser App-Version ist für das Drive-Backup nicht registriert. Bei einer Testversion (Debug) ist das normal und nicht dein Fehler: Die Google-Play-Version nutzt eine andere Signatur. Du kannst oben das JSON-Backup exportieren.",
     "driveScriptFailed": "Die Google-Dienste konnten nicht kontaktiert werden. Bitte versuche es erneut.",
     "driveGenericError": "Der Vorgang auf Google Drive ist fehlgeschlagen. Bitte versuche es erneut.",
     "driveHint": "Speichere eine Kopie deiner Daten auf deinem persönlichen Google Drive (im privaten Ordner der App, nicht im restlichen Drive). Das ist nützlich, wenn du das Handy wechselst.",
@@ -700,7 +705,10 @@
     "soon": "Demnächst",
     "dueOnPrefix": "fällig",
     "inDays_one": "in {{count}} Tag",
-    "inDays_other": "in {{count}} Tagen"
+    "inDays_other": "in {{count}} Tagen",
+    "promptBody": "Willst du vor Fristen gewarnt werden? Wir melden uns 30 und 7 Tage vorher und am Tag selbst. Android fragt nach der Erlaubnis.",
+    "promptEnable": "Hinweise aktivieren",
+    "promptLater": "Nicht jetzt"
   },
   "commute": {
     "title": "Kosten des Arbeitswegs",
@@ -896,6 +904,7 @@
     "ariaLabel": "Hauptnavigation",
     "dashboard": "Dashboard",
     "maintenance": "Wartung",
+    "maintenanceShort": "Wartung",
     "reminders": "Erinnerungen",
     "stats": "Statistiken",
     "garage": "Garage",
@@ -1134,7 +1143,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Groß"
-    }
+    },
+    "reportProblem": "Problem melden"
   },
   "passport": {
     "generate": "Wartungspass",
@@ -1203,7 +1213,14 @@
     "readAlso": "Lies auch:"
   },
   "utilities": {
-    "title": "Werkzeuge"
+    "title": "Werkzeuge",
+    "obdLive": "OBD2-Livedaten",
+    "obdLiveSub": "Drehzahl, Temperatur, Fehlercodes",
+    "open": "Öffnen",
+    "noVehicle": "Füge ein Fahrzeug hinzu, um diese Funktionen zu nutzen.",
+    "share": "App teilen",
+    "shareText": "Diario Auto: Kosten, Ausgaben und Verbrauch deines Autos, Tanken per Sprache und Kraftstoffpreise in der Nähe. Kostenlos bei Google Play:",
+    "rate": "App bewerten"
   },
   "fleet": {
     "all": "Alle Fahrzeuge",
@@ -1240,7 +1257,10 @@
     "boostPressure": "Ladedruck",
     "exhaustGasSensor": "Abgassensor",
     "particulateFilter": "Partikelfilter (DPF)",
-    "egrVvt": "AGR / variable Ventilsteuerung"
+    "egrVvt": "AGR / variable Ventilsteuerung",
+    "btPermissionMissing": "Bluetooth-Berechtigung fehlt.",
+    "btPermissionDenied": "Bluetooth-Berechtigung verweigert. In den Android-Einstellungen erlauben, um den Adapter zu verbinden.",
+    "btConnectionFailed": "Verbindung fehlgeschlagen: Adapter eingeschaltet und gekoppelt?"
   },
   "csvImport": {
     "title": "Tankvorgänge aus einer anderen App importieren",
@@ -1305,7 +1325,9 @@
     "recentEmpty": "Noch keine Einträge. Tippe auf +, um zu starten.",
     "fullTank": "Volltanken",
     "partialFill": "Teiltankung",
-    "charge": "Ladevorgang"
+    "charge": "Ladevorgang",
+    "exampleBadge": "Beispiel",
+    "exampleBody": "Diese Zahlen sind ein Beispiel: Mit deinem Auto siehst du Monatsausgaben, echten Verbrauch und Kosten pro km."
   },
   "addSheet": {
     "open": "Erfassen",
@@ -1550,7 +1572,8 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.",
+    "priceCorrected": "Ich habe „{{said}}“ in {{price}}/l korrigiert. Falls falsch, tippe auf den Preis und ändere ihn."
   },
   "restoreOffer": {
     "title": "Hast du „Diario Auto“ schon einmal benutzt?",
@@ -1593,5 +1616,53 @@
     "verde": "Grün",
     "blu": "Blau",
     "viola": "Violett"
+  },
+  "firstStart": {
+    "stepOf": "Schritt {{step}} von {{total}}",
+    "step1Title": "Dein Auto",
+    "step1Body": "Name und Kraftstoff genügen für den Anfang; den Rest ergänzt du später.",
+    "step2Title": "Wie viele km hat es?",
+    "step2Body": "Aktueller Kilometerstand: nötig für Verbrauch und Termine.",
+    "step3Title": "Erster Termin",
+    "step3Body": "Hauptuntersuchung, Steuer oder Versicherung: Wir warnen dich vor Ablauf.",
+    "dueDate": "Fälligkeitsdatum",
+    "reminderOptional": "Optional: Du kannst ihn später unter Termine hinzufügen.",
+    "finish": "Starten"
+  },
+  "voiceEntry": {
+    "expense": "Ausgabe",
+    "reminder": "Termin",
+    "dueDate": "Datum"
+  },
+  "priceDrop": {
+    "body": "Kraftstoffpreis in deiner Nähe gesunken: {{brand}} für {{price}} ({{km}} km).",
+    "open": "Tankstellen ansehen"
+  },
+  "whatsNew": {
+    "title": "Neu in {{version}}",
+    "ok": "Verstanden",
+    "items": [
+      "Werkzeuge in der unteren Leiste, mit Garage, Teilen und App bewerten",
+      "Tankstellen in der Nähe auch im +-Menü",
+      "Genauere Spracheingabe beim Tanken, Sprache auch für Ausgaben und Fristen",
+      "Geführter Erststart für neue Nutzer, keine blockierenden Hinweise mehr",
+      "Verbrauch für alle Kraftstoffe geprüft, Methan in kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Beschreibe, was nicht funktioniert. Der Bericht enthält nur Version, Plattform, Sprache und Design: keine persönlichen Daten. Du sendest ihn, an wen du willst.",
+    "descriptionLabel": "Problembeschreibung",
+    "placeholder": "Z. B. wenn ich per Sprache tanke, wird der Preis falsch verstanden…",
+    "previewLabel": "Berichtsvorschau",
+    "share": "Bericht teilen",
+    "copy": "Kopieren",
+    "copied": "Bericht kopiert.",
+    "copyFailed": "Kopieren fehlgeschlagen: Vorschautext auswählen und manuell kopieren.",
+    "reportTitle": "Diario-Auto-Bericht",
+    "versionLabel": "App-Version",
+    "platformLabel": "Plattform",
+    "languageLabel": "Sprache",
+    "themeLabel": "Design",
+    "textSizeLabel": "Textgröße"
   }
 }

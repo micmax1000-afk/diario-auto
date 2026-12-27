@@ -36,6 +36,9 @@ export function calculateConsumption(entries: FuelEntry[]): ConsumptionPoint[] {
     let liters = 0;
     let cost = 0;
     for (const curr of list) {
+      // Voci impossibili (km o quantità a zero/negativi): non devono
+      // falsare il tratto in corso né azzerarlo.
+      if (!(curr.km >= 0) || !(curr.liters > 0)) continue;
       // Rifornimento saltato prima di questo: il tratto non è affidabile, il calcolo riparte da qui.
       if (curr.missedBefore) {
         liters = 0;
@@ -52,7 +55,10 @@ export function calculateConsumption(entries: FuelEntry[]): ConsumptionPoint[] {
       if (!curr.fullTank) continue;
 
       const distance = curr.km - prevFull.km;
-      if (distance > 0 && liters > 0) {
+      // Due pieni alla stessa lettura km: il carburante versato non si perde,
+      // resta nel tratto che si chiuderà al prossimo pieno con km maggiori.
+      if (distance <= 0) continue;
+      if (liters > 0) {
         points.push({
           fromKm: prevFull.km,
           toKm: curr.km,
@@ -85,13 +91,40 @@ export interface ElectricConsumptionPoint {
  * caricata a una ricarica è quella usata dalla ricarica precedente.
  */
 export function calculateElectricConsumption(entries: ChargingEntry[]): ElectricConsumptionPoint[] {
-  const sorted = [...entries].filter((e) => e.kWh > 0).sort((a, b) => a.km - b.km);
+  const sorted = [...entries].filter((e) => e.kWh > 0 && e.km >= 0).sort((a, b) => a.km - b.km);
   const points: ElectricConsumptionPoint[] = [];
+  let pendingKwh = 0;
+  let segmentStartKm = sorted[0]?.km ?? 0;
   for (let i = 1; i < sorted.length; i++) {
-    const distance = sorted[i].km - sorted[i - 1].km;
-    if (distance > 0) points.push({ fromKm: sorted[i - 1].km, toKm: sorted[i].km, date: sorted[i].date, kWh: sorted[i].kWh });
+    pendingKwh += sorted[i].kWh;
+    // Ricariche alla stessa lettura km: l'energia non si perde, si somma
+    // a quella del tratto che si chiude alla ricarica successiva.
+    if (sorted[i].km <= segmentStartKm) continue;
+    points.push({ fromKm: segmentStartKm, toKm: sorted[i].km, date: sorted[i].date, kWh: pendingKwh });
+    pendingKwh = 0;
+    segmentStartKm = sorted[i].km;
   }
   return points;
+}
+
+
+/** Unità della quantità per alimentazione: metano in kg, elettrico in kWh, resto in litri. */
+export function quantityUnit(source: FuelSource | FuelType | undefined): "l" | "kg" | "kWh" {
+  return source === "metano" ? "kg" : source === "elettrico" ? "kWh" : "l";
+}
+
+/** Unità del consumo ogni 100 km per alimentazione (mai l/100 per il metano). */
+export function consumptionUnit(source: FuelSource | FuelType | undefined): "l/100" | "kg/100" | "kWh/100" {
+  return `${quantityUnit(source)}/100` as "l/100" | "kg/100" | "kWh/100";
+}
+
+/**
+ * Punti di consumo chiusi nel periodo: il calcolo va sempre fatto su tutto
+ * lo storico (il pieno di partenza può stare prima del periodo), poi si
+ * tengono solo i tratti chiusi dalla data indicata in poi.
+ */
+export function consumptionPointsSince<T extends { date: string }>(points: T[], from: Date | null): T[] {
+  return from ? points.filter((p) => new Date(p.date) >= from) : points;
 }
 
 /** kWh ogni 100 km (null senza dati). */

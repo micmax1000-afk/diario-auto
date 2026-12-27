@@ -220,7 +220,11 @@
     "menu": "मेनू",
     "notifications": "सूचनाएँ",
     "delete": "हटाएँ",
-    "tapToEdit": "संपादित करने के लिए टैप करें"
+    "tapToEdit": "संपादित करने के लिए टैप करें",
+    "showMore": "और दिखाएँ ({{count}})",
+    "startupErrorTitle": "आपका डेटा नहीं खुल रहा",
+    "startupErrorBody": "ऐप डेटाबेस जवाब नहीं दे रहा। आपका डेटा छुआ नहीं गया: ऐप बंद करके फिर खोलें या फिर कोशिश करें दबाएँ। बना रहे तो सेटिंग्स से समस्या बताएँ।",
+    "retry": "फिर कोशिश करें"
   },
   "backup": {
     "title": "बैकअप और निर्यात"
@@ -447,6 +451,7 @@
     "driveNoBackups": "Google Drive पर कोई बैकअप नहीं मिला।",
     "driveNotConfigured": "यह सुविधा इस डिवाइस पर अभी चालू नहीं है — सर्विस कॉन्फ़िगर की जा रही है।",
     "driveCancelled": "Google साइन-इन रद्द किया गया।",
+    "driveDeveloperError": "Google ने साइन-इन अस्वीकार कर दिया: ऐप के इस संस्करण का हस्ताक्षर Drive बैकअप के लिए पंजीकृत नहीं है। यदि यह परीक्षण (debug) संस्करण है तो यह सामान्य है और तुम्हारी गलती नहीं: Google Play संस्करण दूसरा हस्ताक्षर उपयोग करता है। तब तक ऊपर JSON बैकअप निर्यात करो।",
     "driveScriptFailed": "Google सेवाओं से संपर्क नहीं हो सका। कृपया फिर से प्रयास करें।",
     "driveGenericError": "Google Drive पर ऑपरेशन विफल हो गया। कृपया फिर से प्रयास करें।",
     "driveHint": "अपने डेटा की एक प्रति अपने निजी Google Drive में सहेजें (ऐप के निजी फ़ोल्डर में, आपके Drive के बाकी हिस्से में नहीं)। यह तब उपयोगी है जब आप अपना फ़ोन बदलते हैं।",
@@ -700,7 +705,10 @@
     "soon": "जल्द देय",
     "dueOnPrefix": "देय तिथि",
     "inDays_one": "{{count}} दिन में",
-    "inDays_other": "{{count}} दिनों में"
+    "inDays_other": "{{count}} दिनों में",
+    "promptBody": "समय-सीमा से पहले चेतावनी चाहिए? हम 30 और 7 दिन पहले और उसी दिन बताते हैं। Android अनुमति माँगेगा।",
+    "promptEnable": "अलर्ट चालू करें",
+    "promptLater": "अभी नहीं"
   },
   "commute": {
     "title": "आने-जाने की लागत",
@@ -896,6 +904,7 @@
     "ariaLabel": "मुख्य नेविगेशन",
     "dashboard": "डैशबोर्ड",
     "maintenance": "रखरखाव",
+    "maintenanceShort": "रखरखाव",
     "reminders": "रिमाइंडर",
     "stats": "आँकड़े",
     "garage": "गैराज",
@@ -1134,7 +1143,8 @@
     "textSizes": {
       "normal": "सामान्य",
       "large": "बड़ा"
-    }
+    },
+    "reportProblem": "समस्या बताएँ"
   },
   "passport": {
     "generate": "सर्विस पासपोर्ट",
@@ -1203,7 +1213,14 @@
     "readAlso": "यह भी पढ़ें:"
   },
   "utilities": {
-    "title": "उपयोगी साधन"
+    "title": "उपयोगी साधन",
+    "obdLive": "लाइव OBD2 डेटा",
+    "obdLiveSub": "rpm, तापमान, फॉल्ट कोड",
+    "open": "खोलें",
+    "noVehicle": "इन सुविधाओं के लिए वाहन जोड़ें।",
+    "share": "ऐप शेयर करें",
+    "shareText": "Diario Auto: आपकी कार के खर्च और ईंधन खपत, आवाज़ से ईंधन दर्ज करना और आस-पास ईंधन की कीमतें। Google Play पर मुफ़्त:",
+    "rate": "ऐप को रेट करें"
   },
   "fleet": {
     "all": "सभी वाहन",
@@ -1240,7 +1257,10 @@
     "boostPressure": "बूस्ट दबाव",
     "exhaustGasSensor": "निकास गैस सेंसर",
     "particulateFilter": "पार्टिकुलेट फ़िल्टर (DPF)",
-    "egrVvt": "EGR / वेरिएबल वाल्व टाइमिंग"
+    "egrVvt": "EGR / वेरिएबल वाल्व टाइमिंग",
+    "btPermissionMissing": "Bluetooth अनुमति नहीं है।",
+    "btPermissionDenied": "Bluetooth अनुमति अस्वीकार। एडॉप्टर जोड़ने के लिए Android सेटिंग्स में अनुमति दें।",
+    "btConnectionFailed": "कनेक्शन विफल: जाँचें एडॉप्टर चालू और पेयर है।"
   },
   "csvImport": {
     "title": "दूसरे ऐप से ईंधन भराई आयात करें",
@@ -1305,7 +1325,9 @@
     "recentEmpty": "अभी कोई रिकॉर्ड नहीं। शुरू करने के लिए + दबाएँ।",
     "fullTank": "फुल टैंक",
     "partialFill": "आंशिक ईंधन",
-    "charge": "चार्जिंग"
+    "charge": "चार्जिंग",
+    "exampleBadge": "उदाहरण",
+    "exampleBody": "ये संख्याएँ उदाहरण हैं: आपकी कार के साथ आप महीने का खर्च, वास्तविक खपत और प्रति km लागत देखेंगे।"
   },
   "addSheet": {
     "open": "दर्ज करें",
@@ -1550,7 +1572,8 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.",
+    "priceCorrected": "मैंने \"{{said}}\" को {{price}}/लीटर ठीक किया। गलत हो तो कीमत पर टैप करके बदलें।"
   },
   "restoreOffer": {
     "title": "क्या आपने पहले Diario Auto का उपयोग किया है?",
@@ -1593,5 +1616,53 @@
     "verde": "हरा",
     "blu": "नीला",
     "viola": "बैंगनी"
+  },
+  "firstStart": {
+    "stepOf": "चरण {{step}} / {{total}}",
+    "step1Title": "आपकी कार",
+    "step1Body": "शुरू करने के लिए नाम और ईंधन प्रकार काफी है; बाकी बाद में जोड़ें।",
+    "step2Title": "कितने km चली है?",
+    "step2Body": "वर्तमान ओडोमीटर: खपत और समय-सीमाओं के लिए ज़रूरी है।",
+    "step3Title": "पहली समय-सीमा",
+    "step3Body": "निरीक्षण, कर या बीमा: समाप्त होने से पहले हम चेतावनी देंगे।",
+    "dueDate": "नियत तिथि",
+    "reminderOptional": "वैकल्पिक: बाद में समय-सीमा स्क्रीन से जोड़ सकते हैं।",
+    "finish": "शुरू करें"
+  },
+  "voiceEntry": {
+    "expense": "खर्च",
+    "reminder": "समय-सीमा",
+    "dueDate": "तिथि"
+  },
+  "priceDrop": {
+    "body": "आपके पास ईंधन की कीमत घटी: {{brand}} {{price}} पर ({{km}} km)।",
+    "open": "स्टेशन देखें"
+  },
+  "whatsNew": {
+    "title": "{{version}} में नया क्या है",
+    "ok": "समझ गया",
+    "items": [
+      "नीचे की पट्टी में उपयोगिताएँ, गैराज, साझा करें और ऐप रेट करें के साथ",
+      "पास के पेट्रोल पंप + मेनू में भी",
+      "आवाज़ से ईंधन भरना ज़्यादा सटीक, खर्चों और समय-सीमाओं के लिए भी आवाज़",
+      "नए उपयोगकर्ताओं के लिए निर्देशित पहली शुरुआत, कोई रोकने वाली चेतावनी नहीं",
+      "सभी ईंधनों के लिए खपत फिर से जाँची गई, मीथेन kg/100 km में"
+    ]
+  },
+  "reportProblem": {
+    "hint": "बताएँ क्या काम नहीं कर रहा। रिपोर्ट में केवल संस्करण, प्लेटफ़ॉर्म, भाषा और थीम है: कोई निजी डेटा नहीं। आप ही इसे भेजते हैं, जिसे चाहें।",
+    "descriptionLabel": "समस्या का विवरण",
+    "placeholder": "उदा.: आवाज़ से ईंधन दर्ज करते समय कीमत गलत समझ आती है…",
+    "previewLabel": "रिपोर्ट पूर्वावलोकन",
+    "share": "रिपोर्ट साझा करें",
+    "copy": "कॉपी करें",
+    "copied": "रिपोर्ट कॉपी हो गई।",
+    "copyFailed": "कॉपी नहीं हुई: पूर्वावलोकन का पाठ चुनकर हाथ से कॉपी करें।",
+    "reportTitle": "Diario Auto रिपोर्ट",
+    "versionLabel": "ऐप संस्करण",
+    "platformLabel": "प्लेटफ़ॉर्म",
+    "languageLabel": "भाषा",
+    "themeLabel": "थीम",
+    "textSizeLabel": "पाठ आकार"
   }
 }

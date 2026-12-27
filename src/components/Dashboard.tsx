@@ -15,6 +15,8 @@ import {
   averageElectricConsumption,
   mainFuelSource,
   consumptionAlert,
+  consumptionUnit,
+  quantityUnit,
 } from "../utils/calculations";
 import { getMeta, setMeta } from "../utils/db";
 import { isoToLocalDate, localMonthString } from "../utils/dates";
@@ -141,6 +143,16 @@ export default function Dashboard({
             {t("home.welcomeCta")}
           </button>
         </section>
+        {/* Anteprima dichiarata: così si capisce cosa mostrerà la Home con i propri dati. */}
+        <section className="home-example" aria-label={t("home.exampleBadge")}>
+          <span className="home-example__badge">{t("home.exampleBadge")}</span>
+          <div className="home-example__nums">
+            <span>{t("home.thisMonth")}<b>{formatMoney(132, 0)}</b></span>
+            <span>{t("home.consumption")}<b>6,4 <small>l/100</small></b></span>
+            <span>{t("home.costPerKm")}<b>{formatMoney(0.21, 2)}</b></span>
+          </div>
+          <p className="home-empty">{t("home.exampleBody")}</p>
+        </section>
       </div>
     );
   }
@@ -180,7 +192,7 @@ export default function Dashboard({
 
   // ---- Attività recente ----
   type Activity = { key: string; kind: ActivityKind; category: string; date: string; title: string; sub: string; amount: number };
-  const unit = electric ? "kWh" : "l";
+  const unit = quantityUnit(current.fuelType);
   const fmtDate = (d: string) => new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
   const activities: Activity[] = [
     ...vFuel.map((e) => ({ key: "f" + e.id, kind: "fuel" as const, category: e.source, date: e.date, title: t(e.fullTank ? "home.fullTank" : "home.partialFill"), sub: `${fmtDate(e.date)} · ${e.liters.toLocaleString(locale, { maximumFractionDigits: 1 })} ${e.source === "elettrico" ? "kWh" : unit} · ${formatDistance(e.km, distanceUnit, locale)}`, amount: e.totalCost })),
@@ -292,7 +304,7 @@ export default function Dashboard({
         <span className="home-kpi">
           <span className="home-kpi__label">{t("home.consumption")}</span>
           <b>
-            {per100 !== null ? per100.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"} <small>{electric ? "kWh/100" : "l/100"}</small>
+            {per100 !== null ? per100.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"} <small>{consumptionUnit(current.fuelType)}</small>
           </b>
         </span>
         <span className="home-kpi">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidBackupData } from "../storage";
+import { isValidBackupData, toCsvRow } from "../storage";
 
 describe("isValidBackupData", () => {
   const minimal = { version: 1, vehicles: [], fuelEntries: [], maintenanceEntries: [], reminders: [] };
@@ -22,5 +22,37 @@ describe("isValidBackupData", () => {
     expect(isValidBackupData({ vehicles: [] })).toBe(false);
     expect(isValidBackupData({ ...minimal, version: "1" })).toBe(false);
     expect(isValidBackupData({ ...minimal, fuelEntries: {} })).toBe(false);
+  });
+});
+
+describe("isValidBackupData: voci corrotte", () => {
+  const minimal = { version: 2, vehicles: [], fuelEntries: [], maintenanceEntries: [], reminders: [] };
+
+  it("rifiuta elementi null o senza id", () => {
+    expect(isValidBackupData({ ...minimal, vehicles: [null] })).toBe(false);
+    expect(isValidBackupData({ ...minimal, fuelEntries: [{ km: 10 }] })).toBe(false);
+    expect(isValidBackupData({ ...minimal, reminders: ["x"] })).toBe(false);
+  });
+
+  it("rifiuta veicoli senza nome o con km non numerici", () => {
+    expect(isValidBackupData({ ...minimal, vehicles: [{ id: "v1", currentKm: 10 }] })).toBe(false);
+    expect(isValidBackupData({ ...minimal, vehicles: [{ id: "v1", name: "Auto", currentKm: "10" }] })).toBe(false);
+    expect(isValidBackupData({ ...minimal, vehicles: [{ id: "v1", name: "Auto", currentKm: Number.NaN }] })).toBe(false);
+  });
+
+  it("rifiuta campi facoltativi presenti ma non array di voci", () => {
+    expect(isValidBackupData({ ...minimal, expenseEntries: {} })).toBe(false);
+    expect(isValidBackupData({ ...minimal, obdProfiles: [{ id: "x" }] })).toBe(false);
+    expect(isValidBackupData({ ...minimal, obdProfiles: [{ vehicleId: "v1" }] })).toBe(true);
+  });
+});
+
+describe("toCsvRow", () => {
+  it("neutralizza le formule del foglio di calcolo", () => {
+    expect(toCsvRow(["=1+1", "+cmd", "-2", "@SUM(A1)"])).toBe("'=1+1;'+cmd;'-2;'@SUM(A1)");
+  });
+
+  it("quota separatori, virgolette e a capo", () => {
+    expect(toCsvRow(['a;b', 'a"b', "a\nb"])).toBe('"a;b";"a""b";"a\nb"');
   });
 });
