@@ -1210,7 +1210,8 @@
     "open": "Öffnen",
     "noVehicle": "Füge ein Fahrzeug hinzu, um diese Funktionen zu nutzen.",
     "share": "App teilen",
-    "shareText": "Diario Auto: Kosten, Ausgaben und Verbrauch deines Autos, Tanken per Sprache und Kraftstoffpreise in der Nähe. Kostenlos bei Google Play:"
+    "shareText": "Diario Auto: Kosten, Ausgaben und Verbrauch deines Autos, Tanken per Sprache und Kraftstoffpreise in der Nähe. Kostenlos bei Google Play:",
+    "rate": "App bewerten"
   },
   "fleet": {
     "all": "Alle Fahrzeuge",

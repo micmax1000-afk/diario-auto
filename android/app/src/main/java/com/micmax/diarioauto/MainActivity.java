@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GoogleDriveAuthPlugin.class);
         registerPlugin(WidgetRefreshPlugin.class);
         registerPlugin(NotificationSettingsPlugin.class);
+        registerPlugin(InAppReviewPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

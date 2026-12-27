@@ -1210,7 +1210,8 @@
     "open": "Open",
     "noVehicle": "Add a vehicle to use these features.",
     "share": "Share the app",
-    "shareText": "Diario Auto: your car costs, expenses and fuel consumption, voice fuel entry and nearby fuel prices. Free on Google Play:"
+    "shareText": "Diario Auto: your car costs, expenses and fuel consumption, voice fuel entry and nearby fuel prices. Free on Google Play:",
+    "rate": "Rate the app"
   },
   "fleet": {
     "all": "All vehicles",

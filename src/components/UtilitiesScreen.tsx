@@ -5,6 +5,7 @@ import { getNumberLocale } from "../utils/locale";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import ActionGridIcon from "./ActionGridIcon";
 import { shareApp } from "../utils/shareApp";
+import { PLAY_REVIEW_URL } from "../utils/inAppReview";
 
 interface Props {
   vehicle?: Vehicle;
@@ -77,6 +78,13 @@ export default function UtilitiesScreen(p: Props) {
         {tile("bell", "amber", t("dashboardGarage.deadlines"), p.onOpenReminders, noVehicle)}
         {tile("share", "blue", t("utilities.share"), () => void shareApp(t("utilities.shareText")))}
       </div>
+
+      <a className="utilities__row" href={PLAY_REVIEW_URL} target="_blank" rel="noreferrer">
+        <span>
+          <b>{t("utilities.rate")}</b>
+        </span>
+        <span className="settings-row__chevron" aria-hidden="true">›</span>
+      </a>
 
       <button type="button" className="utilities__row" onClick={p.onOpenAdapters}>
         <span>

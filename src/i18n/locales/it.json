@@ -1210,7 +1210,8 @@
     "open": "Apri",
     "noVehicle": "Aggiungi un veicolo per usare queste funzioni.",
     "share": "Condividi l'app",
-    "shareText": "Diario Auto: costi, spese e consumi della tua auto, rifornimenti a voce e prezzi benzina vicini. Gratis su Google Play:"
+    "shareText": "Diario Auto: costi, spese e consumi della tua auto, rifornimenti a voce e prezzi benzina vicini. Gratis su Google Play:",
+    "rate": "Valuta l'app"
   },
   "fleet": {
     "all": "Tutti i veicoli",

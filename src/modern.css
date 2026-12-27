@@ -2315,3 +2315,5 @@ body {
 .home-example__nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.9rem 0; }
 .home-example__nums span { display: flex; flex-direction: column; gap: 0.15rem; color: var(--text-muted); font-size: 0.78rem; }
 .home-example__nums b { color: var(--text); font-size: 1.05rem; }
+
+a.utilities__row { text-decoration: none; box-sizing: border-box; }

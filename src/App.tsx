@@ -65,6 +65,7 @@ import QuickFuelForm from "./components/QuickFuelForm";
 import QuickChargeForm from "./components/QuickChargeForm";
 import UndoToast from "./components/UndoToast";
 import { runAutoBackupIfDue } from "./utils/autoBackup";
+import { maybeRequestReview } from "./utils/inAppReview";
 import { useProStatus, FREE_VEHICLE_LIMIT } from "./services/billing/useProStatus";
 import { estimateKmPerDay, reminderStatus, setKmPerDayRates } from "./utils/kmForecast";
 
@@ -589,6 +590,12 @@ export default function App() {
     setFuelEntries((prev) => (exists ? prev.map((e) => (e.id === entry.id ? entry : e)) : [...prev, entry]));
     await putFuelEntry(entry);
     await bumpVehicleKmIfNeeded(entry.vehicleId, entry.km);
+    // Recensione Play: una volta sola, dopo il terzo rifornimento salvato,
+    // con un attimo di ritardo per non coprire la conferma di salvataggio.
+    if (!exists) {
+      const count = fuelEntries.length + 1;
+      window.setTimeout(() => void maybeRequestReview(count), 1200);
+    }
   }
 
   /** Mostra "Eliminato · Annulla": restore rimette il record nello stato e nel database. */

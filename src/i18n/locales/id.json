@@ -1207,7 +1207,8 @@
     "open": "Buka",
     "noVehicle": "Tambahkan kendaraan untuk memakai fitur ini.",
     "share": "Bagikan aplikasi",
-    "shareText": "Diario Auto: biaya, pengeluaran, dan konsumsi bahan bakar mobil Anda, isi bahan bakar dengan suara dan harga bahan bakar terdekat. Gratis di Google Play:"
+    "shareText": "Diario Auto: biaya, pengeluaran, dan konsumsi bahan bakar mobil Anda, isi bahan bakar dengan suara dan harga bahan bakar terdekat. Gratis di Google Play:",
+    "rate": "Nilai aplikasi"
   },
   "fleet": {
     "all": "Semua kendaraan",
