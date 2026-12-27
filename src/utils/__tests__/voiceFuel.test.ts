@@ -101,6 +101,11 @@ describe("numeri trascritti male dal riconoscimento", () => {
     expect(parseVoiceFuel("20 euro a 1 euro 85 centesimi al litro", V)).toMatchObject({ totalCost: 20, pricePerUnit: 1.85 });
     expect(parseVoiceFuel("20 euro a 185 centesimi al litro", V)).toMatchObject({ totalCost: 20, pricePerUnit: 1.85 });
     expect(parseVoiceFuel("20 euro e 50 centesimi a 1,85 al litro", V)).toMatchObject({ totalCost: 20.5, pricePerUnit: 1.85 });
+    // varianti vicine: con la "e", e centesimi da soli sotto l'euro
+    expect(parseVoiceFuel("20 euro a 1 euro e 85 al litro", V)).toMatchObject({ totalCost: 20, pricePerUnit: 1.85 });
+    expect(parseVoiceFuel("20 euro a 85 centesimi al litro", V)).toMatchObject({ totalCost: 20, pricePerUnit: 0.85 });
+    // "185 centesimi" è un prezzo certo, non una correzione da segnalare
+    expect(parseVoiceFuel("20 euro a 185 centesimi al litro", V).uncertainPriceSaid).toBeUndefined();
   });
 
   it("km lunghi detti a parole spezzati", () => {

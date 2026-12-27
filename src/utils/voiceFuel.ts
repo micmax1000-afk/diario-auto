@@ -125,22 +125,27 @@ function normalize(text: string): string {
       // km detti a parole spezzati: "settantamila e cento" → "70000 e 100",
       // "settantamila settecentocinquanta" → "70000 750": ricuciti in un numero solo
       .replace(/\b(\d{2,3})000\s+(?:e\s+)?(\d{1,3})\b/g, (_m, a: string, b: string) => String(Number(a) * 1000 + Number(b)))
-      // "1 euro 85" (senza "e") → 1,85
-      .replace(/\b(\d)\s*euro\s+(\d{2})\b(?!\s*(?:km|litri|kwh))/g, "$1,$2 euro")
-      // prezzo intero senza virgola in contesto prezzo: "a 185", "185 al litro" → 1,85
-      // (segnalato come incerto da parseVoiceFuel)
-      .replace(/\ba\s+(\d{3})\b(?!\s*(?:km|chilometri|litri|kwh|euro))/g, (_m, a: string) =>
-        Number(a) >= 50 && Number(a) <= 350 ? `a ${(Number(a) / 100).toFixed(2).replace(".", ",")}` : `a ${a}`,
-      )
-      .replace(/\b(\d{3})\s*(?:euro\s*)?(al\s+litro|\/\s*l\b)/g, (_m, a: string, unit: string) =>
-        Number(a) >= 50 && Number(a) <= 350 ? `${(Number(a) / 100).toFixed(2).replace(".", ",")} ${unit}` : `${a} ${unit}`,
-      )
+      // Forme con "centesimi" PRIMA delle altre: se "a 185" o "1 euro 85"
+      // convertissero per prime, la regola centesimi ri-convertirebbe le
+      // cifre dopo la virgola ("185 centesimi" → "1,85 centesimi" → "1,0,85").
       // "20 euro e 50 (centesimi)" → 20,50 euro
       .replace(/\b(\d{2,3})\s*euro\s*e\s*(\d{1,2})(?:\s*centesimi)?\b(?!\s*(?:km|litri|kwh))/g, "$1,$2 euro")
       // "20 euro 50 centesimi" / "1 euro 85 centesimi" → 20,50 / 1,85
       .replace(/\b(\d{1,3})\s*euro\s+(\d{2})\s*centesimi\b/g, "$1,$2 euro")
       // prezzo in centesimi: "85 centesimi" → 0,85 · "185 centesimi" → 1,85
-      .replace(/\b(\d{2,3})\s*centesimi\b/g, (_m, a: string) => (Number(a) / 100).toFixed(2).replace(".", ","))
+      // (mai le cifre dopo una virgola: "1,85 centesimi" è già un prezzo)
+      .replace(/(?<![\d.,])(\d{2,3})\s*centesimi\b/g, (_m, a: string) => (Number(a) / 100).toFixed(2).replace(".", ","))
+      // "1 euro 85" (senza "e") → 1,85
+      .replace(/\b(\d)\s*euro\s+(\d{2})\b(?!\s*(?:km|litri|kwh|centesimi))/g, "$1,$2 euro")
+      // prezzo intero senza virgola in contesto prezzo: "a 185", "185 al litro" → 1,85
+      // (segnalato come incerto da parseVoiceFuel; "185 centesimi" è già stato
+      // convertito sopra e non deve passare di qui)
+      .replace(/\ba\s+(\d{3})\b(?!\s*(?:km|chilometri|litri|kwh|euro|centesimi))/g, (_m, a: string) =>
+        Number(a) >= 50 && Number(a) <= 350 ? `a ${(Number(a) / 100).toFixed(2).replace(".", ",")}` : `a ${a}`,
+      )
+      .replace(/\b(\d{3})\s*(?:euro\s*)?(al\s+litro|\/\s*l\b)/g, (_m, a: string, unit: string) =>
+        Number(a) >= 50 && Number(a) <= 350 ? `${(Number(a) / 100).toFixed(2).replace(".", ",")} ${unit}` : `${a} ${unit}`,
+      )
       // "1 euro e 90" / "1 e 90" → 1,90 (prezzo detto a voce)
       .replace(/\b(\d)\s*(?:euro\s*)?e\s*(\d{2,3})\b/g, "$1,$2")
       .replace(/\s+/g, " ")
@@ -160,7 +165,7 @@ export function parseVoiceFuel(text: string, vehicles: Pick<Vehicle, "id" | "nam
   const raw = ` ${text.toLowerCase()} `;
   const uncertain =
     raw.match(/\b(\d{3})\s*(?:euro\s*)?(?:al\s+litro|\/\s*l\b)/) ??
-    raw.match(/\ba\s+(\d{3})\b(?!\s*(?:km|chilometri|litri|kwh|euro))/);
+    raw.match(/\ba\s+(\d{3})\b(?!\s*(?:km|chilometri|litri|kwh|euro|centesimi))/);
   const full = normalize(text);
   let s = full;
   const out: VoiceFuel = {};
