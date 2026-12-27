@@ -254,10 +254,18 @@ export default function Dashboard({
         </button>
       </div>
       {activeVehicles.length > 1 && (
-        <div className="home-dots" aria-hidden="true">
-          {activeVehicles.map((v) => (
-            <i key={v.id} className={v.id === current.id ? "is-on" : ""} />
+        <div className="home-dots" role="group" aria-label={t("home.vehiclePosition", { current: currentIndex + 1, total: activeVehicles.length, name: current.name })}>
+          {activeVehicles.map((v, i) => (
+            <button
+              key={v.id}
+              type="button"
+              className={v.id === current.id ? "is-on" : ""}
+              aria-label={t("home.vehiclePosition", { current: i + 1, total: activeVehicles.length, name: v.name })}
+              aria-current={v.id === current.id ? "true" : undefined}
+              onClick={() => onSelectVehicle(v.id)}
+            />
           ))}
+          <span className="home-dots__label">{currentIndex + 1}/{activeVehicles.length} · {current.name}</span>
         </div>
       )}
 

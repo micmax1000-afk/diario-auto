@@ -905,7 +905,7 @@
     "ariaLabel": "Main Navigation",
     "dashboard": "Dashboard",
     "maintenance": "Maintenance",
-    "maintenanceShort": "Maint.",
+    "maintenanceShort": "Maintenance",
     "reminders": "Reminders",
     "stats": "Statistics",
     "garage": "Garage",
@@ -1265,8 +1265,8 @@
     "btConnectionFailed": "Connection failed: check the adapter is on and paired."
   },
   "csvImport": {
-    "title": "Import refuels from another app",
-    "hint": "CSV file exported from Fuelio, Drivvo, an Excel sheet or Diario Auto. Columns are detected automatically; you see a preview and can fix them before importing.",
+    "title": "Import from Fuelio, Drivvo or a spreadsheet",
+    "hint": "Choose the CSV exported from Fuelio or Drivvo (or a spreadsheet). Preview the vehicle, fill-ups, costs and skipped rows first: nothing is saved without your confirmation and existing data is never overwritten.",
     "chooseFile": "Choose CSV file",
     "noTable": "The file has no table with dates and mileage.",
     "readError": "The file cannot be read.",
@@ -1287,7 +1287,24 @@
       "notes": "Notes"
     },
     "import": "Import ({{count}})",
-    "doneCharging": "Imported {{count}} charging sessions into {{name}}."
+    "doneCharging": "Imported {{count}} charging sessions into {{name}}.",
+    "createVehicle": "Create new vehicle: {{name}}",
+    "importedVehicle": "Imported vehicle",
+    "vehicleLimit": "Vehicle limit reached: choose an existing vehicle.",
+    "summaryAll": "Fill-ups: {{fuel}} · costs/services: {{costs}} · already present: {{duplicates}} · skipped rows: {{skipped}}",
+    "doneAll": "Imported {{fuel}} fill-ups and {{costs}} costs/services into {{name}}.",
+    "rowError": "Section {{section}}, row {{row}}: {{reason}}",
+    "source": {
+      "fuelio": "Fuelio format",
+      "drivvo": "Drivvo format",
+      "generic": "Generic CSV"
+    },
+    "errorReason": {
+      "date": "invalid date",
+      "km": "invalid mileage",
+      "quantity": "invalid quantity",
+      "amount": "invalid amount"
+    }
   },
   "welcomeGuide": {
     "skip": "Skip",
@@ -1331,7 +1348,8 @@
     "exampleBadge": "Example",
     "exampleBody": "These numbers are an example: with your car you will see monthly spend, real consumption and cost per km.",
     "consumptionMissing": "Fill up to calculate it: with partial fills only, consumption can't be known yet.",
-    "consumptionMissingCharge": "Charge again to calculate it: a second charge with km is needed."
+    "consumptionMissingCharge": "Charge again to calculate it: a second charge with km is needed.",
+    "vehiclePosition": "Vehicle {{current}} of {{total}}: {{name}}"
   },
   "addSheet": {
     "open": "Add record",

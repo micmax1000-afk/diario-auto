@@ -1265,8 +1265,8 @@
     "btConnectionFailed": "Verbindung fehlgeschlagen: Adapter eingeschaltet und gekoppelt?"
   },
   "csvImport": {
-    "title": "Tankvorgänge aus einer anderen App importieren",
-    "hint": "CSV-Datei aus Fuelio, Drivvo, einer Excel-Tabelle oder Diario Auto. Die Spalten werden automatisch erkannt; vor dem Import siehst du eine Vorschau und kannst sie korrigieren.",
+    "title": "Aus Fuelio, Drivvo oder einer Tabelle importieren",
+    "hint": "Wähle die aus Fuelio oder Drivvo exportierte CSV-Datei (oder eine Tabelle). Prüfe zuerst Fahrzeug, Tankungen, Kosten und übersprungene Zeilen: Ohne deine Bestätigung wird nichts gespeichert und vorhandene Daten werden nie überschrieben.",
     "chooseFile": "CSV-Datei wählen",
     "noTable": "Die Datei enthält keine Tabelle mit Datum und Kilometerstand.",
     "readError": "Die Datei kann nicht gelesen werden.",
@@ -1287,7 +1287,24 @@
       "notes": "Notizen"
     },
     "import": "Importieren ({{count}})",
-    "doneCharging": "{{count}} Ladevorgänge zu {{name}} importiert."
+    "doneCharging": "{{count}} Ladevorgänge zu {{name}} importiert.",
+    "createVehicle": "Neues Fahrzeug erstellen: {{name}}",
+    "importedVehicle": "Importiertes Fahrzeug",
+    "vehicleLimit": "Fahrzeuglimit erreicht: Wähle ein vorhandenes Fahrzeug.",
+    "summaryAll": "Tankungen: {{fuel}} · Kosten/Wartungen: {{costs}} · bereits vorhanden: {{duplicates}} · übersprungene Zeilen: {{skipped}}",
+    "doneAll": "{{fuel}} Tankungen und {{costs}} Kosten/Wartungen in {{name}} importiert.",
+    "rowError": "Abschnitt {{section}}, Zeile {{row}}: {{reason}}",
+    "source": {
+      "fuelio": "Fuelio-Format",
+      "drivvo": "Drivvo-Format",
+      "generic": "Allgemeine CSV"
+    },
+    "errorReason": {
+      "date": "ungültiges Datum",
+      "km": "ungültiger Kilometerstand",
+      "quantity": "ungültige Menge",
+      "amount": "ungültiger Betrag"
+    }
   },
   "welcomeGuide": {
     "skip": "Überspringen",
@@ -1331,7 +1348,8 @@
     "exampleBadge": "Beispiel",
     "exampleBody": "Diese Zahlen sind ein Beispiel: Mit deinem Auto siehst du Monatsausgaben, echten Verbrauch und Kosten pro km.",
     "consumptionMissing": "Volltanken zum Berechnen: Nur mit Teilbetankungen ist der Verbrauch noch nicht bekannt.",
-    "consumptionMissingCharge": "Erneut laden zum Berechnen: Eine zweite Ladung mit km ist nötig."
+    "consumptionMissingCharge": "Erneut laden zum Berechnen: Eine zweite Ladung mit km ist nötig.",
+    "vehiclePosition": "Fahrzeug {{current}} von {{total}}: {{name}}"
   },
   "addSheet": {
     "open": "Erfassen",

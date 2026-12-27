@@ -60,7 +60,7 @@ export default function BottomTabBar({ active, onChange, urgentCount = 0, onAdd,
         </button>
         <span className="bottom-tabbar__label">{t("addSheet.open")}</span>
       </span>
-      {tab("manutenzione", t("bottomNav.maintenanceShort", t("bottomNav.maintenance")))}
+      {tab("manutenzione", t("bottomNav.maintenance"))}
       {tab("utilita", t("utilities.title"))}
     </nav>
   );

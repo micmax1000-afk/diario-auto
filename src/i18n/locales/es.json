@@ -905,7 +905,7 @@
     "ariaLabel": "Navegación principal",
     "dashboard": "Panel",
     "maintenance": "Mantenimiento",
-    "maintenanceShort": "Mant.",
+    "maintenanceShort": "Mantenimiento",
     "reminders": "Recordatorios",
     "stats": "Estadísticas",
     "garage": "Garaje",
@@ -1265,8 +1265,8 @@
     "btConnectionFailed": "Conexión fallida: comprueba que el adaptador esté encendido y emparejado."
   },
   "csvImport": {
-    "title": "Importar repostajes de otra app",
-    "hint": "Archivo CSV exportado de Fuelio, Drivvo, una hoja de Excel o Diario Auto. Las columnas se reconocen solas; antes de importar ves una vista previa y puedes corregirlas.",
+    "title": "Importar desde Fuelio, Drivvo o una hoja",
+    "hint": "Elige el CSV exportado desde Fuelio o Drivvo (o una hoja de cálculo). Revisa antes el vehículo, repostajes, gastos y filas descartadas: nada se guarda sin tu confirmación y los datos existentes nunca se sobrescriben.",
     "chooseFile": "Elegir archivo CSV",
     "noTable": "El archivo no tiene una tabla con fechas y kilómetros.",
     "readError": "No se puede leer el archivo.",
@@ -1287,7 +1287,24 @@
       "notes": "Notas"
     },
     "import": "Importar ({{count}})",
-    "doneCharging": "Importadas {{count}} recargas en {{name}}."
+    "doneCharging": "Importadas {{count}} recargas en {{name}}.",
+    "createVehicle": "Crear vehículo nuevo: {{name}}",
+    "importedVehicle": "Vehículo importado",
+    "vehicleLimit": "Límite de vehículos alcanzado: elige un vehículo existente.",
+    "summaryAll": "Repostajes: {{fuel}} · gastos/servicios: {{costs}} · ya presentes: {{duplicates}} · filas descartadas: {{skipped}}",
+    "doneAll": "Importados {{fuel}} repostajes y {{costs}} gastos/servicios en {{name}}.",
+    "rowError": "Sección {{section}}, fila {{row}}: {{reason}}",
+    "source": {
+      "fuelio": "Formato Fuelio",
+      "drivvo": "Formato Drivvo",
+      "generic": "CSV genérico"
+    },
+    "errorReason": {
+      "date": "fecha no válida",
+      "km": "kilometraje no válido",
+      "quantity": "cantidad no válida",
+      "amount": "importe no válido"
+    }
   },
   "welcomeGuide": {
     "skip": "Omitir",
@@ -1331,7 +1348,8 @@
     "exampleBadge": "Ejemplo",
     "exampleBody": "Estos números son un ejemplo: con tu coche verás gasto del mes, consumo real y coste por km.",
     "consumptionMissing": "Llena el depósito para calcularlo: solo con repostajes parciales aún no se puede saber el consumo.",
-    "consumptionMissingCharge": "Carga de nuevo para calcularlo: hace falta una segunda carga con km."
+    "consumptionMissingCharge": "Carga de nuevo para calcularlo: hace falta una segunda carga con km.",
+    "vehiclePosition": "Vehículo {{current}} de {{total}}: {{name}}"
   },
   "addSheet": {
     "open": "Registrar",

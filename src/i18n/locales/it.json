@@ -905,7 +905,7 @@
     "ariaLabel": "Navigazione principale",
     "dashboard": "Dashboard",
     "maintenance": "Manutenzione",
-    "maintenanceShort": "Manutenz.",
+    "maintenanceShort": "Manutenzione",
     "reminders": "Promemoria",
     "stats": "Statistiche",
     "garage": "Garage",
@@ -1265,8 +1265,8 @@
     "btConnectionFailed": "Connessione fallita: verifica che l'adattatore sia acceso e accoppiato."
   },
   "csvImport": {
-    "title": "Importa rifornimenti da un'altra app",
-    "hint": "File CSV esportato da Fuelio, Drivvo, un foglio Excel o da Diario Auto. Le colonne vengono riconosciute da sole; prima di importare vedi un'anteprima e puoi correggerle.",
+    "title": "Importa da Fuelio, Drivvo o un foglio",
+    "hint": "Scegli il CSV esportato da Fuelio o Drivvo (o un foglio di calcolo). Vedi prima veicolo, rifornimenti, spese e righe scartate: nulla viene salvato senza la tua conferma e i dati esistenti non vengono sovrascritti.",
     "chooseFile": "Scegli file CSV",
     "noTable": "Nel file non c'è una tabella con data e chilometri.",
     "readError": "Il file non si può leggere.",
@@ -1287,7 +1287,24 @@
       "notes": "Note"
     },
     "import": "Importa ({{count}})",
-    "doneCharging": "Importate {{count}} ricariche su {{name}}."
+    "doneCharging": "Importate {{count}} ricariche su {{name}}.",
+    "createVehicle": "Crea nuovo veicolo: {{name}}",
+    "importedVehicle": "Veicolo importato",
+    "vehicleLimit": "Hai raggiunto il limite di veicoli: scegli un veicolo esistente.",
+    "summaryAll": "Rifornimenti: {{fuel}} · spese/manutenzioni: {{costs}} · già presenti: {{duplicates}} · righe scartate: {{skipped}}",
+    "doneAll": "Importati {{fuel}} rifornimenti e {{costs}} spese/manutenzioni su {{name}}.",
+    "rowError": "Sezione {{section}}, riga {{row}}: {{reason}}",
+    "source": {
+      "fuelio": "Formato Fuelio",
+      "drivvo": "Formato Drivvo",
+      "generic": "CSV generico"
+    },
+    "errorReason": {
+      "date": "data non valida",
+      "km": "chilometri non validi",
+      "quantity": "quantità non valida",
+      "amount": "importo non valido"
+    }
   },
   "welcomeGuide": {
     "skip": "Salta",
@@ -1331,7 +1348,8 @@
     "exampleBadge": "Esempio",
     "exampleBody": "Questi numeri sono un esempio: con la tua auto vedrai spesa del mese, consumo reale e costo al km.",
     "consumptionMissing": "Fai un pieno per calcolarlo: con soli rifornimenti parziali il consumo non si può ancora sapere.",
-    "consumptionMissingCharge": "Ricarica di nuovo per calcolarlo: serve una seconda ricarica con i km."
+    "consumptionMissingCharge": "Ricarica di nuovo per calcolarlo: serve una seconda ricarica con i km.",
+    "vehiclePosition": "Veicolo {{current}} di {{total}}: {{name}}"
   },
   "addSheet": {
     "open": "Registra",

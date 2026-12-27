@@ -4,7 +4,7 @@ import type { ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Vehicle, FuelEntry, MaintenanceEntry, ExpenseEntry, ChargingEntry } from "../types";
 import { formatNumber, getNumberLocale } from "../utils/locale";
-import { useProStatus } from "../services/billing/useProStatus";
+import { FREE_VEHICLE_LIMIT, useProStatus } from "../services/billing/useProStatus";
 import { exportTextFile } from "../utils/nativeFileExport";
 import PremiumScreen from "./PremiumScreen";
 import { localDateString } from "../utils/dates";
@@ -347,9 +347,15 @@ export default function BackupPanel({ vehicles, fuelEntries, maintenanceEntries,
         )}
       </div>
 
-      {vehicles.some((v) => !v.archived) && (
-        <CsvImportPanel vehicles={vehicles} fuelEntries={fuelEntries} chargingEntries={chargingEntries} onImported={onRestored} />
-      )}
+      <CsvImportPanel
+        vehicles={vehicles}
+        fuelEntries={fuelEntries}
+        chargingEntries={chargingEntries}
+        maintenanceEntries={maintenanceEntries}
+        expenseEntries={expenseEntries}
+        canCreateVehicle={isPro || vehicles.filter((v) => !v.archived).length < FREE_VEHICLE_LIMIT}
+        onImported={onRestored}
+      />
 
       <div className="backup-panel__csv">
         <span className="backup-panel__csv-label">

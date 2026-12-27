@@ -62,7 +62,7 @@ export default function VehicleCard({ vehicle, onOpen, onEdit, onQuickKm, onDele
         </button>
         <button
           type="button"
-          className="btn btn--ghost btn--danger btn--small"
+          className="vehicle-card__sold"
           onClick={() => onDelete(vehicle.id)}
         >
           {t("vehicles.markSold")}
