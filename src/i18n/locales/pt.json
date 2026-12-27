@@ -221,7 +221,10 @@
     "notifications": "Notificações",
     "delete": "Eliminar",
     "tapToEdit": "Toque para editar",
-    "showMore": "Mostrar mais ({{count}})"
+    "showMore": "Mostrar mais ({{count}})",
+    "startupErrorTitle": "Não consigo abrir os teus dados",
+    "startupErrorBody": "A base de dados da app não responde. Os teus dados não foram tocados: fecha e reabre a app ou toca Tentar de novo. Se continuar, reporta o problema nas Definições.",
+    "retry": "Tentar de novo"
   },
   "backup": {
     "title": "Cópias de segurança e exportação"
@@ -1254,7 +1257,10 @@
     "boostPressure": "Pressão de sobrealimentação",
     "exhaustGasSensor": "Sensor de gases de escape",
     "particulateFilter": "Filtro de partículas (DPF)",
-    "egrVvt": "EGR / distribuição variável"
+    "egrVvt": "EGR / distribuição variável",
+    "btPermissionMissing": "Permissão Bluetooth em falta.",
+    "btPermissionDenied": "Permissão Bluetooth negada. Concede-a nas definições Android para ligar o adaptador.",
+    "btConnectionFailed": "Ligação falhou: verifica se o adaptador está ligado e emparelhado."
   },
   "csvImport": {
     "title": "Importar abastecimentos de outra app",

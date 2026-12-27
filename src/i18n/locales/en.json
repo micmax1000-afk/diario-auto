@@ -221,7 +221,10 @@
     "notifications": "Notifications",
     "delete": "Delete",
     "tapToEdit": "Tap to edit",
-    "showMore": "Show more ({{count}})"
+    "showMore": "Show more ({{count}})",
+    "startupErrorTitle": "I can't open your data",
+    "startupErrorBody": "The app database is not responding. Your data has not been touched: close and reopen the app, or tap Retry. If it persists, report the problem from Settings.",
+    "retry": "Retry"
   },
   "backup": {
     "title": "Backup and Export"
@@ -1254,7 +1257,10 @@
     "boostPressure": "Boost pressure",
     "exhaustGasSensor": "Exhaust gas sensor",
     "particulateFilter": "Particulate filter (DPF)",
-    "egrVvt": "EGR / variable valve timing"
+    "egrVvt": "EGR / variable valve timing",
+    "btPermissionMissing": "Bluetooth permission missing.",
+    "btPermissionDenied": "Bluetooth permission denied. Grant it in Android settings to connect the adapter.",
+    "btConnectionFailed": "Connection failed: check the adapter is on and paired."
   },
   "csvImport": {
     "title": "Import refuels from another app",

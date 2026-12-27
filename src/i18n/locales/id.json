@@ -221,7 +221,10 @@
     "notifications": "Notifikasi",
     "delete": "Hapus",
     "tapToEdit": "Ketuk untuk mengubah",
-    "showMore": "Tampilkan lagi ({{count}})"
+    "showMore": "Tampilkan lagi ({{count}})",
+    "startupErrorTitle": "Data kamu tidak bisa dibuka",
+    "startupErrorBody": "Database aplikasi tidak merespons. Datamu tidak disentuh: tutup dan buka lagi aplikasi, atau ketuk Coba lagi. Jika berlanjut, laporkan masalah dari Pengaturan.",
+    "retry": "Coba lagi"
   },
   "backup": {
     "title": "Pencadangan dan ekspor"
@@ -1251,7 +1254,10 @@
     "boostPressure": "Tekanan turbo",
     "exhaustGasSensor": "Sensor gas buang",
     "particulateFilter": "Filter partikulat (DPF)",
-    "egrVvt": "EGR / timing katup variabel"
+    "egrVvt": "EGR / timing katup variabel",
+    "btPermissionMissing": "Izin Bluetooth belum ada.",
+    "btPermissionDenied": "Izin Bluetooth ditolak. Berikan di pengaturan Android untuk menghubungkan adaptor.",
+    "btConnectionFailed": "Koneksi gagal: pastikan adaptor menyala dan sudah dipasangkan."
   },
   "csvImport": {
     "title": "Impor pengisian dari aplikasi lain",

@@ -119,6 +119,7 @@ const RESTORE_OFFER_KEY = "restore-offer:seen";
 export default function App() {
   const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
+  const [startupError, setStartupError] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [firstStartDone, setFirstStartDone] = useState(true);
   const [restoreOfferSeen, setRestoreOfferSeen] = useState(true);
@@ -283,6 +284,7 @@ export default function App() {
 
   useEffect(() => {
     (async () => {
+     try {
       // migra eventuali dati da localStorage (versioni precedenti dell'app) prima del primo caricamento
       await initStorage();
       await reloadAll();
@@ -296,6 +298,12 @@ export default function App() {
       setRestoreOfferSeen((await getMeta(RESTORE_OFFER_KEY)) === "true");
       setWhatsNewSeenVersion(await getMeta(WHATS_NEW_META_KEY));
       setLoading(false);
+     } catch {
+      // Database bloccato o corrotto: errore spiegato con Riprova,
+      // mai spinner infinito.
+      setStartupError(true);
+      setLoading(false);
+     }
     })();
   }, []);
 
@@ -1042,6 +1050,20 @@ export default function App() {
       <div className="app">
         <div className="app-loading">
           <span className="app-loading__spinner" aria-hidden="true" />
+        </div>
+      </div>
+    );
+  }
+
+  if (startupError) {
+    return (
+      <div className="app">
+        <div className="empty-state" role="alert">
+          <p className="empty-state__title">{t("common.startupErrorTitle")}</p>
+          <p className="empty-state__body">{t("common.startupErrorBody")}</p>
+          <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
+            {t("common.retry")}
+          </button>
         </div>
       </div>
     );

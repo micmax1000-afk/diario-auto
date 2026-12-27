@@ -221,7 +221,10 @@
     "notifications": "Notifications",
     "delete": "Supprimer",
     "tapToEdit": "Touchez pour modifier",
-    "showMore": "Afficher plus ({{count}})"
+    "showMore": "Afficher plus ({{count}})",
+    "startupErrorTitle": "Je n'arrive pas à ouvrir tes données",
+    "startupErrorBody": "La base de données de l'app ne répond pas. Tes données n'ont pas été touchées : ferme et rouvre l'app, ou touche Réessayer. Si ça persiste, signale le problème depuis les Réglages.",
+    "retry": "Réessayer"
   },
   "backup": {
     "title": "Sauvegarde et exportation"
@@ -1254,7 +1257,10 @@
     "boostPressure": "Pression de suralimentation",
     "exhaustGasSensor": "Capteur de gaz d'échappement",
     "particulateFilter": "Filtre à particules (FAP)",
-    "egrVvt": "EGR / distribution variable"
+    "egrVvt": "EGR / distribution variable",
+    "btPermissionMissing": "Autorisation Bluetooth manquante.",
+    "btPermissionDenied": "Autorisation Bluetooth refusée. Accorde-la dans les réglages Android pour connecter l'adaptateur.",
+    "btConnectionFailed": "Connexion échouée : vérifie que l'adaptateur est allumé et appairé."
   },
   "csvImport": {
     "title": "Importer des pleins d'une autre app",

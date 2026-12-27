@@ -221,7 +221,10 @@
     "notifications": "الإشعارات",
     "delete": "حذف",
     "tapToEdit": "اضغط للتعديل",
-    "showMore": "إظهار المزيد ({{count}})"
+    "showMore": "إظهار المزيد ({{count}})",
+    "startupErrorTitle": "لا أستطيع فتح بياناتك",
+    "startupErrorBody": "قاعدة بيانات التطبيق لا تستجيب. لم تُمس بياناتك: أغلق التطبيق وأعد فتحه أو اضغط إعادة المحاولة. إذا استمر، أبلغ عن المشكلة من الإعدادات.",
+    "retry": "إعادة المحاولة"
   },
   "backup": {
     "title": "النسخ الاحتياطي والتصدير"
@@ -1266,7 +1269,10 @@
     "boostPressure": "ضغط الشحن التوربيني",
     "exhaustGasSensor": "حساس غازات العادم",
     "particulateFilter": "فلتر الجسيمات (DPF)",
-    "egrVvt": "EGR / توقيت الصمامات المتغير"
+    "egrVvt": "EGR / توقيت الصمامات المتغير",
+    "btPermissionMissing": "إذن Bluetooth مفقود.",
+    "btPermissionDenied": "رُفض إذن Bluetooth. امنحه في إعدادات Android لتوصيل المحول.",
+    "btConnectionFailed": "فشل الاتصال: تأكد أن المحول يعمل ومقترن."
   },
   "csvImport": {
     "title": "استيراد عمليات التزود بالوقود من تطبيق آخر",

@@ -188,6 +188,9 @@ export async function runAutoBackupIfDue(isPro: boolean, options: { force?: bool
   running = true;
   try {
     if (!(await isAutoBackupEnabled()) || !(await hasUsedDrive())) return "skipped";
+    // Prima il controllo frequenza (leggero): costruire e hashare tutto il
+    // backup a ogni apertura/chiusura costerebbe anche quando non è ora.
+    if (!options.force && !shouldAutoBackup(await getAutoBackupFrequency(), await getLastAutoBackupDate(), await getLastBackupDate(), true)) return "skipped";
     const backup = await buildBackup();
     const hash = backupFingerprint(backup);
     const changed = hash !== (await getMeta(HASH_KEY));

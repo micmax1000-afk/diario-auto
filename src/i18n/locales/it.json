@@ -221,7 +221,10 @@
     "notifications": "Notifiche",
     "delete": "Elimina",
     "tapToEdit": "Tocca per modificare",
-    "showMore": "Mostra altri ({{count}})"
+    "showMore": "Mostra altri ({{count}})",
+    "startupErrorTitle": "Non riesco ad aprire i tuoi dati",
+    "startupErrorBody": "Il database dell'app non risponde. I dati non sono stati toccati: chiudi e riapri l'app, o tocca Riprova. Se continua, segnala il problema da Impostazioni.",
+    "retry": "Riprova"
   },
   "backup": {
     "title": "Backup e esportazione"
@@ -1254,7 +1257,10 @@
     "boostPressure": "Pressione di sovralimentazione",
     "exhaustGasSensor": "Sensore gas di scarico",
     "particulateFilter": "Filtro antiparticolato (FAP/DPF)",
-    "egrVvt": "EGR / fasatura variabile"
+    "egrVvt": "EGR / fasatura variabile",
+    "btPermissionMissing": "Permesso Bluetooth mancante.",
+    "btPermissionDenied": "Permesso Bluetooth negato. Concedilo nelle impostazioni Android per collegare l'adattatore.",
+    "btConnectionFailed": "Connessione fallita: verifica che l'adattatore sia acceso e accoppiato."
   },
   "csvImport": {
     "title": "Importa rifornimenti da un'altra app",

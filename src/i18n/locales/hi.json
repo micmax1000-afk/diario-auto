@@ -221,7 +221,10 @@
     "notifications": "सूचनाएँ",
     "delete": "हटाएँ",
     "tapToEdit": "संपादित करने के लिए टैप करें",
-    "showMore": "और दिखाएँ ({{count}})"
+    "showMore": "और दिखाएँ ({{count}})",
+    "startupErrorTitle": "आपका डेटा नहीं खुल रहा",
+    "startupErrorBody": "ऐप डेटाबेस जवाब नहीं दे रहा। आपका डेटा छुआ नहीं गया: ऐप बंद करके फिर खोलें या फिर कोशिश करें दबाएँ। बना रहे तो सेटिंग्स से समस्या बताएँ।",
+    "retry": "फिर कोशिश करें"
   },
   "backup": {
     "title": "बैकअप और निर्यात"
@@ -1254,7 +1257,10 @@
     "boostPressure": "बूस्ट दबाव",
     "exhaustGasSensor": "निकास गैस सेंसर",
     "particulateFilter": "पार्टिकुलेट फ़िल्टर (DPF)",
-    "egrVvt": "EGR / वेरिएबल वाल्व टाइमिंग"
+    "egrVvt": "EGR / वेरिएबल वाल्व टाइमिंग",
+    "btPermissionMissing": "Bluetooth अनुमति नहीं है।",
+    "btPermissionDenied": "Bluetooth अनुमति अस्वीकार। एडॉप्टर जोड़ने के लिए Android सेटिंग्स में अनुमति दें।",
+    "btConnectionFailed": "कनेक्शन विफल: जाँचें एडॉप्टर चालू और पेयर है।"
   },
   "csvImport": {
     "title": "दूसरे ऐप से ईंधन भराई आयात करें",

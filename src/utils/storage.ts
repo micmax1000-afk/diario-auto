@@ -171,7 +171,7 @@ export function logSessionToCsv(session: LogSession): string {
   const rows = session.samples.map(
     (s) => `${s.t};${s.rpm ?? ""};${s.speedKmh ?? ""};${s.coolantTempC ?? ""}`,
   );
-  return [header, ...rows].join("\n");
+  return "\uFEFF" + [header, ...rows].join("\n");
 }
 
 // ---------- Profili OBD per veicolo (protocollo, ultimo device, allarmi) ----------
@@ -327,7 +327,8 @@ export async function buildBackup(): Promise<BackupData> {
 export function isValidBackupData(data: unknown): data is BackupData {
   if (!data || typeof data !== "object") return false;
   const d = data as Record<string, unknown>;
-  if (typeof d.version !== "number") return false;
+  // Backup di una versione futura: formato ignoto, non si rischia.
+  if (typeof d.version !== "number" || d.version > 2) return false;
   // Ogni elemento deve essere un oggetto con id: un backup con voci
   // corrotte (null, numeri, oggetti senza id) viene rifiutato PRIMA di
   // toccare i dati sul telefono, non a ripristino iniziato.
@@ -439,7 +440,7 @@ export function fuelEntriesToCsv(entries: FuelEntry[], vehicles: Vehicle[]): str
       e.notes ?? "",
     ]);
   });
-  return [header, ...rows].join("\n");
+  return "\uFEFF" + [header, ...rows].join("\n");
 }
 
 export function maintenanceEntriesToCsv(entries: MaintenanceEntry[], vehicles: Vehicle[]): string {
@@ -470,7 +471,7 @@ export function maintenanceEntriesToCsv(entries: MaintenanceEntry[], vehicles: V
       e.notes ?? "",
     ]);
   });
-  return [header, ...rows].join("\n");
+  return "\uFEFF" + [header, ...rows].join("\n");
 }
 
 export function expenseEntriesToCsv(entries: ExpenseEntry[], vehicles: Vehicle[]): string {
@@ -479,7 +480,7 @@ export function expenseEntriesToCsv(entries: ExpenseEntry[], vehicles: Vehicle[]
     const vehicleName = vehicles.find((v) => v.id === e.vehicleId)?.name ?? "";
     return toCsvRow([isoToLocalDate(e.date), vehicleName, e.category, e.description, (Number(e.amount) || 0).toFixed(2), e.notes ?? ""]);
   });
-  return [header, ...rows].join("\n");
+  return "\uFEFF" + [header, ...rows].join("\n");
 }
 
 // downloadTextFile è stata spostata in utils/nativeFileExport.ts come

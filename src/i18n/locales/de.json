@@ -221,7 +221,10 @@
     "notifications": "Benachrichtigungen",
     "delete": "Löschen",
     "tapToEdit": "Zum Bearbeiten tippen",
-    "showMore": "Mehr anzeigen ({{count}})"
+    "showMore": "Mehr anzeigen ({{count}})",
+    "startupErrorTitle": "Ich kann deine Daten nicht öffnen",
+    "startupErrorBody": "Die App-Datenbank antwortet nicht. Deine Daten wurden nicht berührt: App schließen und neu öffnen oder Erneut versuchen tippen. Bleibt es, Problem in den Einstellungen melden.",
+    "retry": "Erneut versuchen"
   },
   "backup": {
     "title": "Sicherung und Export"
@@ -1254,7 +1257,10 @@
     "boostPressure": "Ladedruck",
     "exhaustGasSensor": "Abgassensor",
     "particulateFilter": "Partikelfilter (DPF)",
-    "egrVvt": "AGR / variable Ventilsteuerung"
+    "egrVvt": "AGR / variable Ventilsteuerung",
+    "btPermissionMissing": "Bluetooth-Berechtigung fehlt.",
+    "btPermissionDenied": "Bluetooth-Berechtigung verweigert. In den Android-Einstellungen erlauben, um den Adapter zu verbinden.",
+    "btConnectionFailed": "Verbindung fehlgeschlagen: Adapter eingeschaltet und gekoppelt?"
   },
   "csvImport": {
     "title": "Tankvorgänge aus einer anderen App importieren",
