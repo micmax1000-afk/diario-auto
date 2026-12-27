@@ -66,6 +66,9 @@ import QuickChargeForm from "./components/QuickChargeForm";
 import UndoToast from "./components/UndoToast";
 import { runAutoBackupIfDue } from "./utils/autoBackup";
 import { maybeRequestReview } from "./utils/inAppReview";
+import { loadNearbyStations, type StationFuel } from "./utils/fuelStations";
+import { cheapestWithin, isPriceDrop, type CheapestStation } from "./utils/priceDrop";
+import { isLikelyItaly } from "./utils/settings";
 import { useProStatus, FREE_VEHICLE_LIMIT } from "./services/billing/useProStatus";
 import { estimateKmPerDay, reminderStatus, setKmPerDayRates } from "./utils/kmForecast";
 
@@ -347,6 +350,51 @@ export default function App() {
     await setMeta("onboarding:seen", "true");
     setShowOnboarding(false);
   }
+
+  // Calo prezzo carburante vicino: controllo all'apertura, una volta al
+  // giorno, solo per chi ha già usato i distributori (posto salvato o cache)
+  // e senza chiedere permessi nuovi. Dati Ministero già usati dalla mappa.
+  const [priceDrop, setPriceDrop] = useState<CheapestStation | null>(null);
+  const priceDropChecked = useRef(false);
+  useEffect(() => {
+    if (loading || priceDropChecked.current || !Capacitor.isNativePlatform()) return;
+    if (!isLikelyItaly(i18n.language)) return;
+    const v = vehicles.find((x) => !x.archived && x.fuelType !== "elettrico");
+    if (!v) return;
+    priceDropChecked.current = true;
+    const fuel: StationFuel = v.fuelType === "diesel" ? "gasolio" : v.fuelType === "gpl" ? "gpl" : v.fuelType === "metano" ? "metano" : "benzina";
+    void (async () => {
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        if ((await getMeta("price-drop:day")) === today) return;
+        let center: { lat: number; lng: number } | null = null;
+        const placeRaw = await getMeta("stations-place");
+        if (placeRaw) {
+          const place = JSON.parse(placeRaw) as { lat: number; lng: number };
+          if (place.lat && place.lng) center = place;
+        }
+        if (!center) {
+          const cacheRaw = await getMeta("stations-cache");
+          if (cacheRaw) {
+            const cache = JSON.parse(cacheRaw) as { lat: number; lng: number };
+            if (cache.lat && cache.lng) center = cache;
+          }
+        }
+        if (!center) return; // mai usato i distributori: niente controllo a sorpresa
+        const { stations } = await loadNearbyStations(center.lat, center.lng);
+        const best = cheapestWithin(stations, fuel);
+        if (!best) return;
+        const prevRaw = await getMeta(`price-drop:last:${fuel}`);
+        const prev = prevRaw ? Number(prevRaw) : null;
+        await setMeta("price-drop:day", today);
+        await setMeta(`price-drop:last:${fuel}`, String(best.price));
+        if (isPriceDrop(prev, best.price)) setPriceDrop(best);
+      } catch {
+        /* senza rete o dati: nessun avviso, nessun errore a schermo */
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, vehicles]);
 
   // Notifiche delle scadenze: sull'app Android si attivano da sole la prima
   // volta che c'è una scadenza (chiedendo il permesso), senza pulsanti da trovare.
@@ -1492,6 +1540,33 @@ export default function App() {
           }}
           onDismiss={() => setUndoable(null)}
         />
+      )}
+
+      {priceDrop && (
+        <div className="auto-backup-alert" role="status">
+          <p>
+            {t("priceDrop.body", {
+              brand: priceDrop.brand,
+              price: priceDrop.price.toLocaleString(getNumberLocale(i18n.language), { minimumFractionDigits: 3, maximumFractionDigits: 3 }),
+              km: priceDrop.km.toLocaleString(getNumberLocale(i18n.language), { maximumFractionDigits: 1 }),
+            })}
+          </p>
+          <div>
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => setPriceDrop(null)}>
+              {t("common.close")}
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--small"
+              onClick={() => {
+                setPriceDrop(null);
+                setShowStations(true);
+              }}
+            >
+              {t("priceDrop.open")}
+            </button>
+          </div>
+        </div>
       )}
 
       {autoBackupBlocked && !showBackup && (

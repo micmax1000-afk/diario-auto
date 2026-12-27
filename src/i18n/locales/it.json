@@ -1621,5 +1621,9 @@
     "expense": "Spesa",
     "reminder": "Scadenza",
     "dueDate": "Data"
+  },
+  "priceDrop": {
+    "body": "Prezzo in calo vicino a te: {{brand}} a {{price}} ({{km}} km).",
+    "open": "Vedi distributori"
   }
 }

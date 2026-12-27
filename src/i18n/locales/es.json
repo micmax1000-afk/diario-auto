@@ -1621,5 +1621,9 @@
     "expense": "Gasto",
     "reminder": "Vencimiento",
     "dueDate": "Fecha"
+  },
+  "priceDrop": {
+    "body": "Bajada de precio cerca de ti: {{brand}} a {{price}} ({{km}} km).",
+    "open": "Ver gasolineras"
   }
 }

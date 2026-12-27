@@ -1618,5 +1618,9 @@
     "expense": "Pengeluaran",
     "reminder": "Tenggat",
     "dueDate": "Tanggal"
+  },
+  "priceDrop": {
+    "body": "Harga bahan bakar turun di dekat Anda: {{brand}} {{price}} ({{km}} km).",
+    "open": "Lihat SPBU"
   }
 }

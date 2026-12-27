@@ -1621,5 +1621,9 @@
     "expense": "Despesa",
     "reminder": "Prazo",
     "dueDate": "Data"
+  },
+  "priceDrop": {
+    "body": "Queda de preço perto de si: {{brand}} a {{price}} ({{km}} km).",
+    "open": "Ver postos"
   }
 }

@@ -1621,5 +1621,9 @@
     "expense": "Ausgabe",
     "reminder": "Termin",
     "dueDate": "Datum"
+  },
+  "priceDrop": {
+    "body": "Kraftstoffpreis in deiner Nähe gesunken: {{brand}} für {{price}} ({{km}} km).",
+    "open": "Tankstellen ansehen"
   }
 }

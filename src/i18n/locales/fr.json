@@ -1621,5 +1621,9 @@
     "expense": "Dépense",
     "reminder": "Échéance",
     "dueDate": "Date"
+  },
+  "priceDrop": {
+    "body": "Baisse de prix près de chez vous : {{brand}} à {{price}} ({{km}} km).",
+    "open": "Voir les stations"
   }
 }
