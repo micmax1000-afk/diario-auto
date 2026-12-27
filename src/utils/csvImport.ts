@@ -464,8 +464,18 @@ function splitSections(rows: string[][]): Section[] {
   const flush = () => {
     if (!current.lines.length && !current.name) return;
     const headerIndex = current.lines.findIndex((r) => {
+      const headers = r.map(normalize);
+      // Sezioni Fuelio senza colonna data: Vehicle (Name/Make/Model) e
+      // CostCategories (CostTypeID,Name) vanno riconosciute dalle loro colonne,
+      // altrimenti la mappa id categoria -> nome resta vuota.
+      if (current.kind === "categories") {
+        return headers.some((h) => h === "costtypeid" || h === "id") && headers.some((h) => ["name", "nome", "title", "titolo"].includes(h));
+      }
+      if (current.kind === "vehicle") {
+        return headers.some((h) => ["name", "nome", "make", "model"].includes(h));
+      }
       const m = detectMapping(r);
-      return m.date !== undefined && (m.km !== undefined || m.totalCost !== undefined || current.kind === "vehicle" || current.kind === "categories");
+      return m.date !== undefined && (m.km !== undefined || m.totalCost !== undefined);
     });
     sections.push({
       name: current.name,

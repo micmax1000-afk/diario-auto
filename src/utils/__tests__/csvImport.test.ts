@@ -22,8 +22,8 @@ describe("formati riconosciuti", () => {
     const { rows, skipped } = importText(text);
     expect(skipped).toBe(0);
     expect(rows).toEqual([
-      { date: "2026-03-01", km: 152000, liters: 30.5, totalCost: 54.29, fullTank: true, notes: "primo" },
-      { date: "2026-03-20", km: 152520, liters: 12, totalCost: 21.36, fullTank: false },
+      { date: "2026-03-01", km: 152000, liters: 30.5, totalCost: 54.29, fullTank: true, notes: "primo", source: "benzina" },
+      { date: "2026-03-20", km: 152520, liters: 12, totalCost: 21.36, fullTank: false, source: "benzina" },
     ]);
   });
 
@@ -31,8 +31,8 @@ describe("formati riconosciuti", () => {
     const text = "Data;Veicolo;Km;Litri/kWh;Costo (EUR);Alimentazione;Pieno;Note\n2026-05-02;Stelvio;68000;45;78.75;diesel;Sì;\n2026-05-20;Stelvio;68650;20;35.00;diesel;No;mezzo pieno";
     const { rows } = importText(text);
     expect(rows).toEqual([
-      { date: "2026-05-02", km: 68000, liters: 45, totalCost: 78.75, fullTank: true },
-      { date: "2026-05-20", km: 68650, liters: 20, totalCost: 35, fullTank: false, notes: "mezzo pieno" },
+      { date: "2026-05-02", km: 68000, liters: 45, totalCost: 78.75, fullTank: true, source: "diesel" },
+      { date: "2026-05-20", km: 68650, liters: 20, totalCost: 35, fullTank: false, notes: "mezzo pieno", source: "diesel" },
     ]);
   });
 
