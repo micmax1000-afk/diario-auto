@@ -1,0 +1,83 @@
+import { useTranslation } from "react-i18next";
+import type { Vehicle } from "../types";
+import { formatDistance, isLikelyItaly } from "../utils/settings";
+import { getNumberLocale } from "../utils/locale";
+import { useAppSettings } from "../contexts/AppSettingsContext";
+import ActionGridIcon from "./ActionGridIcon";
+
+interface Props {
+  vehicle?: Vehicle;
+  onOpenObdLive: () => void;
+  onOpenStations: () => void;
+  onOpenTrips: () => void;
+  onOpenCommute: () => void;
+  onOpenExpenses: () => void;
+  onOpenKmHistory: () => void;
+  onOpenReminders: () => void;
+  onOpenAdapters: () => void;
+}
+
+/**
+ * Schermata Utilità (voce della barra in basso, al posto di OBD2):
+ * dati OBD2 live in alto, poi le funzioni che prima stavano dietro
+ * l'ingranaggio. Riusa le schermate esistenti.
+ */
+export default function UtilitiesScreen(p: Props) {
+  const { t, i18n } = useTranslation();
+  const { distanceUnit } = useAppSettings();
+  const locale = getNumberLocale(i18n.language);
+  const tile = (
+    icon: Parameters<typeof ActionGridIcon>[0]["name"],
+    tone: string,
+    label: string,
+    sub: string,
+    onClick: () => void,
+    disabled = false,
+  ) => (
+    <button type="button" className="utilities__tile" onClick={onClick} disabled={disabled}>
+      <span className={`add-sheet__icon add-sheet__icon--${tone}`}>
+        <ActionGridIcon name={icon} />
+      </span>
+      <b>{label}</b>
+      <span>{sub}</span>
+    </button>
+  );
+  const noVehicle = !p.vehicle;
+  return (
+    <section className="utilities">
+      <h1 className="utilities__title">{t("utilities.title")}</h1>
+      {p.vehicle && (
+        <p className="utilities__sub">
+          {p.vehicle.name} · {formatDistance(p.vehicle.currentKm, distanceUnit, locale)}
+        </p>
+      )}
+      {noVehicle && <p className="utilities__sub">{t("utilities.noVehicle")}</p>}
+
+      <button type="button" className="utilities__obd" onClick={p.onOpenObdLive} disabled={noVehicle}>
+        <span className="utilities__obd-text">
+          <b>{t("utilities.obdLive")}</b>
+          <span>{t("utilities.obdLiveSub")}</span>
+        </span>
+        <span className="utilities__obd-go">{t("utilities.open")}</span>
+      </button>
+
+      <div className="utilities__grid">
+        {isLikelyItaly(i18n.language) &&
+          tile("pin", "blue", t("stations.title"), t("stations.menuSub"), p.onOpenStations)}
+        {tile("route", "amber", t("trips.title"), t("menu.tripsSub"), p.onOpenTrips, noVehicle)}
+        {tile("route", "green", t("detail.tabs.commute"), t("menu.commuteSub"), p.onOpenCommute, noVehicle)}
+        {tile("folder", "red", t("detail.expensesTitle"), t("menu.expensesSub"), p.onOpenExpenses, noVehicle)}
+        {tile("chart", "blue", t("kmHistory.title"), t("menu.kmSub"), p.onOpenKmHistory, noVehicle)}
+        {tile("bell", "amber", t("dashboardGarage.deadlines"), t("menu.remindersSub"), p.onOpenReminders, noVehicle)}
+      </div>
+
+      <button type="button" className="utilities__row" onClick={p.onOpenAdapters}>
+        <span>
+          <b>{t("obdAdapters.menuTitle")}</b>
+          <span>{t("obdAdapters.menuSub")}</span>
+        </span>
+        <span className="settings-row__chevron" aria-hidden="true">›</span>
+      </button>
+    </section>
+  );
+}

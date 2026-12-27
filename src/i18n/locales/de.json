@@ -895,7 +895,7 @@
   "bottomNav": {
     "ariaLabel": "Hauptnavigation",
     "dashboard": "Dashboard",
-    "maintenance": "Wartung",
+    "maintenance": "Wartung", "maintenanceShort": "Wartung",
     "reminders": "Erinnerungen",
     "stats": "Statistiken",
     "garage": "Garage",
@@ -1202,9 +1202,7 @@
     "declineNote": "Du musst die Hinweise akzeptieren, um die App zu nutzen.",
     "readAlso": "Lies auch:"
   },
-  "utilities": {
-    "title": "Werkzeuge"
-  },
+  "utilities": {"title": "Werkzeuge", "obdLive": "OBD2-Livedaten", "obdLiveSub": "Drehzahl, Temperatur, Fehlercodes", "open": "Öffnen", "noVehicle": "Füge ein Fahrzeug hinzu, um diese Funktionen zu nutzen."},
   "fleet": {
     "all": "Alle Fahrzeuge",
     "last12": "Letzte 12 Monate",
@@ -1550,7 +1548,7 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.", "priceCorrected": "Ich habe „{{said}}“ in {{price}}/l korrigiert. Falls falsch, tippe auf den Preis und ändere ihn."
   },
   "restoreOffer": {
     "title": "Hast du „Diario Auto“ schon einmal benutzt?",

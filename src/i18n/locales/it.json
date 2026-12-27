@@ -895,7 +895,7 @@
   "bottomNav": {
     "ariaLabel": "Navigazione principale",
     "dashboard": "Dashboard",
-    "maintenance": "Manutenzione",
+    "maintenance": "Manutenzione", "maintenanceShort": "Manutenz.",
     "reminders": "Promemoria",
     "stats": "Statistiche",
     "garage": "Garage",
@@ -1202,9 +1202,7 @@
     "declineNote": "Per usare l'app devi accettare le avvertenze.",
     "readAlso": "Leggi anche:"
   },
-  "utilities": {
-    "title": "Utilità"
-  },
+  "utilities": {"title": "Utilità", "obdLive": "Dati OBD2 live", "obdLiveSub": "giri, temperatura, codici errore", "open": "Apri", "noVehicle": "Aggiungi un veicolo per usare queste funzioni."},
   "fleet": {
     "all": "Tutti i veicoli",
     "last12": "Ultimi 12 mesi",
@@ -1486,7 +1484,7 @@
     "kmJump": "{{distance}} km in più rispetto ai km attuali ({{km}}): controlla che siano giusti.",
     "nomatch": "Non ho capito, tocca il microfono e riprova (oppure scrivi la frase).",
     "denied": "Serve il permesso del microfono: consentilo nelle impostazioni del telefono.",
-    "unavailable": "Il riconoscimento vocale non è disponibile su questo telefono: scrivi la frase qui sotto."
+    "unavailable": "Il riconoscimento vocale non è disponibile su questo telefono: scrivi la frase qui sotto.", "priceCorrected": "Ho corretto «{{said}}» in {{price}}/l. Se è sbagliato, tocca il prezzo e cambialo."
   },
   "entryCheck": {
     "title": "Controlla questi dati",

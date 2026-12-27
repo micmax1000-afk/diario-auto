@@ -4,7 +4,7 @@ import { SpeechRecognition } from "@capacitor-community/speech-recognition";
 import { useTranslation } from "react-i18next";
 import type { Vehicle } from "../types";
 import { useAppSettings } from "../contexts/AppSettingsContext";
-import { checkVoiceKm, parseVoiceFuel, voiceScore, type VoiceFuel } from "../utils/voiceFuel";
+import { checkVoiceKm, parseVoiceFuel, voicePlausibility, type VoiceFuel } from "../utils/voiceFuel";
 
 interface Props {
   vehicles: Vehicle[];
@@ -41,12 +41,16 @@ export default function VoiceFuelSheet({ vehicles, currentVehicleId, onContinue,
   const qty = (charge ? parsed.kWh : parsed.liters) ?? (parsed.totalCost && parsed.pricePerUnit ? parsed.totalCost / parsed.pricePerUnit : undefined);
   const ready = !!vehicle && !!parsed.totalCost && !!parsed.pricePerUnit;
 
-  /** Tra le frasi proposte dal riconoscimento sceglie quella da cui si capiscono più dati. */
+  /**
+   * Tra le frasi proposte dal riconoscimento sceglie la più plausibile:
+   * non solo quanti dati contiene, ma prezzo in fascia reale e km coerenti
+   * con quelli attuali (il telefono scrive spesso male proprio i numeri).
+   */
   function pickBest(matches: string[]): string | undefined {
     let best: string | undefined;
-    let bestScore = -1;
+    let bestScore = -Infinity;
     for (const m of matches) {
-      const sc = voiceScore(parseVoiceFuel(m, vehicles));
+      const sc = voicePlausibility(parseVoiceFuel(m, vehicles), current?.currentKm ?? 0);
       if (sc > bestScore) {
         best = m;
         bestScore = sc;
@@ -144,12 +148,23 @@ export default function VoiceFuelSheet({ vehicles, currentVehicleId, onContinue,
       ? `${nf(kmCheck.suggestion)}${suffixOk === kmCheck.suggestion ? "" : "?"}`
       : nf(parsed.km!);
 
-  const chip = (label: string, value: string | undefined, ok: boolean | string = !!value) => (
-    <div className={`voice-chip${ok === true || ok === "ok" ? " is-ok" : ok === "warn" ? " is-warn" : ok === "bad" ? " is-bad" : ""}`}>
-      <span>{label}</span>
-      <b>{value ?? "—"}</b>
-    </div>
-  );
+  const chip = (label: string, value: string | undefined, ok: boolean | string = !!value, onTap?: () => void) => {
+    const cls = `voice-chip${ok === true || ok === "ok" ? " is-ok" : ok === "warn" ? " is-warn" : ok === "bad" ? " is-bad" : ""}`;
+    const inner = (
+      <>
+        <span>{label}</span>
+        <b>{value ?? "—"}</b>
+      </>
+    );
+    return onTap ? (
+      <button type="button" className={`${cls} voice-chip--tap`} onClick={onTap} aria-label={`${label}: ${value ?? ""}`}>
+        {inner}
+      </button>
+    ) : (
+      <div className={cls}>{inner}</div>
+    );
+  };
+  const focusHeard = () => document.getElementById("voice-text")?.focus();
 
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="voice-title">
@@ -177,7 +192,12 @@ export default function VoiceFuelSheet({ vehicles, currentVehicleId, onContinue,
         <div className="voice-chips">
           {chip(t("voiceFuel.vehicle"), vehicle?.name, !!parsed.vehicleId)}
           {chip(t("voiceFuel.amount"), parsed.totalCost ? formatMoney(parsed.totalCost) : undefined)}
-          {chip(t(charge ? "voiceFuel.priceKwh" : "voiceFuel.price"), parsed.pricePerUnit ? formatMoney(parsed.pricePerUnit, 3) : undefined)}
+          {chip(
+            t(charge ? "voiceFuel.priceKwh" : "voiceFuel.price"),
+            parsed.pricePerUnit ? formatMoney(parsed.pricePerUnit, 3) : undefined,
+            parsed.uncertainPriceSaid ? "warn" : !!parsed.pricePerUnit,
+            parsed.uncertainPriceSaid ? focusHeard : undefined,
+          )}
           {chip(t(charge ? "voiceFuel.energy" : "voiceFuel.liters"), qty ? `${qty.toLocaleString(i18n.language, { maximumFractionDigits: 2 })} ${charge ? "kWh" : "l"}` : undefined)}
           {chip(t("voiceFuel.km"), kmValue, kmTone)}
           {charge
@@ -194,6 +214,16 @@ export default function VoiceFuelSheet({ vehicles, currentVehicleId, onContinue,
         )}
         {kmCheck?.status === "lower" && <p className="voice-km voice-km--bad">{t("voiceFuel.kmLower", { said: nf(parsed.km!), km: nf(currentKm) })}</p>}
         {kmCheck?.status === "jump" && <p className="voice-km voice-km--warn">{t("voiceFuel.kmJump", { distance: nf(kmCheck.distance), km: nf(currentKm) })}</p>}
+        {parsed.uncertainPriceSaid && parsed.pricePerUnit && (
+          <p className="voice-km voice-km--warn">
+            <span>
+              {t("voiceFuel.priceCorrected", {
+                said: parsed.uncertainPriceSaid,
+                price: formatMoney(parsed.pricePerUnit, 2),
+              })}
+            </span>
+          </p>
+        )}
         {!parsed.vehicleId && vehicle && text && <p className="voice-note">{t("voiceFuel.vehicleDefault", { name: vehicle.name })}</p>}
 
         <div className="modal__actions voice-actions">

@@ -895,7 +895,7 @@
   "bottomNav": {
     "ariaLabel": "मुख्य नेविगेशन",
     "dashboard": "डैशबोर्ड",
-    "maintenance": "रखरखाव",
+    "maintenance": "रखरखाव", "maintenanceShort": "रखरखाव",
     "reminders": "रिमाइंडर",
     "stats": "आँकड़े",
     "garage": "गैराज",
@@ -1202,9 +1202,7 @@
     "declineNote": "ऐप इस्तेमाल करने के लिए चेतावनियाँ स्वीकार करना ज़रूरी है।",
     "readAlso": "यह भी पढ़ें:"
   },
-  "utilities": {
-    "title": "उपयोगी साधन"
-  },
+  "utilities": {"title": "उपयोगी साधन", "obdLive": "लाइव OBD2 डेटा", "obdLiveSub": "rpm, तापमान, फॉल्ट कोड", "open": "खोलें", "noVehicle": "इन सुविधाओं के लिए वाहन जोड़ें।"},
   "fleet": {
     "all": "सभी वाहन",
     "last12": "पिछले 12 महीने",
@@ -1550,7 +1548,7 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.", "priceCorrected": "मैंने \"{{said}}\" को {{price}}/लीटर ठीक किया। गलत हो तो कीमत पर टैप करके बदलें।"
   },
   "restoreOffer": {
     "title": "क्या आपने पहले Diario Auto का उपयोग किया है?",

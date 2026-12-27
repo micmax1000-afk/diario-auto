@@ -53,6 +53,7 @@ import VoiceFuelSheet from "./components/VoiceFuelSheet";
 import FuelStations from "./components/FuelStations";
 import AddSheet, { type AddAction } from "./components/AddSheet";
 import MenuSections from "./components/MenuSections";
+import UtilitiesScreen from "./components/UtilitiesScreen";
 import BottomTabBar, { type TabId } from "./components/BottomTabBar";
 import VehiclePickerModal from "./components/VehiclePickerModal";
 import LanguagePicker from "./components/LanguagePicker";
@@ -851,6 +852,10 @@ export default function App() {
   function handleAddAction(action: AddAction) {
     const v = currentVehicle;
     setShowAddSheet(false);
+    if (action === "stations") {
+      setShowStations(true);
+      return;
+    }
     if (!v) return;
     if (action === "fuelVoice") {
       setVoiceFuelVehicleId(v.id);
@@ -914,6 +919,11 @@ export default function App() {
       } else {
         requestVehicleAction(action);
       }
+      return;
+    }
+    if (tab === "utilita") {
+      setMainTab("utilita");
+      setOpenVehicleId(null);
       return;
     }
     if (tab === "impostazioni") {
@@ -1113,22 +1123,31 @@ export default function App() {
                   onEditVehicle={(v) => setEditingVehicle(v)}
                   onAddVehicle={handleRequestAddVehicle}
                   onManageVehicles={() => setShowManageVehicles(true)}
-                  onOpenCommute={() => requestVehicleAction({ kind: "navigate", tab: "tragitto" })}
-                  onOpenTrips={() => requestVehicleAction({ kind: "navigate", tab: "viaggi" })}
-                  onOpenExpenses={() => requestVehicleAction({ kind: "navigate", tab: "spese" })}
-                  onOpenReminders={() => requestVehicleAction({ kind: "navigate", tab: "scadenze" })}
-                  onOpenKmHistory={() => {
-                    if (currentVehicle) setKmHistoryVehicleId(currentVehicle.id);
-                  }}
-                  onOpenAdapters={() => setShowAdapters(true)}
-                  onOpenStations={() => setShowStations(true)}
                 />
               }
             />
           </Suspense>
         )}
 
-        {!showBackup && !showManageVehicles && !openVehicle && mainTab !== "impostazioni" && (
+        {!showBackup && !showManageVehicles && !openVehicle && mainTab === "utilita" && (
+          <UtilitiesScreen
+            vehicle={currentVehicle}
+            onOpenObdLive={() => {
+              if (currentVehicle) completeVehicleAction(currentVehicle.id, { kind: "navigate", tab: "live" });
+            }}
+            onOpenStations={() => setShowStations(true)}
+            onOpenTrips={() => requestVehicleAction({ kind: "navigate", tab: "viaggi" })}
+            onOpenCommute={() => requestVehicleAction({ kind: "navigate", tab: "tragitto" })}
+            onOpenExpenses={() => requestVehicleAction({ kind: "navigate", tab: "spese" })}
+            onOpenKmHistory={() => {
+              if (currentVehicle) setKmHistoryVehicleId(currentVehicle.id);
+            }}
+            onOpenReminders={() => requestVehicleAction({ kind: "navigate", tab: "scadenze" })}
+            onOpenAdapters={() => setShowAdapters(true)}
+          />
+        )}
+
+        {!showBackup && !showManageVehicles && !openVehicle && mainTab !== "impostazioni" && mainTab !== "utilita" && (
           <Dashboard
             vehicles={orderedVehicles}
             reminders={reminders}

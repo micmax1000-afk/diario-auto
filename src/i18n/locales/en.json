@@ -895,7 +895,7 @@
   "bottomNav": {
     "ariaLabel": "Main Navigation",
     "dashboard": "Dashboard",
-    "maintenance": "Maintenance",
+    "maintenance": "Maintenance", "maintenanceShort": "Maint.",
     "reminders": "Reminders",
     "stats": "Statistics",
     "garage": "Garage",
@@ -1202,9 +1202,7 @@
     "declineNote": "You must accept the notices to use the app.",
     "readAlso": "Also read:"
   },
-  "utilities": {
-    "title": "Utilities"
-  },
+  "utilities": {"title": "Utilities", "obdLive": "Live OBD2 data", "obdLiveSub": "rpm, temperature, fault codes", "open": "Open", "noVehicle": "Add a vehicle to use these features."},
   "fleet": {
     "all": "All vehicles",
     "last12": "Last 12 months",
@@ -1550,7 +1548,7 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.", "priceCorrected": "I corrected \"{{said}}\" to {{price}}/l. If it is wrong, tap the price and change it."
   },
   "restoreOffer": {
     "title": "Have you used Diario Auto before?",

@@ -12,6 +12,8 @@ export interface VoiceFuel {
   liters?: number;
   km?: number;
   fullTank?: boolean;
+  /** Prezzo corretto da un intero senza virgola ("185" → 1,85): va segnalato come incerto. */
+  uncertainPriceSaid?: string;
 }
 
 const NUM = String.raw`\d+(?:[.,]\d+)?`;
@@ -68,9 +70,42 @@ function wordsToDigits(s: string): string {
   return out.join(" ").replace(/(\d+) virgola (\d+)/g, "$1,$2");
 }
 
+const PRICE_MAX = 4.5; // €/l, €/kg, €/kWh: sopra è un importo
+
 /** Quanti dati utili contiene un'interpretazione: serve a scegliere la migliore tra quelle proposte dal telefono. */
 export function voiceScore(v: VoiceFuel): number {
   return [v.totalCost, v.pricePerUnit, v.liters ?? v.kWh, v.km, v.vehicleId].filter((x) => x !== undefined).length;
+}
+
+/**
+ * Quanto è plausibile un'interpretazione, oltre al conteggio dei campi:
+ * prezzo in fascia reale, km coerenti con quelli attuali, importo coerente
+ * con litri × prezzo. Serve a scegliere tra le trascrizioni del telefono,
+ * che spesso scrivono male proprio i numeri ("185" per 1,85, km spezzati).
+ */
+export function voicePlausibility(v: VoiceFuel, currentKm = 0): number {
+  let score = voiceScore(v) * 10;
+  if (v.pricePerUnit !== undefined) {
+    if (v.pricePerUnit >= 0.5 && v.pricePerUnit <= 3.5) score += 4;
+    else if (v.pricePerUnit > 0 && v.pricePerUnit <= PRICE_MAX) score += 1;
+    else score -= 6;
+    if (v.uncertainPriceSaid) score -= 1;
+  }
+  if (v.km !== undefined && currentKm > 0) {
+    const diff = v.km - currentKm;
+    if (diff >= 0 && diff <= 2500) score += 5;
+    else if (diff > 2500) score -= 2;
+    else if (String(Math.round(v.km)).length < String(Math.round(currentKm)).length) score += 1;
+    else score -= 5;
+  }
+  if (v.totalCost !== undefined) score += v.totalCost >= 1 && v.totalCost <= 400 ? 2 : -4;
+  const qty = v.liters ?? v.kWh;
+  if (qty !== undefined) score += qty > 0 && qty <= 150 ? 2 : -4;
+  if (v.totalCost && qty && v.pricePerUnit) {
+    const expected = qty * v.pricePerUnit;
+    if (Math.abs(expected - v.totalCost) <= Math.max(1, v.totalCost * 0.15)) score += 3;
+  }
+  return score;
 }
 
 /** Prepara la frase: minuscole, € e kWh scritti in un solo modo, numeri a parole in cifre. */
@@ -85,17 +120,33 @@ function normalize(text: string): string {
   s = wordsToDigits(s);
   return (
     s
-      // "92 mila 900", "92mila 900", "92mila" → 92900 / 92000
-      .replace(/\b(\d{1,3})\s*mila(?:\s+(\d{1,3}))?\b/g, (_m, a: string, b?: string) => String(Number(a) * 1000 + Number(b ?? 0)))
+      // "92 mila 900", "92mila 900", "92 mila e 900", "92mila" → 92900 / 92000
+      .replace(/\b(\d{1,3})\s*mila(?:\s+(?:e\s+)?(\d{1,3}))?\b/g, (_m, a: string, b?: string) => String(Number(a) * 1000 + Number(b ?? 0)))
+      // km detti a parole spezzati: "settantamila e cento" → "70000 e 100",
+      // "settantamila settecentocinquanta" → "70000 750": ricuciti in un numero solo
+      .replace(/\b(\d{2,3})000\s+(?:e\s+)?(\d{1,3})\b/g, (_m, a: string, b: string) => String(Number(a) * 1000 + Number(b)))
+      // "1 euro 85" (senza "e") → 1,85
+      .replace(/\b(\d)\s*euro\s+(\d{2})\b(?!\s*(?:km|litri|kwh))/g, "$1,$2 euro")
+      // prezzo intero senza virgola in contesto prezzo: "a 185", "185 al litro" → 1,85
+      // (segnalato come incerto da parseVoiceFuel)
+      .replace(/\ba\s+(\d{3})\b(?!\s*(?:km|chilometri|litri|kwh|euro))/g, (_m, a: string) =>
+        Number(a) >= 50 && Number(a) <= 350 ? `a ${(Number(a) / 100).toFixed(2).replace(".", ",")}` : `a ${a}`,
+      )
+      .replace(/\b(\d{3})\s*(?:euro\s*)?(al\s+litro|\/\s*l\b)/g, (_m, a: string, unit: string) =>
+        Number(a) >= 50 && Number(a) <= 350 ? `${(Number(a) / 100).toFixed(2).replace(".", ",")} ${unit}` : `${a} ${unit}`,
+      )
       // "20 euro e 50 (centesimi)" → 20,50 euro
       .replace(/\b(\d{2,3})\s*euro\s*e\s*(\d{1,2})(?:\s*centesimi)?\b(?!\s*(?:km|litri|kwh))/g, "$1,$2 euro")
+      // "20 euro 50 centesimi" / "1 euro 85 centesimi" → 20,50 / 1,85
+      .replace(/\b(\d{1,3})\s*euro\s+(\d{2})\s*centesimi\b/g, "$1,$2 euro")
+      // prezzo in centesimi: "85 centesimi" → 0,85 · "185 centesimi" → 1,85
+      .replace(/\b(\d{2,3})\s*centesimi\b/g, (_m, a: string) => (Number(a) / 100).toFixed(2).replace(".", ","))
       // "1 euro e 90" / "1 e 90" → 1,90 (prezzo detto a voce)
       .replace(/\b(\d)\s*(?:euro\s*)?e\s*(\d{2,3})\b/g, "$1,$2")
       .replace(/\s+/g, " ")
   );
 }
 
-const PRICE_MAX = 4.5; // €/l, €/kg, €/kWh: sopra è un importo
 const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
 
 /**
@@ -104,6 +155,12 @@ const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
  * (euro, litri, kWh, km, "al litro", "prezzo"...) e il valore.
  */
 export function parseVoiceFuel(text: string, vehicles: Pick<Vehicle, "id" | "name" | "plate">[]): VoiceFuel {
+  // Prezzo dettato come intero senza virgola ("185 al litro", "a 185"):
+  // normalize lo corregge in 1,85, ma resta incerto e va segnalato.
+  const raw = ` ${text.toLowerCase()} `;
+  const uncertain =
+    raw.match(/\b(\d{3})\s*(?:euro\s*)?(?:al\s+litro|\/\s*l\b)/) ??
+    raw.match(/\ba\s+(\d{3})\b(?!\s*(?:km|chilometri|litri|kwh|euro))/);
   const full = normalize(text);
   let s = full;
   const out: VoiceFuel = {};
@@ -173,6 +230,10 @@ export function parseVoiceFuel(text: string, vehicles: Pick<Vehicle, "id" | "nam
   if (/\bnon\s+(?:il\s+)?pieno\b|\bparziale\b/.test(full)) out.fullTank = false;
   else if (/\bpieno\b/.test(full)) out.fullTank = true;
   if (out.kind === undefined && (out.fullTank !== undefined || /\brifornimento\b|\bbenzina\b|\bdiesel\b|\bgasolio\b|\bgpl\b|\bmetano\b/.test(full))) out.kind = "fuel";
+
+  if (uncertain && out.pricePerUnit !== undefined && Math.abs(out.pricePerUnit - Number(uncertain[1]) / 100) < 0.001) {
+    out.uncertainPriceSaid = uncertain[1];
+  }
 
   // completa la terza grandezza se ne mancano solo una
   const qty = out.kWh ?? out.liters;

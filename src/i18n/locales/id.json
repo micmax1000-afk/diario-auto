@@ -894,7 +894,7 @@
   "bottomNav": {
     "ariaLabel": "Navigasi utama",
     "dashboard": "Dasbor",
-    "maintenance": "Perawatan",
+    "maintenance": "Perawatan", "maintenanceShort": "Perawatan",
     "reminders": "Pengingat",
     "stats": "Statistik",
     "garage": "Garasi",
@@ -1199,9 +1199,7 @@
     "declineNote": "Anda harus menyetujui peringatan untuk memakai aplikasi.",
     "readAlso": "Baca juga:"
   },
-  "utilities": {
-    "title": "Utilitas"
-  },
+  "utilities": {"title": "Utilitas", "obdLive": "Data OBD2 langsung", "obdLiveSub": "rpm, suhu, kode kesalahan", "open": "Buka", "noVehicle": "Tambahkan kendaraan untuk memakai fitur ini."},
   "fleet": {
     "all": "Semua kendaraan",
     "last12": "12 bulan terakhir",
@@ -1547,7 +1545,7 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.", "priceCorrected": "Saya mengoreksi \"{{said}}\" menjadi {{price}}/l. Jika salah, ketuk harga dan ubah."
   },
   "restoreOffer": {
     "title": "Apakah kamu sudah pernah menggunakan Diario Auto?",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkVoiceKm, italianNumber, parseVoiceFuel, voiceScore } from "../voiceFuel";
+import { checkVoiceKm, italianNumber, parseVoiceFuel, voicePlausibility, voiceScore } from "../voiceFuel";
 
 const V = [
   { id: "t", name: "Tesla Model 3" },
@@ -86,5 +86,33 @@ describe("km detti a voce rispetto ai km attuali", () => {
 
   it("più bassi e non completabili: da correggere", () => {
     expect(checkVoiceKm(60000, 70100)).toEqual({ status: "lower" });
+  });
+});
+
+describe("numeri trascritti male dal riconoscimento", () => {
+  it("prezzo intero senza virgola: 185 al litro → 1,85 incerto, km spezzati ricuciti", () => {
+    const v = parseVoiceFuel("20 euro a 185 al litro km 70 750 pieno", V);
+    expect(v).toMatchObject({ totalCost: 20, pricePerUnit: 1.85, km: 70750, fullTank: true, uncertainPriceSaid: "185" });
+    expect(checkVoiceKm(v.km!, 70100)).toEqual({ status: "ok" });
+  });
+
+  it("1 euro 85, con e senza centesimi", () => {
+    expect(parseVoiceFuel("20 euro a 1 euro 85 al litro", V)).toMatchObject({ totalCost: 20, pricePerUnit: 1.85 });
+    expect(parseVoiceFuel("20 euro a 1 euro 85 centesimi al litro", V)).toMatchObject({ totalCost: 20, pricePerUnit: 1.85 });
+    expect(parseVoiceFuel("20 euro a 185 centesimi al litro", V)).toMatchObject({ totalCost: 20, pricePerUnit: 1.85 });
+    expect(parseVoiceFuel("20 euro e 50 centesimi a 1,85 al litro", V)).toMatchObject({ totalCost: 20.5, pricePerUnit: 1.85 });
+  });
+
+  it("km lunghi detti a parole spezzati", () => {
+    expect(parseVoiceFuel("20 euro a 1,85 al litro, settantamila e cento km, pieno", V).km).toBe(70100);
+    expect(parseVoiceFuel("20 euro a 1,85 al litro, km settantamila settecentocinquanta, pieno", V).km).toBe(70750);
+  });
+
+  it("plausibilità: prezzo giusto e km coerenti vincono sulle trascrizioni sbagliate", () => {
+    const good = voicePlausibility(parseVoiceFuel("20 euro a 1,85 al litro km 70750 pieno", V), 70100);
+    const corrected = voicePlausibility(parseVoiceFuel("20 euro a 185 al litro km 70750 pieno", V), 70100);
+    const wrongKm = voicePlausibility(parseVoiceFuel("20 euro a 1,85 al litro km 60750 pieno", V), 70100);
+    expect(good).toBeGreaterThan(corrected);
+    expect(corrected).toBeGreaterThan(wrongKm);
   });
 });

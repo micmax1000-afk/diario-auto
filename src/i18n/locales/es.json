@@ -895,7 +895,7 @@
   "bottomNav": {
     "ariaLabel": "Navegación principal",
     "dashboard": "Panel",
-    "maintenance": "Mantenimiento",
+    "maintenance": "Mantenimiento", "maintenanceShort": "Mant.",
     "reminders": "Recordatorios",
     "stats": "Estadísticas",
     "garage": "Garaje",
@@ -1202,9 +1202,7 @@
     "declineNote": "Debes aceptar los avisos para usar la app.",
     "readAlso": "Lee también:"
   },
-  "utilities": {
-    "title": "Utilidades"
-  },
+  "utilities": {"title": "Utilidades", "obdLive": "Datos OBD2 en vivo", "obdLiveSub": "rpm, temperatura, códigos de error", "open": "Abrir", "noVehicle": "Añade un vehículo para usar estas funciones."},
   "fleet": {
     "all": "Todos los vehículos",
     "last12": "Últimos 12 meses",
@@ -1550,7 +1548,7 @@
     "kmJump": "{{distance}} km more than the current km ({{km}}): check they are right.",
     "nomatch": "I didn't catch that: tap the microphone and try again (or type the sentence).",
     "denied": "Microphone permission is needed: allow it in the phone settings.",
-    "unavailable": "Speech recognition isn't available on this phone: type the sentence below."
+    "unavailable": "Speech recognition isn't available on this phone: type the sentence below.", "priceCorrected": "Corregí «{{said}}» a {{price}}/l. Si está mal, toca el precio y cámbialo."
   },
   "restoreOffer": {
     "title": "¿Ya has utilizado Diario Auto?",
