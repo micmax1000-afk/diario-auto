@@ -4,7 +4,7 @@ import { isoToLocalDate, localDateString, localDateToIso } from "../utils/dates"
 import { useTranslation } from "react-i18next";
 import type { FuelEntry, FuelSource, Vehicle } from "../types";
 import { generateId } from "../utils/storage";
-import { bifuelSources } from "../utils/calculations";
+import { bifuelSources, quantityUnit } from "../utils/calculations";
 import { defaultBifuelSource } from "../utils/fuelCombos";
 import { useCurrencySymbol } from "../utils/useCurrencySymbol";
 
@@ -39,8 +39,8 @@ export default function FuelForm({ vehicle, initialEntry, onSave, onClose, onDel
   const [notes, setNotes] = useState(initialEntry?.notes ?? "");
   const [error, setError] = useState("");
 
-  const unitLabel = source === "elettrico" ? "kWh" : t("fuelForm.liters").replace(" *", "");
-  const unitShort = source === "elettrico" ? "kWh" : "l";
+  const unitShort = quantityUnit(source);
+  const unitLabel = unitShort === "l" ? t("fuelForm.liters").replace(" *", "") : unitShort;
 
   // Litri (o kWh) calcolati SEMPRE da costo totale / prezzo unitario: non
   // sono editabili direttamente, per evitare valori tra loro incoerenti.

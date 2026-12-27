@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Capacitor } from "@capacitor/core";
 import type { Vehicle, FuelEntry, ChargingEntry, MaintenanceEntry, MaintenanceCategory, ExpenseEntry, Reminder, TripEntry } from "../types";
 import { fuelLabel } from "../utils/fuelCombos";
-import { calculateVehicleCosts, vehicleConsumptionPoints, bifuelSources, averageConsumption as averageConsumptionKmPerL, calculateElectricConsumption, averageElectricConsumption, mainFuelSource } from "../utils/calculations";
+import { calculateVehicleCosts, vehicleConsumptionPoints, bifuelSources, averageConsumption as averageConsumptionKmPerL, calculateElectricConsumption, averageElectricConsumption, mainFuelSource, consumptionUnit } from "../utils/calculations";
 import { formatNumber, getNumberLocale } from "../utils/locale";
 import { formatDistance } from "../utils/settings";
 import { useAppSettings } from "../contexts/AppSettingsContext";
@@ -385,7 +385,7 @@ export default function VehicleDetail({
       ]);
       const consumptionLabel = isElectric
         ? averageElectric !== null ? `${formatNumber(averageElectric, 1, locale)} kWh/100` : "—"
-        : averageConsumption !== null ? `${formatNumber(averageConsumption, 1, locale)} l/100` : "—";
+        : averageConsumption !== null ? `${formatNumber(averageConsumption, 1, locale)} ${consumptionUnit(vehicle.fuelType)}` : "—";
       const bytes = await generateAnnualReportPdf({
         title: tp(year !== null ? "annualReport.title" : "annualReport.titleAll"),
         subtitle: tp("annualReport.subtitle", { date: new Date().toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) }),
@@ -456,10 +456,16 @@ export default function VehicleDetail({
   const filteredCharging = chargingEntries.filter((e) => inPeriod(e.date));
   const filteredMaintenance = maintenanceEntries.filter((e) => inPeriod(e.date));
   const filteredExpenses = expenseEntries.filter((e) => inPeriod(e.date));
+  // Per un periodo passato la distanza finisce all'ultima lettura di quel
+  // periodo, non ai km di oggi (altrimenti il costo al km crolla).
+  const periodEndKm =
+    period === "sempre"
+      ? vehicle.currentKm
+      : Math.max(0, ...[...filteredFuel, ...filteredMaintenance, ...filteredCharging].map((e) => e.km));
   const costs = calculateVehicleCosts(
     filteredFuel,
     filteredMaintenance,
-    vehicle.currentKm,
+    periodEndKm,
     filteredExpenses,
     filteredCharging,
   );
@@ -467,8 +473,10 @@ export default function VehicleDetail({
   // Consumo reale da pieno a pieno (con i parziali in mezzo), lo stesso calcolo
   // usato nel resto dell'app; per le elettriche in kWh/100 km dalle ricariche.
   const isElectric = vehicle.fuelType === "elettrico";
-  const fuelPoints = vehicleConsumptionPoints(filteredFuel, vehicle);
-  const electricPoints = calculateElectricConsumption(filteredCharging);
+  // Consumo del periodo: calcolo su tutto lo storico (il pieno di partenza
+  // può stare prima del periodo), poi solo i tratti chiusi nel periodo.
+  const fuelPoints = vehicleConsumptionPoints(fuelEntries, vehicle).filter((p) => inPeriod(p.date));
+  const electricPoints = calculateElectricConsumption(chargingEntries).filter((p) => inPeriod(p.date));
   const kmPerL = averageConsumptionKmPerL(fuelPoints, mainFuelSource(vehicle.fuelType));
   const averageConsumption = kmPerL ? 100 / kmPerL : null;
   const averageElectric = averageElectricConsumption(electricPoints);
@@ -747,7 +755,7 @@ export default function VehicleDetail({
                         ? <>{formatNumber(averageElectric, 1, getNumberLocale(i18n.language))} <small>kWh/100</small></>
                         : "—"
                       : averageConsumption !== null
-                        ? <>{formatNumber(averageConsumption, 1, getNumberLocale(i18n.language))} <small>l/100</small></>
+                        ? <>{formatNumber(averageConsumption, 1, getNumberLocale(i18n.language))} <small>{consumptionUnit(vehicle.fuelType)}</small></>
                         : "—"}
                   </b>
                 </div>

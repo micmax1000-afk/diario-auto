@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { FuelEntry, ChargingEntry, FuelType, FuelSource } from "../types";
-import { calculateConsumption, averageConsumption, calculateElectricConsumption, averageElectricConsumption, groupByMonth, mainFuelSource, needsFullTankHint } from "../utils/calculations";
+import { calculateConsumption, averageConsumption, calculateElectricConsumption, averageElectricConsumption, groupByMonth, mainFuelSource, needsFullTankHint, consumptionPointsSince, consumptionUnit, quantityUnit } from "../utils/calculations";
 import { formatNumber, getNumberLocale } from "../utils/locale";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import { getCurrencySymbol, kmToDisplayDistance } from "../utils/settings";
@@ -77,11 +77,13 @@ export default function FuelChargeList({
   // Totali del periodo scelto (prima erano sempre quelli di tutto lo storico).
   const totalCost = periodFilteredRows.reduce((sum, r) => sum + r.entry.totalCost, 0);
   const periodFuel = periodFilteredRows.filter((r) => r.kind === "fuel").map((r) => r.entry as FuelEntry);
-  const consumptionPoints = bifuel ? [] : calculateConsumption(periodFuel);
+  // Consumo del periodo: calcolo su tutto lo storico (il pieno di partenza
+  // può stare prima del periodo), poi solo i tratti chiusi nel periodo.
+  const consumptionPoints = bifuel ? [] : consumptionPointsSince(calculateConsumption(fuelEntries), periodCutoff);
   const avgConsumption = averageConsumption(consumptionPoints, mainFuelSource(vehicleFuelType));
   // Solo ricariche nel periodo (auto elettrica): consumo in kWh/100 km.
   const periodCharging = periodFilteredRows.filter((r) => r.kind === "charge").map((r) => r.entry as ChargingEntry);
-  const avgElectric = periodFuel.length === 0 ? averageElectricConsumption(calculateElectricConsumption(periodCharging)) : null;
+  const avgElectric = periodFuel.length === 0 ? averageElectricConsumption(consumptionPointsSince(calculateElectricConsumption(chargingEntries), periodCutoff)) : null;
   // Prezzo medio al litro (o al kWh se ci sono solo ricariche).
   // Per GPL e metano conta solo quel carburante (la benzina di riserva ha un altro prezzo).
   const mainSource = mainFuelSource(vehicleFuelType);
@@ -90,7 +92,7 @@ export default function FuelChargeList({
   const chargeQty = periodCharging.reduce((sum, e) => sum + e.kWh, 0);
   const avgPrice =
     periodFuel.length > 0
-      ? fuelQty > 0 ? `${formatMoney(priceFuel.reduce((sum, e) => sum + e.totalCost, 0) / fuelQty, 3)}/l` : null
+      ? fuelQty > 0 ? `${formatMoney(priceFuel.reduce((sum, e) => sum + e.totalCost, 0) / fuelQty, 3)}/${quantityUnit(mainSource ?? vehicleFuelType)}` : null
       : chargeQty > 0 ? `${formatMoney(periodCharging.reduce((sum, e) => sum + e.totalCost, 0) / chargeQty, 2)}/kWh` : null;
   const allKm = periodFilteredRows.map((r) => r.entry.km);
   const totalDistance = allKm.length > 1 ? Math.max(...allKm) - Math.min(...allKm) : 0;
@@ -137,7 +139,7 @@ export default function FuelChargeList({
                 bifuelCostPerKm !== null ? formatMoney(bifuelCostPerKm, 3) : "—"
               ) : avgConsumption !== null && avgConsumption > 0 ? (
                 <>
-                  {(100 / avgConsumption).toLocaleString(locale, { maximumFractionDigits: 1 })} <small>l/100 km</small>
+                  {(100 / avgConsumption).toLocaleString(locale, { maximumFractionDigits: 1 })} <small>{consumptionUnit(vehicleFuelType)} km</small>
                 </>
               ) : avgElectric !== null ? (
                 <>
@@ -172,7 +174,7 @@ export default function FuelChargeList({
                   <span className="fc-bifuel__dot" style={{ background: r.color }} />
                   {t(`fuelType.${r.src}`)} · {formatMoney(r.spend)} · {r.count}×
                 </span>
-                <b>{r.price !== null ? `${formatMoney(r.price, 3)}/l` : "—"}</b>
+                <b>{r.price !== null ? `${formatMoney(r.price, 3)}/${quantityUnit(r.src)}` : "—"}</b>
               </div>
             ))}
             <p className="fc-bifuel__note">{t("fuel.bifuelNote")}</p>
@@ -212,7 +214,7 @@ export default function FuelChargeList({
               {group.entries.map((row) => {
                 const { entry } = row;
                 const isFuel = row.kind === "fuel";
-                const unit = isFuel ? "l" : "kWh";
+                const unit = isFuel ? quantityUnit((entry as FuelEntry).source) : "kWh";
                 const quantity = isFuel ? (entry as FuelEntry).liters : (entry as ChargingEntry).kWh;
                 const pricePerUnit = quantity > 0 ? entry.totalCost / quantity : null;
                 const delta = deltaByEntryId.get(entry.id);

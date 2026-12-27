@@ -37,7 +37,7 @@ import {
   type NotifiableReminder,
 } from "./utils/notifications";
 import { formatNumber, getNumberLocale } from "./utils/locale";
-import { averageConsumption, averageElectricConsumption, vehicleConsumptionPoints, calculateElectricConsumption, mainFuelSource } from "./utils/calculations";
+import { averageConsumption, averageElectricConsumption, vehicleConsumptionPoints, calculateElectricConsumption, mainFuelSource, consumptionUnit } from "./utils/calculations";
 import { formatDistance } from "./utils/settings";
 import { useAppSettings } from "./contexts/AppSettingsContext";
 import { APPEARANCE_EVENT, applyTheme, getStoredAccent, getStoredThemeMode, onSystemThemeChange, resolveTheme, setStoredThemeMode, type ThemeMode } from "./utils/theme";
@@ -414,7 +414,7 @@ export default function App() {
       if (kwh) consumption = `${formatNumber(kwh, 1, locale)} kWh/100`;
     } else {
       const kmPerL = averageConsumption(vehicleConsumptionPoints(vFuel, primaryVehicle), mainFuelSource(primaryVehicle.fuelType));
-      if (kmPerL) consumption = `${formatNumber(100 / kmPerL, 1, locale)} l/100`;
+      if (kmPerL) consumption = `${formatNumber(100 / kmPerL, 1, locale)} ${consumptionUnit(primaryVehicle.fuelType)}`;
     }
 
     void updateWidgetData({
