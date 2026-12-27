@@ -1136,7 +1136,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Grande"
-    }
+    },
+    "reportProblem": "Reportar um problema"
   },
   "passport": {
     "generate": "Passaporte de revisões",
@@ -1626,5 +1627,32 @@
   "priceDrop": {
     "body": "Queda de preço perto de si: {{brand}} a {{price}} ({{km}} km).",
     "open": "Ver postos"
+  },
+  "whatsNew": {
+    "title": "Novidades na {{version}}",
+    "ok": "Entendi",
+    "items": [
+      "Utilidades na barra inferior, com Garagem, Partilhar e Avaliar a app",
+      "Postos próximos também no menu +",
+      "Abastecimento por voz mais preciso, e voz também para despesas e prazos",
+      "Primeiro arranque guiado para novos utilizadores, sem avisos bloqueantes",
+      "Consumos reverificados para todos os combustíveis, metano em kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Descreve o que não funciona. O relatório contém apenas versão, plataforma, idioma e tema: nenhum dado pessoal. És tu que o envias, para quem quiseres.",
+    "descriptionLabel": "Descrição do problema",
+    "placeholder": "Ex.: ao registar um abastecimento por voz, o preço é mal entendido…",
+    "previewLabel": "Pré-visualização do relatório",
+    "share": "Partilhar relatório",
+    "copy": "Copiar",
+    "copied": "Relatório copiado.",
+    "copyFailed": "Cópia falhou: seleciona o texto da pré-visualização e copia manualmente.",
+    "reportTitle": "Relatório Diario Auto",
+    "versionLabel": "Versão da app",
+    "platformLabel": "Plataforma",
+    "languageLabel": "Idioma",
+    "themeLabel": "Tema",
+    "textSizeLabel": "Tamanho do texto"
   }
 }

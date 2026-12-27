@@ -1136,7 +1136,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Grand"
-    }
+    },
+    "reportProblem": "Signaler un problème"
   },
   "passport": {
     "generate": "Carnet d'entretien",
@@ -1626,5 +1627,32 @@
   "priceDrop": {
     "body": "Baisse de prix près de chez vous : {{brand}} à {{price}} ({{km}} km).",
     "open": "Voir les stations"
+  },
+  "whatsNew": {
+    "title": "Nouveautés de la {{version}}",
+    "ok": "Compris",
+    "items": [
+      "Utilitaires dans la barre du bas, avec Garage, Partager et Noter l'app",
+      "Stations-service à proximité aussi dans le menu +",
+      "Plein à la voix plus précis, et voix aussi pour dépenses et échéances",
+      "Premier démarrage guidé pour les nouveaux, plus d'avertissements bloquants",
+      "Consommations revérifiées pour tous les carburants, méthane en kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Décris ce qui ne fonctionne pas. Le rapport ne contient que version, plateforme, langue et thème : aucune donnée personnelle. C'est toi qui l'envoies, à qui tu veux.",
+    "descriptionLabel": "Description du problème",
+    "placeholder": "Ex. : quand j'enregistre un plein à la voix, le prix est mal compris…",
+    "previewLabel": "Aperçu du rapport",
+    "share": "Partager le rapport",
+    "copy": "Copier",
+    "copied": "Rapport copié.",
+    "copyFailed": "Copie impossible : sélectionne le texte de l'aperçu et copie-le à la main.",
+    "reportTitle": "Signalement Diario Auto",
+    "versionLabel": "Version de l'app",
+    "platformLabel": "Plateforme",
+    "languageLabel": "Langue",
+    "themeLabel": "Thème",
+    "textSizeLabel": "Taille du texte"
   }
 }

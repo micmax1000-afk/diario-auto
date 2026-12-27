@@ -1136,7 +1136,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Large"
-    }
+    },
+    "reportProblem": "Report a problem"
   },
   "passport": {
     "generate": "Service history",
@@ -1626,5 +1627,32 @@
   "priceDrop": {
     "body": "Fuel price drop near you: {{brand}} at {{price}} ({{km}} km).",
     "open": "See stations"
+  },
+  "whatsNew": {
+    "title": "What's new in {{version}}",
+    "ok": "Got it",
+    "items": [
+      "Utilities in the bottom bar, with Garage, Share and Rate the app",
+      "Nearby fuel stations also in the + menu",
+      "More accurate voice fuel entry, and voice for expenses and deadlines too",
+      "Guided first start for new users, no more blocking warnings",
+      "Consumption rechecked for every fuel type, methane in kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Describe what is not working. The report only contains version, platform, language and theme: no personal data. You send it, to whoever you like.",
+    "descriptionLabel": "Problem description",
+    "placeholder": "E.g. when I log a fill-up by voice, the price is misunderstood…",
+    "previewLabel": "Report preview",
+    "share": "Share report",
+    "copy": "Copy",
+    "copied": "Report copied.",
+    "copyFailed": "Copy failed: select the preview text and copy it manually.",
+    "reportTitle": "Diario Auto report",
+    "versionLabel": "App version",
+    "platformLabel": "Platform",
+    "languageLabel": "Language",
+    "themeLabel": "Theme",
+    "textSizeLabel": "Text size"
   }
 }

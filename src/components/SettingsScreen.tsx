@@ -9,6 +9,7 @@ import { SUPPORTED_LANGUAGES, changeLanguage } from "../i18n";
 import { isGoogleDriveConfigured } from "../services/googleDrive/config";
 import QuickEntryHeader from "./QuickEntryHeader";
 import DisclaimerScreen from "./DisclaimerGate";
+import ReportProblemPanel from "./ReportProblemPanel";
 import { PRIVACY_URL, TERMS_URL } from "../utils/links";
 import {
   disableNotifications,
@@ -29,7 +30,7 @@ interface Props {
   beforeList?: ReactNode;
 }
 
-type RowId = "language" | "units" | "theme" | "notifications" | null;
+type RowId = "language" | "units" | "theme" | "notifications" | "report" | null;
 
 
 const ROW_ICONS: Record<string, string> = {
@@ -44,6 +45,7 @@ const ROW_ICONS: Record<string, string> = {
   privacy: "M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3zm-3 9l2.2 2.2L15.5 10",
   terms: "M7 3h7l4 4v14H7V3zm7 0v4h4M10 11h5M10 14h5M10 17h3",
   info: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6v.01M11 11h1.5v6H11",
+  report: "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z",
 };
 
 export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThemeMode, title, beforeList }: Props) {
@@ -92,6 +94,16 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
   const currentLang = SUPPORTED_LANGUAGES.find((l) => l.code === i18n.language.split("-")[0]);
   const backupActive = isGoogleDriveConfigured();
 
+  // Righe azionabili anche da tastiera/lettore di schermo (Invio/Spazio).
+  function rowKeyDown(action: () => void) {
+    return (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        action();
+      }
+    };
+  }
+
   function toggleRow(row: RowId) {
     setOpenRow((prev) => (prev === row ? null : row));
   }
@@ -108,7 +120,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
       {beforeList && <h2 className="menu-sect">{t("settingsScreen.title")}</h2>}
       <div className="settings-list">
         {/* Lingua */}
-        <div className="settings-row" onClick={() => toggleRow("language")} role="button" tabIndex={0}>
+        <div className="settings-row" onClick={() => toggleRow("language")} onKeyDown={rowKeyDown(() => toggleRow("language"))} role="button" tabIndex={0} aria-expanded={openRow === "language"}>
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.language} /></svg></span>
           <span className="settings-row__text">
             <span className="settings-row__label">{t("settingsScreen.language")}</span>
@@ -132,7 +144,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
         )}
 
         {/* Unità di misura */}
-        <div className="settings-row" onClick={() => toggleRow("units")} role="button" tabIndex={0}>
+        <div className="settings-row" onClick={() => toggleRow("units")} onKeyDown={rowKeyDown(() => toggleRow("units"))} role="button" tabIndex={0} aria-expanded={openRow === "units"}>
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.units} /></svg></span>
           <span className="settings-row__text">
             <span className="settings-row__label">{t("settingsScreen.units")}</span>
@@ -170,7 +182,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
         )}
 
         {/* Tema */}
-        <div className="settings-row" onClick={() => toggleRow("theme")} role="button" tabIndex={0}>
+        <div className="settings-row" onClick={() => toggleRow("theme")} onKeyDown={rowKeyDown(() => toggleRow("theme"))} role="button" tabIndex={0} aria-expanded={openRow === "theme"}>
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.theme} /></svg></span>
           <span className="settings-row__text">
             <span className="settings-row__label">{t("settingsScreen.theme")}</span>
@@ -236,7 +248,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
         )}
 
         {/* Notifiche delle scadenze: attive per default, qui si possono spegnere */}
-        <div className="settings-row" onClick={() => toggleRow("notifications")} role="button" tabIndex={0}>
+        <div className="settings-row" onClick={() => toggleRow("notifications")} onKeyDown={rowKeyDown(() => toggleRow("notifications"))} role="button" tabIndex={0} aria-expanded={openRow === "notifications"}>
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.bell} /></svg></span>
           <span className="settings-row__text">
             <span className="settings-row__label">{t("settingsScreen.notifications")}</span>
@@ -269,7 +281,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
         )}
 
         {/* Backup */}
-        <div className="settings-row" onClick={onOpenBackup} role="button" tabIndex={0}>
+        <div className="settings-row" onClick={onOpenBackup} onKeyDown={rowKeyDown(onOpenBackup)} role="button" tabIndex={0}>
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.backup} /></svg></span>
           <span className="settings-row__text">
             <span className="settings-row__label">{t("settingsScreen.backupSync")}</span>
@@ -312,13 +324,23 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
         </a>
 
         {/* Avvertenze importanti (sola lettura) */}
-        <div className="settings-row" onClick={() => setShowDisclaimer(true)} role="button" tabIndex={0}>
+        <div className="settings-row" onClick={() => setShowDisclaimer(true)} onKeyDown={rowKeyDown(() => setShowDisclaimer(true))} role="button" tabIndex={0}>
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.info} /></svg></span>
           <span className="settings-row__text">
             <span className="settings-row__label">{t("disclaimer.title")}</span>
           </span>
           <span className="settings-row__chevron">›</span>
         </div>
+
+        {/* Segnala un problema */}
+        <div className="settings-row" onClick={() => toggleRow("report")} onKeyDown={rowKeyDown(() => toggleRow("report"))} role="button" tabIndex={0} aria-expanded={openRow === "report"}>
+          <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.report} /></svg></span>
+          <span className="settings-row__text">
+            <span className="settings-row__label">{t("settingsScreen.reportProblem")}</span>
+          </span>
+          <span className={`settings-row__chevron ${openRow === "report" ? "is-open" : ""}`}>›</span>
+        </div>
+        {openRow === "report" && <ReportProblemPanel appVersion={appVersion} />}
 
         {/* Info */}
         <div className="settings-row settings-row--static">

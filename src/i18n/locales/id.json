@@ -1133,7 +1133,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Besar"
-    }
+    },
+    "reportProblem": "Laporkan masalah"
   },
   "passport": {
     "generate": "Paspor servis",
@@ -1623,5 +1624,32 @@
   "priceDrop": {
     "body": "Harga bahan bakar turun di dekat Anda: {{brand}} {{price}} ({{km}} km).",
     "open": "Lihat SPBU"
+  },
+  "whatsNew": {
+    "title": "Yang baru di {{version}}",
+    "ok": "Mengerti",
+    "items": [
+      "Utilitas di bilah bawah, dengan Garasi, Bagikan, dan Nilai aplikasi",
+      "SPBU terdekat juga di menu +",
+      "Catat pengisian lewat suara lebih akurat, suara juga untuk pengeluaran dan tenggat",
+      "Mulai pertama terpandu untuk pengguna baru, tanpa peringatan yang menghalangi",
+      "Konsumsi diperiksa ulang untuk semua bahan bakar, metana dalam kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Jelaskan yang tidak berfungsi. Laporan hanya berisi versi, platform, bahasa, dan tema: tanpa data pribadi. Kamu yang mengirimnya, ke siapa pun.",
+    "descriptionLabel": "Deskripsi masalah",
+    "placeholder": "Mis. saat mencatat pengisian lewat suara, harganya salah dipahami…",
+    "previewLabel": "Pratinjau laporan",
+    "share": "Bagikan laporan",
+    "copy": "Salin",
+    "copied": "Laporan disalin.",
+    "copyFailed": "Gagal menyalin: pilih teks pratinjau dan salin manual.",
+    "reportTitle": "Laporan Diario Auto",
+    "versionLabel": "Versi aplikasi",
+    "platformLabel": "Platform",
+    "languageLabel": "Bahasa",
+    "themeLabel": "Tema",
+    "textSizeLabel": "Ukuran teks"
   }
 }

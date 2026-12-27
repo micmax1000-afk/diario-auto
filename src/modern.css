@@ -2317,3 +2317,54 @@ body {
 .home-example__nums b { color: var(--text); font-size: 1.05rem; }
 
 a.utilities__row { text-decoration: none; box-sizing: border-box; }
+
+/* =====================================================================
+   Controllo professionale 1.0.109: contrasto, tocco, focus, RTL, testi
+   ===================================================================== */
+/* Testi secondari leggibili anche in chiaro (≥4,5:1 su fondo e surface-alt) */
+:root[data-theme="light"] { --text-muted: #5f6268; --chrome-text-muted: #62666d; }
+/* Il testo eredita la base rem: l'opzione "testo grande" vale per tutto */
+body { font-size: 0.9375rem; }
+/* Testo sui fondi accento: inchiostro scelto per accento, non bianco fisso */
+.btn--primary, .add-sheet__go, .bottom-tabbar__fab { color: var(--on-amber, #fff); }
+/* Focus visibile ovunque (tastiera, switch, lettore di schermo) */
+:focus-visible { outline: 3px solid var(--amber-ink); outline-offset: 2px; }
+/* Target di tocco minimi 44px per azioni principali e chip */
+.btn--small, .settings-chip, .first-start__chip { min-height: 44px; }
+.modal__close, .quick-entry-page__back { min-width: 44px; min-height: 44px; }
+.dash-link, .sheet__link { padding: 0.65rem 0.4rem; }
+/* Barra in basso: altezza minima, etichette lunghe su due righe invece di "…" */
+.bottom-tabbar { height: auto; min-height: 74px; }
+.bottom-tabbar__item { height: auto; }
+.bottom-tabbar__label {
+  font-size: 0.66rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+@media (max-width: 380px) { .bottom-tabbar__label { font-size: 0.62rem; } }
+/* RTL: frecce e chevron specchiati, niente letter-spacing sull'arabo */
+:root[dir="rtl"] .back-arrow,
+:root[dir="rtl"] .settings-row__chevron,
+:root[dir="rtl"] .upcoming-reminders__chevron { transform: scaleX(-1); }
+:root[dir="rtl"] .settings-row__chevron.is-open { transform: scaleX(-1) rotate(90deg); }
+:root[dir="rtl"] .menu-sect,
+:root[dir="rtl"] .theme-panel__label,
+:root[dir="rtl"] .home-example__badge { letter-spacing: normal; text-transform: none; }
+/* Etichette KPI a capo invece di sparire con testi lunghi/font grande */
+.mtile span, .home-kpi__label { white-space: normal; overflow-wrap: anywhere; }
+/* Segnala un problema + Cosa c'è di nuovo */
+.report-problem__label { font-weight: 700; font-size: 0.88rem; }
+.report-problem__text {
+  width: 100%; box-sizing: border-box; font: inherit; padding: 0.7rem 0.8rem;
+  border-radius: 14px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); resize: vertical;
+}
+.report-problem__preview {
+  margin: 0; padding: 0.8rem; border-radius: 14px; background: var(--surface-alt);
+  color: var(--text); font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.whats-new__list { margin: 0.6rem 0 1.1rem; padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.55rem; }
+.whats-new__ok { width: 100%; min-height: 48px; }

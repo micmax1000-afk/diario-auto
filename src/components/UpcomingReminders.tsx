@@ -125,7 +125,19 @@ export default function UpcomingReminders({ vehicles, reminders, distanceUnit, o
       )}
       <ul className="upcoming-reminders__list">
         {rows.map((row) => (
-          <li key={row.key} className="upcoming-reminders__item" onClick={() => onOpenReminder(row.vehicleId)}>
+          <li
+            key={row.key}
+            className="upcoming-reminders__item"
+            role="button"
+            tabIndex={0}
+            onClick={() => onOpenReminder(row.vehicleId)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpenReminder(row.vehicleId);
+              }
+            }}
+          >
             <span className={`upcoming-reminders__icon upcoming-reminders__icon--${row.status}`}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d={row.icon === "clipboard" ? CLIPBOARD_PATH : ICON_PATHS[row.icon]} />

@@ -1136,7 +1136,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Groß"
-    }
+    },
+    "reportProblem": "Problem melden"
   },
   "passport": {
     "generate": "Wartungspass",
@@ -1626,5 +1627,32 @@
   "priceDrop": {
     "body": "Kraftstoffpreis in deiner Nähe gesunken: {{brand}} für {{price}} ({{km}} km).",
     "open": "Tankstellen ansehen"
+  },
+  "whatsNew": {
+    "title": "Neu in {{version}}",
+    "ok": "Verstanden",
+    "items": [
+      "Werkzeuge in der unteren Leiste, mit Garage, Teilen und App bewerten",
+      "Tankstellen in der Nähe auch im +-Menü",
+      "Genauere Spracheingabe beim Tanken, Sprache auch für Ausgaben und Fristen",
+      "Geführter Erststart für neue Nutzer, keine blockierenden Hinweise mehr",
+      "Verbrauch für alle Kraftstoffe geprüft, Methan in kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Beschreibe, was nicht funktioniert. Der Bericht enthält nur Version, Plattform, Sprache und Design: keine persönlichen Daten. Du sendest ihn, an wen du willst.",
+    "descriptionLabel": "Problembeschreibung",
+    "placeholder": "Z. B. wenn ich per Sprache tanke, wird der Preis falsch verstanden…",
+    "previewLabel": "Berichtsvorschau",
+    "share": "Bericht teilen",
+    "copy": "Kopieren",
+    "copied": "Bericht kopiert.",
+    "copyFailed": "Kopieren fehlgeschlagen: Vorschautext auswählen und manuell kopieren.",
+    "reportTitle": "Diario-Auto-Bericht",
+    "versionLabel": "App-Version",
+    "platformLabel": "Plattform",
+    "languageLabel": "Sprache",
+    "themeLabel": "Design",
+    "textSizeLabel": "Textgröße"
   }
 }

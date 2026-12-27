@@ -1136,7 +1136,8 @@
     "textSizes": {
       "normal": "Normale",
       "large": "Grande"
-    }
+    },
+    "reportProblem": "Segnala un problema"
   },
   "passport": {
     "generate": "Passaporto tagliandi",
@@ -1626,5 +1627,32 @@
   "priceDrop": {
     "body": "Prezzo in calo vicino a te: {{brand}} a {{price}} ({{km}} km).",
     "open": "Vedi distributori"
+  },
+  "whatsNew": {
+    "title": "Cosa c'è di nuovo nella {{version}}",
+    "ok": "Ho capito",
+    "items": [
+      "Utilità nella barra in basso, con Garage, Condividi e Valuta l'app",
+      "Distributori vicini anche nel menu +",
+      "Rifornimento a voce più preciso sui numeri, e voce anche per spese e scadenze",
+      "Primo avvio guidato per i nuovi utenti, niente più avvertenze bloccanti",
+      "Consumi ricontrollati per tutte le alimentazioni, metano in kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Descrivi cosa non funziona. Il rapporto contiene solo versione, piattaforma, lingua e tema: nessun dato personale. Lo invii tu, a chi vuoi.",
+    "descriptionLabel": "Descrizione del problema",
+    "placeholder": "Es. quando registro un pieno a voce, il prezzo viene capito male…",
+    "previewLabel": "Anteprima del rapporto",
+    "share": "Condividi rapporto",
+    "copy": "Copia",
+    "copied": "Rapporto copiato.",
+    "copyFailed": "Copia non riuscita: seleziona il testo dell'anteprima e copialo a mano.",
+    "reportTitle": "Segnalazione Diario Auto",
+    "versionLabel": "Versione app",
+    "platformLabel": "Piattaforma",
+    "languageLabel": "Lingua",
+    "themeLabel": "Tema",
+    "textSizeLabel": "Dimensione testo"
   }
 }

@@ -1136,7 +1136,8 @@
     "textSizes": {
       "normal": "Normal",
       "large": "Grande"
-    }
+    },
+    "reportProblem": "Informar de un problema"
   },
   "passport": {
     "generate": "Historial de mantenimiento (PDF)",
@@ -1626,5 +1627,32 @@
   "priceDrop": {
     "body": "Bajada de precio cerca de ti: {{brand}} a {{price}} ({{km}} km).",
     "open": "Ver gasolineras"
+  },
+  "whatsNew": {
+    "title": "Novedades en la {{version}}",
+    "ok": "Entendido",
+    "items": [
+      "Utilidades en la barra inferior, con Garaje, Compartir y Valorar la app",
+      "Gasolineras cercanas también en el menú +",
+      "Repostaje por voz más preciso, y voz también para gastos y vencimientos",
+      "Primer inicio guiado para usuarios nuevos, sin avisos bloqueantes",
+      "Consumos revisados para todos los combustibles, metano en kg/100 km"
+    ]
+  },
+  "reportProblem": {
+    "hint": "Describe qué no funciona. El informe solo contiene versión, plataforma, idioma y tema: ningún dato personal. Lo envías tú, a quien quieras.",
+    "descriptionLabel": "Descripción del problema",
+    "placeholder": "Ej.: al registrar un repostaje por voz, el precio se entiende mal…",
+    "previewLabel": "Vista previa del informe",
+    "share": "Compartir informe",
+    "copy": "Copiar",
+    "copied": "Informe copiado.",
+    "copyFailed": "No se pudo copiar: selecciona el texto de la vista previa y cópialo a mano.",
+    "reportTitle": "Informe Diario Auto",
+    "versionLabel": "Versión de la app",
+    "platformLabel": "Plataforma",
+    "languageLabel": "Idioma",
+    "themeLabel": "Tema",
+    "textSizeLabel": "Tamaño del texto"
   }
 }

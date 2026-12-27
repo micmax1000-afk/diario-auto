@@ -58,6 +58,8 @@ import VehiclePickerModal from "./components/VehiclePickerModal";
 import LanguagePicker from "./components/LanguagePicker";
 import FirstStartWizard, { type FirstStartResult } from "./components/FirstStartWizard";
 import RestoreOffer from "./components/RestoreOffer";
+import WhatsNewSheet from "./components/WhatsNewSheet";
+import { shouldShowWhatsNew, WHATS_NEW_META_KEY, WHATS_NEW_VERSION } from "./utils/whatsNew";
 import { getMeta, setMeta } from "./utils/db";
 import { resolveVehicleColors, VEHICLE_COLORS } from "./utils/vehicleColor";
 import QuickFuelForm from "./components/QuickFuelForm";
@@ -118,6 +120,7 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [firstStartDone, setFirstStartDone] = useState(true);
   const [restoreOfferSeen, setRestoreOfferSeen] = useState(true);
+  const [whatsNewSeenVersion, setWhatsNewSeenVersion] = useState<string | null>(WHATS_NEW_VERSION);
   // Scorciatoia scelta tenendo premuta l'icona (diarioauto://shortcut/...), eseguita appena i dati sono pronti.
   const [pendingShortcut, setPendingShortcut] = useState<string | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -289,6 +292,7 @@ export default function App() {
       setShowOnboarding(seen !== "true");
       setFirstStartDone((await getMeta(FIRST_START_META_KEY)) === "true");
       setRestoreOfferSeen((await getMeta(RESTORE_OFFER_KEY)) === "true");
+      setWhatsNewSeenVersion(await getMeta(WHATS_NEW_META_KEY));
       setLoading(false);
     })();
   }, []);
@@ -1060,8 +1064,15 @@ export default function App() {
     );
   }
 
+  const showWhatsNew = shouldShowWhatsNew({ hasAnyData, seenVersion: whatsNewSeenVersion });
+  async function handleWhatsNewClose() {
+    await setMeta(WHATS_NEW_META_KEY, WHATS_NEW_VERSION);
+    setWhatsNewSeenVersion(WHATS_NEW_VERSION);
+  }
+
   return (
     <div className="app">
+      {showWhatsNew && <WhatsNewSheet onClose={() => void handleWhatsNewClose()} />}
       <main
         className="content"
         key={`${mainTab}-${showBackup ? "backup" : "app"}-${openVehicleId ?? "list"}-${detailInitialTab}`}
