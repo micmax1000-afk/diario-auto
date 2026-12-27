@@ -1262,8 +1262,8 @@
     "btConnectionFailed": "Koneksi gagal: pastikan adaptor menyala dan sudah dipasangkan."
   },
   "csvImport": {
-    "title": "Impor pengisian dari aplikasi lain",
-    "hint": "File CSV yang diekspor dari Fuelio, Drivvo, lembar Excel, atau Diario Auto. Kolom dikenali otomatis; sebelum mengimpor Anda melihat pratinjau dan bisa memperbaikinya.",
+    "title": "Impor dari Fuelio, Drivvo, atau spreadsheet",
+    "hint": "Pilih CSV yang diekspor dari Fuelio atau Drivvo (atau spreadsheet). Pratinjau kendaraan, pengisian, biaya, dan baris yang dilewati terlebih dahulu: tidak ada yang disimpan tanpa konfirmasi Anda dan data yang ada tidak pernah ditimpa.",
     "chooseFile": "Pilih file CSV",
     "noTable": "File tidak berisi tabel dengan tanggal dan jarak tempuh.",
     "readError": "File tidak dapat dibaca.",
@@ -1284,7 +1284,24 @@
       "notes": "Catatan"
     },
     "import": "Impor ({{count}})",
-    "doneCharging": "{{count}} pengisian daya diimpor ke {{name}}."
+    "doneCharging": "{{count}} pengisian daya diimpor ke {{name}}.",
+    "createVehicle": "Buat kendaraan baru: {{name}}",
+    "importedVehicle": "Kendaraan impor",
+    "vehicleLimit": "Batas kendaraan tercapai: pilih kendaraan yang ada.",
+    "summaryAll": "Pengisian: {{fuel}} · biaya/servis: {{costs}} · sudah ada: {{duplicates}} · baris dilewati: {{skipped}}",
+    "doneAll": "Mengimpor {{fuel}} pengisian dan {{costs}} biaya/servis ke {{name}}.",
+    "rowError": "Bagian {{section}}, baris {{row}}: {{reason}}",
+    "source": {
+      "fuelio": "Format Fuelio",
+      "drivvo": "Format Drivvo",
+      "generic": "CSV umum"
+    },
+    "errorReason": {
+      "date": "tanggal tidak valid",
+      "km": "jarak tidak valid",
+      "quantity": "jumlah tidak valid",
+      "amount": "nominal tidak valid"
+    }
   },
   "welcomeGuide": {
     "skip": "Lewati",
@@ -1328,7 +1345,8 @@
     "exampleBadge": "Contoh",
     "exampleBody": "Angka ini adalah contoh: dengan mobil Anda, Anda akan melihat pengeluaran bulan ini, konsumsi nyata, dan biaya per km.",
     "consumptionMissing": "Isi penuh untuk menghitungnya: hanya dengan pengisian sebagian, konsumsi belum bisa diketahui.",
-    "consumptionMissingCharge": "Isi daya lagi untuk menghitungnya: perlu pengisian kedua dengan km."
+    "consumptionMissingCharge": "Isi daya lagi untuk menghitungnya: perlu pengisian kedua dengan km.",
+    "vehiclePosition": "Kendaraan {{current}} dari {{total}}: {{name}}"
   },
   "addSheet": {
     "open": "Catat",

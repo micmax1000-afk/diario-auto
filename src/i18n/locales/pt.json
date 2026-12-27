@@ -905,7 +905,7 @@
     "ariaLabel": "Navegação principal",
     "dashboard": "Painel",
     "maintenance": "Manutenção",
-    "maintenanceShort": "Manut.",
+    "maintenanceShort": "Manutenção",
     "reminders": "Lembretes",
     "stats": "Estatísticas",
     "garage": "Garagem",
@@ -1265,8 +1265,8 @@
     "btConnectionFailed": "Ligação falhou: verifica se o adaptador está ligado e emparelhado."
   },
   "csvImport": {
-    "title": "Importar abastecimentos de outra app",
-    "hint": "Ficheiro CSV exportado do Fuelio, Drivvo, uma folha de Excel ou do Diario Auto. As colunas são reconhecidas automaticamente; antes de importar vê uma pré-visualização e pode corrigi-las.",
+    "title": "Importar do Fuelio, Drivvo ou de uma planilha",
+    "hint": "Escolha o CSV exportado do Fuelio ou Drivvo (ou uma planilha). Veja primeiro veículo, abastecimentos, despesas e linhas ignoradas: nada é salvo sem a sua confirmação e os dados existentes nunca são substituídos.",
     "chooseFile": "Escolher ficheiro CSV",
     "noTable": "O ficheiro não tem uma tabela com datas e quilometragem.",
     "readError": "Não é possível ler o ficheiro.",
@@ -1287,7 +1287,24 @@
       "notes": "Notas"
     },
     "import": "Importar ({{count}})",
-    "doneCharging": "Importados {{count}} carregamentos em {{name}}."
+    "doneCharging": "Importados {{count}} carregamentos em {{name}}.",
+    "createVehicle": "Criar novo veículo: {{name}}",
+    "importedVehicle": "Veículo importado",
+    "vehicleLimit": "Limite de veículos atingido: escolha um veículo existente.",
+    "summaryAll": "Abastecimentos: {{fuel}} · despesas/serviços: {{costs}} · já presentes: {{duplicates}} · linhas ignoradas: {{skipped}}",
+    "doneAll": "Importados {{fuel}} abastecimentos e {{costs}} despesas/serviços em {{name}}.",
+    "rowError": "Seção {{section}}, linha {{row}}: {{reason}}",
+    "source": {
+      "fuelio": "Formato Fuelio",
+      "drivvo": "Formato Drivvo",
+      "generic": "CSV genérico"
+    },
+    "errorReason": {
+      "date": "data inválida",
+      "km": "quilometragem inválida",
+      "quantity": "quantidade inválida",
+      "amount": "valor inválido"
+    }
   },
   "welcomeGuide": {
     "skip": "Saltar",
@@ -1331,7 +1348,8 @@
     "exampleBadge": "Exemplo",
     "exampleBody": "Estes números são um exemplo: com o seu carro verá a despesa do mês, o consumo real e o custo por km.",
     "consumptionMissing": "Encha o depósito para calcular: só com abastecimentos parciais ainda não dá para saber o consumo.",
-    "consumptionMissingCharge": "Carregue de novo para calcular: é preciso um segundo carregamento com km."
+    "consumptionMissingCharge": "Carregue de novo para calcular: é preciso um segundo carregamento com km.",
+    "vehiclePosition": "Veículo {{current}} de {{total}}: {{name}}"
   },
   "addSheet": {
     "open": "Registar",

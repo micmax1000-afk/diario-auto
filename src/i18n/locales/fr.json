@@ -1265,8 +1265,8 @@
     "btConnectionFailed": "Connexion échouée : vérifie que l'adaptateur est allumé et appairé."
   },
   "csvImport": {
-    "title": "Importer des pleins d'une autre app",
-    "hint": "Fichier CSV exporté de Fuelio, Drivvo, une feuille Excel ou Diario Auto. Les colonnes sont reconnues automatiquement ; vous voyez un aperçu et pouvez les corriger avant d'importer.",
+    "title": "Importer depuis Fuelio, Drivvo ou un tableur",
+    "hint": "Choisissez le CSV exporté depuis Fuelio ou Drivvo (ou un tableur). Vérifiez d'abord le véhicule, les pleins, les dépenses et les lignes ignorées : rien n'est enregistré sans votre confirmation et les données existantes ne sont jamais écrasées.",
     "chooseFile": "Choisir un fichier CSV",
     "noTable": "Le fichier ne contient pas de tableau avec dates et kilométrage.",
     "readError": "Le fichier est illisible.",
@@ -1287,7 +1287,24 @@
       "notes": "Notes"
     },
     "import": "Importer ({{count}})",
-    "doneCharging": "{{count}} recharges importées dans {{name}}."
+    "doneCharging": "{{count}} recharges importées dans {{name}}.",
+    "createVehicle": "Créer un nouveau véhicule : {{name}}",
+    "importedVehicle": "Véhicule importé",
+    "vehicleLimit": "Limite de véhicules atteinte : choisissez un véhicule existant.",
+    "summaryAll": "Pleins : {{fuel}} · dépenses/entretiens : {{costs}} · déjà présents : {{duplicates}} · lignes ignorées : {{skipped}}",
+    "doneAll": "{{fuel}} pleins et {{costs}} dépenses/entretiens importés dans {{name}}.",
+    "rowError": "Section {{section}}, ligne {{row}} : {{reason}}",
+    "source": {
+      "fuelio": "Format Fuelio",
+      "drivvo": "Format Drivvo",
+      "generic": "CSV générique"
+    },
+    "errorReason": {
+      "date": "date invalide",
+      "km": "kilométrage invalide",
+      "quantity": "quantité invalide",
+      "amount": "montant invalide"
+    }
   },
   "welcomeGuide": {
     "skip": "Passer",
@@ -1331,7 +1348,8 @@
     "exampleBadge": "Exemple",
     "exampleBody": "Ces chiffres sont un exemple : avec votre voiture, vous verrez la dépense du mois, la consommation réelle et le coût au km.",
     "consumptionMissing": "Faites le plein pour le calculer : avec des pleins partiels seulement, la consommation ne peut pas encore être connue.",
-    "consumptionMissingCharge": "Rechargez à nouveau pour le calculer : une deuxième recharge avec km est nécessaire."
+    "consumptionMissingCharge": "Rechargez à nouveau pour le calculer : une deuxième recharge avec km est nécessaire.",
+    "vehiclePosition": "Véhicule {{current}} sur {{total}} : {{name}}"
   },
   "addSheet": {
     "open": "Enregistrer",

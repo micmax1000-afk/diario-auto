@@ -2376,3 +2376,14 @@ body { font-size: 0.9375rem; }
 .modal form .modal__actions { margin-top: 1rem; }
 /* Nota consumo mancante sotto i KPI Home/Statistiche */
 .home-kpi-note, .stotal__note { margin: 0.5rem 0.15rem 0; font-size: 0.82rem; color: var(--text-muted); }
+
+/* Import Fuelio/Drivvo + ritocchi UI */
+.vehicle-card__footer { align-items: center; }
+.vehicle-card__sold { margin-inline-start: auto; min-height: 44px; padding: 0.45rem 0.35rem; border: 0; background: none; color: var(--danger); font: inherit; font-size: 0.82rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.home-dots { align-items: center; min-height: 44px; }
+.home-dots button { width: 22px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.home-dots button::after { content: ""; position: absolute; inset-inline-start: 50%; top: 50%; width: 6px; height: 6px; border-radius: 3px; background: var(--border); transform: translate(-50%, -50%); transition: width .2s; }
+.home-dots button.is-on::after { width: 18px; background: var(--amber); }
+.home-dots__label { margin-inline-start: .35rem; color: var(--text-muted); font-size: .78rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55vw; }
+.csv-import__errors { margin: 0; padding-inline-start: 1.1rem; color: var(--danger); font-size: .82rem; }
+.csv-import__sample li { white-space: normal; }
