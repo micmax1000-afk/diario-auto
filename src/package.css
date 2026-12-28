@@ -144,3 +144,8 @@
 .home-customize__list span button{width:44px;height:44px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:1.1rem}
 .home-customize__list span button:disabled{opacity:.35}
 .home-section-slot{display:contents}
+
+.vform-steps__bars{display:flex;gap:.4rem}
+.vform-steps__bars button{flex:1;height:44px;border:0;background:transparent;padding:0;position:relative;cursor:pointer}
+.vform-steps__bars button::before{content:"";position:absolute;left:0;right:0;top:50%;height:5px;border-radius:999px;background:var(--border);transform:translateY(-50%)}
+.vform-steps__bars button.is-on::before{background:var(--amber)}
