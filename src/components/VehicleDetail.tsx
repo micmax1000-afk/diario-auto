@@ -852,8 +852,7 @@ export default function VehicleDetail({
             </nav>
             {chartKind === "consumo" && statsCharts("consumo")}
             {chartKind === "costi" && (<>
-              </>)}
-            <CostChart fuelEntries={filteredFuel} chargingEntries={filteredCharging} maintenanceEntries={filteredMaintenance}
+              <CostChart fuelEntries={filteredFuel} chargingEntries={filteredCharging} maintenanceEntries={filteredMaintenance}
                 expenseEntries={filteredExpenses} kmReadings={[...fuelEntries, ...chargingEntries, ...maintenanceEntries]} />
               {statsCharts("costi")}
             </>)}
@@ -976,24 +975,14 @@ export default function VehicleDetail({
 
             </>)}
             {statsTab === "costi" && (<>
-            {(monthlyAverage !== null || fixedCosts > 0) && (
+            {fixedCosts > 0 && (
               <div className="skgrid">
-                {monthlyAverage !== null && (
-                  <div className="skgrid__item">
-                    <div>
-                      <span>{t("summary.monthlyAverage")}</span>
-                      <b>{formatMoney(monthlyAverage, 0)}</b>
-                    </div>
+                <div className="skgrid__item">
+                  <div>
+                    <span>{t("summary.fixedCosts")} / {t("summary.variableCosts")}</span>
+                    <b>{formatMoney(fixedCosts, 0)} / {formatMoney(Math.max(0, costs.totalCost - fixedCosts), 0)}</b>
                   </div>
-                )}
-                {fixedCosts > 0 && (
-                  <div className="skgrid__item">
-                    <div>
-                      <span>{t("summary.fixedCosts")} / {t("summary.variableCosts")}</span>
-                      <b>{formatMoney(fixedCosts, 0)} / {formatMoney(Math.max(0, costs.totalCost - fixedCosts), 0)}</b>
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
             )}
             </>)}
