@@ -1748,4 +1748,4 @@
     "empty": "Aún no hay datos: añade más registros para ver este gráfico.",
     "confronto": "Comparación"
   }
-}
+,"homeCustomize":{"title": "Personalizar inicio", "hint": "Muestra, oculta y reordena las secciones.", "done": "Listo", "reset": "Restablecer", "moveUp": "Subir", "moveDown": "Bajar", "atLeastOne": "Al menos una sección debe seguir visible."}}
