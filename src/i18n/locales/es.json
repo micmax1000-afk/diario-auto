@@ -1120,6 +1120,9 @@
     "SAR": "Riyal saudí"
   },
   "settingsScreen": {
+    "groupMain": "Preferencias principales",
+    "groupData": "Datos y copia de seguridad",
+    "groupInfo": "Información",
     "title": "Ajustes",
     "currency": "Moneda",
     "currencyHint": "Solo cambia el símbolo que se muestra; los importes ya registrados no se convierten.",
@@ -1343,6 +1346,8 @@
     "dataBody": "Todo se guarda solo en este teléfono, sin cuenta. Haz una copia de seguridad de vez en cuando, también en Google Drive, para no perder nada si cambias de teléfono."
   },
   "home": {
+    "trends": "Tendencias",
+    "latestEntries": "Últimos registros",
     "greetingMorning": "Buenos días",
     "greetingAfternoon": "Buenas tardes",
     "greetingEvening": "Buenas noches",
@@ -1397,6 +1402,8 @@
     "hint": "Cuentakilómetros actual: {{km}} km"
   },
   "menu": {
+    "vehiclesCount": "{{count}} vehículos",
+    "utilitiesSub": "Viajes, trayecto y km",
     "title": "Menú",
     "garage": "Garaje",
     "addVehicle": "Añadir vehículo",
@@ -1725,5 +1732,20 @@
     "filter": "Filtrar",
     "filterAll": "Todo",
     "timelineEmpty": "Nada que mostrar con este filtro."
+  },
+  "charts": {
+    "title": "Gráficos",
+    "consumo": "Consumo",
+    "costi": "Costes",
+    "km": "Km",
+    "prezzo": "Precio",
+    "latest": "Último",
+    "average": "Media",
+    "best": "Mejor",
+    "latestPrice": "Último precio",
+    "bestPrice": "Mejor precio",
+    "costPerDay": "Coste por día",
+    "empty": "Aún no hay datos: añade más registros para ver este gráfico.",
+    "confronto": "Comparación"
   }
 }
