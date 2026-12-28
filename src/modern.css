@@ -2443,3 +2443,18 @@ body { font-size: 0.9375rem; }
 .reminder-item--near .reminder-item__badge { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
 .reminder-item--warning .reminder-item__badge { background: var(--warn-soft); color: var(--warn-ink, var(--warn)); }
 .reminder-item--urgent .reminder-item__badge, .reminder-item--overdue .reminder-item__badge { background: var(--red-soft); color: var(--danger); }
+
+/* Garage: badge km in alto a destra, mai sopra nome/icona.
+   Proprietà fisiche: le logiche (inset-inline-end) non sono supportate
+   da WebView vecchie e il badge finiva a sinistra sopra il nome. */
+.vehicle-card__stamp {
+  inset-inline-end: auto;
+  right: 1rem;
+  left: auto;
+  top: -14px;
+  z-index: 2;
+}
+[dir="rtl"] .vehicle-card__stamp { right: auto; left: 1rem; }
+.vehicle-card__header { padding-right: 4.75rem; padding-inline-end: 4.75rem; min-width: 0; }
+[dir="rtl"] .vehicle-card__header { padding-right: 0; padding-left: 4.75rem; }
+.vehicle-card__name { min-width: 0; overflow-wrap: anywhere; }
