@@ -139,6 +139,7 @@ export default function App() {
 
   const [mainTab, setMainTab] = useState<TabId>("home");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [customizeHomeSignal, setCustomizeHomeSignal] = useState(0);
   const [statsInitialView, setStatsInitialView] = useState<"riepilogo" | "grafici">("riepilogo");
   const [quickFuelVehicleId, setQuickFuelVehicleId] = useState<string | null>(null);
   const [quickChargeVehicleId, setQuickChargeVehicleId] = useState<string | null>(null);
@@ -1140,6 +1141,7 @@ export default function App() {
           onSettings={() => handleMainTabChange("impostazioni")}
           onStations={() => setShowStations(true)}
           onObd={() => handleMainTabChange("obd")}
+          onCustomizeHome={() => { setMainTab("home"); setCustomizeHomeSignal((n) => n + 1); }}
         />
       )}
       <main
@@ -1320,6 +1322,7 @@ export default function App() {
             }}
             onOpenCharts={handleOpenCharts}
             onOpenActivity={handleOpenActivity}
+            customizeSignal={customizeHomeSignal}
           />
         )}
 

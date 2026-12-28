@@ -120,3 +120,27 @@
 }
 
 .mlist{display:flex;flex-direction:column;gap:.55rem}.mrow{border:1px solid var(--border);border-radius:16px;background:var(--card);min-height:64px}
+
+/* OBD: stato e pulsanti non si sovrappongono mai */
+.obd-status-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
+.obd-status-dot{flex:none}
+.obd-status-text{flex:1 1 9rem;min-width:0}
+.obd-status-text b,.obd-status-text small{overflow-wrap:anywhere}
+.obd-status-bar .btn{flex:1 1 11rem;min-height:48px;white-space:normal;text-align:center}
+.obd-status-bar .btn--ghost{flex:0 1 7rem}
+@media(max-width:520px){.obd-status-text{flex-basis:calc(100% - 2rem)}.obd-status-bar .btn{flex:1 1 10rem}.obd-status-bar .btn--ghost{flex:0 1 6.5rem}}
+/* Home personalizzabile */
+.home-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.home-customize-btn{flex:none;min-height:44px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);padding:.45rem .8rem;font:inherit;font-weight:750}
+.home-customize{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1rem;box-shadow:var(--shadow-card)}
+.home-customize__head{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.home-customize__head h2{margin:0;font-size:1.05rem}
+.home-customize p{color:var(--text-muted)}
+.home-customize__list{list-style:none;margin:.75rem 0;padding:0;display:grid;gap:.45rem}
+.home-customize__list li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:52px;padding:.35rem .5rem;border-radius:12px;background:var(--surface-alt)}
+.home-customize__list label{display:flex;align-items:center;gap:.65rem;font-weight:700;min-width:0}
+.home-customize__list input{width:22px;height:22px;flex:none}
+.home-customize__list span{display:flex;gap:.35rem;flex:none}
+.home-customize__list span button{width:44px;height:44px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:1.1rem}
+.home-customize__list span button:disabled{opacity:.35}
+.home-section-slot{display:contents}

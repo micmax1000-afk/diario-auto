@@ -20,6 +20,7 @@ interface Props {
   onSettings: () => void;
   onStations: () => void;
   onObd: () => void;
+  onCustomizeHome: () => void;
 }
 
 function DrawerIcon({ name }: { name: string }) {
@@ -71,6 +72,7 @@ export default function SideDrawer(p: Props) {
         ) : <p className="side-drawer__empty">{t("utilities.noVehicle")}</p>}
         <nav className="side-drawer__nav" aria-label={t("menu.title")}>
           {item("garage", <DrawerIcon name="garage" />, t("bottomNav.garage"), t("menu.vehiclesCount", { count: p.vehicleCount }), p.onGarage)}
+          {item(null, <ActionGridIcon name="chart" />, t("homeCustomize.title"), t("homeCustomize.hint"), p.onCustomizeHome)}
           {item("utilita", <DrawerIcon name="utilities" />, t("utilities.title"), t("menu.utilitiesSub"), p.onUtilities)}
           {item("impostazioni", <DrawerIcon name="settings" />, t("settingsScreen.title"), t("utilities.settingsSub"), p.onSettings)}
           {isLikelyItaly(i18n.language) && item(null, <ActionGridIcon name="pin" />, t("stations.title"), t("stations.menuSub"), p.onStations)}

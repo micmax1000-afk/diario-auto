@@ -22,6 +22,7 @@ import {
 } from "../utils/calculations";
 import { getMeta, setMeta } from "../utils/db";
 import { isoToLocalDate, localMonthString } from "../utils/dates";
+import { DEFAULT_HOME_LAYOUT, loadHomeLayout, moveHomeSection, saveHomeLayout, toggleHomeSection, type HomeLayout, type HomeSectionId } from "../utils/homeLayout";
 
 export type ActivityKind = "fuel" | "charging" | "maintenance" | "expense";
 
@@ -40,6 +41,7 @@ interface Props {
   onOpenReminders: () => void;
   onOpenCharts: () => void;
   onOpenActivity: (vehicleId: string, kind: ActivityKind) => void;
+  customizeSignal?: number;
 }
 
 export default function Dashboard({
@@ -56,6 +58,7 @@ export default function Dashboard({
   onOpenReminders: _onOpenReminders,
   onOpenCharts,
   onOpenActivity,
+  customizeSignal = 0,
 }: Props) {
   const { t, i18n } = useTranslation();
   const { distanceUnit, formatMoney } = useAppSettings();
@@ -65,6 +68,10 @@ export default function Dashboard({
 
   // Avvisi intelligenti chiusi: si ricordano i km del pieno a cui si riferivano.
   const [dismissed, setDismissed] = useState<Record<string, number>>({});
+  const [homeLayout, setHomeLayout] = useState<HomeLayout>(() => loadHomeLayout());
+  const [customizing, setCustomizing] = useState(false);
+  useEffect(() => { if (customizeSignal > 0) setCustomizing(true); }, [customizeSignal]);
+  const updateLayout = (next: HomeLayout) => { setHomeLayout(next); saveHomeLayout(next); };
   useEffect(() => {
     let cancelled = false;
     Promise.all(activeVehicles.map(async (v) => [`consumption-alert-${v.id}`, Number(await getMeta(`consumption-alert-${v.id}`))] as const)).then((pairs) => {
@@ -93,6 +100,7 @@ export default function Dashboard({
         <p className="home-head__hello">{greeting} · {today}</p>
         <h1 className="home-head__title">{t("home.title")}</h1>
       </div>
+      <button type="button" className="home-customize-btn" onClick={() => setCustomizing(true)}>{t("homeCustomize.title")}</button>
     </div>
   );
 
@@ -188,37 +196,41 @@ export default function Dashboard({
     <div className="home-sect home-sect--icon"><span className="home-sect__icon" aria-hidden="true">{icon}</span><h2>{title}</h2></div>
   );
 
-  return (
-    <div className="home home--sections">
-      {header}
-
-      <section className="home-vehicle" aria-label={current.name}>
-        <VehicleThumb vehicle={current} className="home-vehicle__thumb" />
-        {!current.photo && !current.bodyType && <span className="home-vehicle__initial" aria-hidden="true">{current.name.slice(0, 1).toUpperCase()}</span>}
-        <span className="home-vehicle__text">
-          <b>{current.name}</b>
-          <small>{[current.plate, formatDistance(current.currentKm, distanceUnit, locale)].filter(Boolean).join(" · ")}</small>
-        </span>
-        {activeVehicles.length > 1 && (
-          <span className="home-vehicle__switch">
-            <button type="button" aria-label="‹" onClick={() => onSelectVehicle(activeVehicles[(currentIndex - 1 + activeVehicles.length) % activeVehicles.length].id)}>‹</button>
-            <span>{currentIndex + 1}/{activeVehicles.length}</span>
-            <button type="button" aria-label="›" onClick={() => onSelectVehicle(activeVehicles[(currentIndex + 1) % activeVehicles.length].id)}>›</button>
-          </span>
-        )}
-      </section>
-
+  const sectionLabels: Record<HomeSectionId, string> = { charts: t("charts.title"), reminders: t("reminders.title"), fuel: t("summary.fuel"), costs: t("charts.costi"), trends: t("home.trends"), latest: t("home.latestEntries") };
+  const visibleCount = homeLayout.order.length - homeLayout.hidden.length;
+  const customizePanel = customizing ? (
+    <section className="home-customize" aria-label={t("homeCustomize.title")}>
+      <div className="home-customize__head"><h2>{t("homeCustomize.title")}</h2><button type="button" className="btn btn--primary btn--small" onClick={() => setCustomizing(false)}>{t("homeCustomize.done")}</button></div>
+      <p>{t("homeCustomize.hint")}</p>
+      <ul className="home-customize__list">
+        {homeLayout.order.map((id, i) => { const visible = !homeLayout.hidden.includes(id); return (
+          <li key={id}>
+            <label><input type="checkbox" checked={visible} disabled={visible && visibleCount <= 1} onChange={() => updateLayout(toggleHomeSection(homeLayout, id))} /> {sectionLabels[id]}</label>
+            <span>
+              <button type="button" aria-label={`${t("homeCustomize.moveUp")}: ${sectionLabels[id]}`} disabled={i === 0} onClick={() => updateLayout(moveHomeSection(homeLayout, id, -1))}>↑</button>
+              <button type="button" aria-label={`${t("homeCustomize.moveDown")}: ${sectionLabels[id]}`} disabled={i === homeLayout.order.length - 1} onClick={() => updateLayout(moveHomeSection(homeLayout, id, 1))}>↓</button>
+            </span>
+          </li>); })}
+      </ul>
+      {visibleCount <= 1 && <p className="home-customize__note">{t("homeCustomize.atLeastOne")}</p>}
+      <button type="button" className="btn btn--ghost btn--small" onClick={() => updateLayout({ order: [...DEFAULT_HOME_LAYOUT.order], hidden: [] })}>{t("homeCustomize.reset")}</button>
+    </section>
+  ) : null;
+  const homeSections: Record<HomeSectionId, ReactNode> = {
+    charts: (<>
       <button type="button" className="home-charts-shortcut" onClick={onOpenCharts}>
         <ActionGridIcon name="chart" /> {t("charts.title")} <span aria-hidden="true">›</span>
       </button>
-
+    </>),
+    reminders: (<>
       {sectionHead(<ActionGridIcon name="bell" />, t("reminders.title"))}
       {reminders.some((r) => r.vehicleId === current.id && !r.completed) ? (
         <UpcomingReminders vehicles={[current]} reminders={reminders} distanceUnit={distanceUnit} onOpenReminder={onOpenReminder} limit={3} includeAll />
       ) : (
         <p className="home-empty">{t("home.noUpcoming")}</p>
       )}
-
+    </>),
+    fuel: (<>
       {sectionHead(<ActionGridIcon name="fuel" />, t("summary.fuel"))}
       <section className="home-card" aria-label={t("summary.fuel")}>
         <div className="home-kpis home-kpis--static">
@@ -243,7 +255,8 @@ export default function Dashboard({
           </div>
         )}
       </section>
-
+    </>),
+    costs: (<>
       {sectionHead(<span className="home-sect__euro" aria-hidden="true">€</span>, t("charts.costi"))}
       <section className="home-card" aria-label={t("charts.costi")}>
         <p className="home-stats__total"><span>{t("home.thisMonth")}</span><b>{formatMoney(monthSpend)}</b></p>
@@ -261,7 +274,8 @@ export default function Dashboard({
           })}
         </div>
       </section>
-
+    </>),
+    trends: (<>
       {sectionHead(<ActionGridIcon name="chart" />, t("home.trends"))}
       <section className="home-card home-trend" aria-label={t("home.trends")}>
         <div className="home-trend__bars" role="img" aria-label={`${t("summary.kmChartTitle")}: ${trend.last ? `${trend.last.month} ${formatDistance(trend.last.km ?? 0, distanceUnit, locale)}` : "–"}`}>
@@ -278,7 +292,8 @@ export default function Dashboard({
           <small>{t("summary.kmChartTitle")}</small>
         </div>
       </section>
-
+    </>),
+    latest: (<>
       {sectionHead(<ActionGridIcon name="folder" />, t("home.latestEntries"))}
       {recent.length === 0 ? <p className="home-empty">{t("home.recentEmpty")}</p> : (
         <div className="home-recent">
@@ -291,6 +306,30 @@ export default function Dashboard({
           ))}
         </div>
       )}
+    </>),
+  };
+  return (
+    <div className="home home--sections">
+      {header}
+
+      <section className="home-vehicle" aria-label={current.name}>
+        <VehicleThumb vehicle={current} className="home-vehicle__thumb" />
+        {!current.photo && !current.bodyType && <span className="home-vehicle__initial" aria-hidden="true">{current.name.slice(0, 1).toUpperCase()}</span>}
+        <span className="home-vehicle__text">
+          <b>{current.name}</b>
+          <small>{[current.plate, formatDistance(current.currentKm, distanceUnit, locale)].filter(Boolean).join(" · ")}</small>
+        </span>
+        {activeVehicles.length > 1 && (
+          <span className="home-vehicle__switch">
+            <button type="button" aria-label="‹" onClick={() => onSelectVehicle(activeVehicles[(currentIndex - 1 + activeVehicles.length) % activeVehicles.length].id)}>‹</button>
+            <span>{currentIndex + 1}/{activeVehicles.length}</span>
+            <button type="button" aria-label="›" onClick={() => onSelectVehicle(activeVehicles[(currentIndex + 1) % activeVehicles.length].id)}>›</button>
+          </span>
+        )}
+      </section>
+
+      {customizePanel}
+      {homeLayout.order.filter((id) => !homeLayout.hidden.includes(id)).map((id) => <div key={id} className="home-section-slot">{homeSections[id]}</div>)}
     </div>
   );
 }
