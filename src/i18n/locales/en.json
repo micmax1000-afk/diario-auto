@@ -1120,6 +1120,9 @@
     "SAR": "Saudi riyal"
   },
   "settingsScreen": {
+    "groupMain": "Main preferences",
+    "groupData": "Data and backup",
+    "groupInfo": "Information",
     "title": "Settings",
     "currency": "Currency",
     "currencyHint": "Only the displayed symbol changes—amounts that have already been recorded are not converted.",
@@ -1343,6 +1346,8 @@
     "dataBody": "Everything is stored only on this phone, no account needed. Make a backup now and then, also to Google Drive, so you lose nothing if you change phone."
   },
   "home": {
+    "trends": "Trends",
+    "latestEntries": "Latest entries",
     "greetingMorning": "Good morning",
     "greetingAfternoon": "Good afternoon",
     "greetingEvening": "Good evening",
@@ -1397,6 +1402,8 @@
     "hint": "Current odometer: {{km}} km"
   },
   "menu": {
+    "vehiclesCount": "{{count}} vehicles",
+    "utilitiesSub": "Trips, commute and km",
     "title": "Menu",
     "garage": "Garage",
     "addVehicle": "Add vehicle",
@@ -1725,5 +1732,20 @@
     "filter": "Filter",
     "filterAll": "All",
     "timelineEmpty": "Nothing to show for this filter."
+  },
+  "charts": {
+    "title": "Charts",
+    "consumo": "Consumption",
+    "costi": "Costs",
+    "km": "Km",
+    "prezzo": "Price",
+    "latest": "Latest",
+    "average": "Average",
+    "best": "Best",
+    "latestPrice": "Latest price",
+    "bestPrice": "Best price",
+    "costPerDay": "Cost per day",
+    "empty": "No data yet: add more entries to see this chart.",
+    "confronto": "Comparison"
   }
 }
