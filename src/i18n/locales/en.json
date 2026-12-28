@@ -1748,4 +1748,4 @@
     "empty": "No data yet: add more entries to see this chart.",
     "confronto": "Comparison"
   }
-}
+,"homeCustomize":{"title": "Customize Home", "hint": "Show, hide and reorder sections.", "done": "Done", "reset": "Reset", "moveUp": "Move up", "moveDown": "Move down", "atLeastOne": "At least one section must stay visible."}}
