@@ -2644,3 +2644,16 @@ body { font-size: 0.95rem; line-height: 1.42; }
   .vehicle-card__footer { gap: 0.4rem; }
   .vehicle-card__footer .btn--small { padding-inline: 0.62rem; }
 }
+
+/* Grafici Statistiche aggiuntivi: stessa card degli altri grafici */
+.stats-chart__empty { margin: 0.4rem 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); }
+.stats-chart__detail {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem;
+  margin: 0.45rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--border);
+  font-size: 0.86rem; color: var(--text-muted);
+}
+.stats-chart__detail b { color: var(--text); white-space: nowrap; }
+.stats-chart [role="img"] { border-radius: 12px; }
+.stats-chart [role="img"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.stats-subcategories h3 { margin: 0.2rem 0 0; font-size: 0.82rem; color: var(--text-muted); }
+.stats-subcategories h3 + .sbreak__row { margin-top: 0.1rem; }

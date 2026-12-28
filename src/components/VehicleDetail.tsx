@@ -38,6 +38,7 @@ import ReminderForm from "./ReminderForm";
 import ReminderList from "./ReminderList";
 import CostChart from "./CostChart";
 import FuelPriceChart from "./FuelPriceChart";
+import StatsCharts from "./StatsCharts";
 import LiveDataPanel from "./LiveDataPanel";
 import CommutePanel from "./CommutePanel";
 import TripsPanel from "./TripsPanel";
@@ -441,7 +442,7 @@ export default function VehicleDetail({
   const currentYear = new Date().getFullYear();
   const availableYears = Array.from(
     new Set(
-      [...fuelEntries, ...maintenanceEntries, ...expenseEntries].map((e) => new Date(e.date).getFullYear()),
+      [...fuelEntries, ...chargingEntries, ...maintenanceEntries, ...expenseEntries].map((e) => new Date(e.date).getFullYear()),
     ),
   )
     .sort((a, b) => b - a)
@@ -490,6 +491,30 @@ export default function VehicleDetail({
     : null;
   const consumptionSamples = isElectric ? electricPoints.length : fuelPoints.length;
   const totalChargingKwh = filteredCharging.reduce((sum, e) => sum + (Number(e.kWh) || 0), 0);
+  // Audit Statistiche: media mensile, fissi/variabili e sottocategorie
+  // (come nel PDF) mancavano a video pur essendoci i dati.
+  const periodYear = period === "sempre" ? null : period === "anno-corrente" ? currentYear : period === "anno-scorso" ? currentYear - 1 : period;
+  const costDates = [...filteredFuel, ...filteredCharging, ...filteredMaintenance, ...filteredExpenses].map((e) => e.date).sort();
+  const periodMonths =
+    periodYear !== null
+      ? periodYear === currentYear
+        ? new Date().getMonth() + 1
+        : 12
+      : costDates.length
+        ? Math.max(1, (currentYear - new Date(costDates[0]).getFullYear()) * 12 + new Date().getMonth() - new Date(costDates[0]).getMonth() + 1)
+        : 0;
+  const monthlyAverage = periodMonths > 0 && costs.totalCost > 0 ? costs.totalCost / periodMonths : null;
+  const fixedCosts = filteredExpenses
+    .filter((e) => e.category === "assicurazione" || e.category === "bollo" || e.category === "documenti")
+    .reduce((sum, e) => sum + e.amount, 0);
+  const expenseSubcategories = (["assicurazione", "bollo", "multa", "documenti", "altro"] as const)
+    .map((cat) => ({ key: cat, label: t(`expenseCategory.${cat}`), value: filteredExpenses.filter((e) => e.category === cat).reduce((sum, e) => sum + e.amount, 0) }))
+    .filter((c) => c.value > 0)
+    .sort((a, b) => b.value - a.value);
+  const maintenanceSubcategories = (["tagliando", "gomme", "freni", "olio", "batteria", "raffreddamento", "software", "carrozzeria", "revisione", "altro"] as const)
+    .map((cat) => ({ key: cat, label: t(`maintenanceCategory.${cat}`), value: filteredMaintenance.filter((e) => e.category === cat).reduce((sum, e) => sum + e.cost, 0) }))
+    .filter((c) => c.value > 0)
+    .sort((a, b) => b.value - a.value);
   const averageChargingPrice = totalChargingKwh > 0 ? costs.chargingCost / totalChargingKwh : null;
   const totalRecordedKm = costs.totalKm;
 
@@ -846,6 +871,53 @@ export default function VehicleDetail({
                 })}
             </section>
 
+            {(monthlyAverage !== null || fixedCosts > 0) && (
+              <div className="skgrid">
+                {monthlyAverage !== null && (
+                  <div className="skgrid__item">
+                    <div>
+                      <span>{t("summary.monthlyAverage")}</span>
+                      <b>{formatMoney(monthlyAverage, 0)}</b>
+                    </div>
+                  </div>
+                )}
+                {fixedCosts > 0 && (
+                  <div className="skgrid__item">
+                    <div>
+                      <span>{t("summary.fixedCosts")} / {t("summary.variableCosts")}</span>
+                      <b>{formatMoney(fixedCosts, 0)} / {formatMoney(Math.max(0, costs.totalCost - fixedCosts), 0)}</b>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            {(expenseSubcategories.length > 1 || maintenanceSubcategories.length > 1) && (
+              <section className="sbreak stats-subcategories">
+                {expenseSubcategories.length > 1 && (
+                  <>
+                    <h3>{t("summary.expensesLong")}</h3>
+                    {expenseSubcategories.map((c) => (
+                      <div key={c.key} className="sbreak__row">
+                        <span className="sbreak__name">{c.label}</span>
+                        <span className="sbreak__value">{formatMoney(c.value, 0)}<small>{costs.expensesCost > 0 ? Math.round((c.value / costs.expensesCost) * 100) : 0}%</small></span>
+                      </div>
+                    ))}
+                  </>
+                )}
+                {maintenanceSubcategories.length > 1 && (
+                  <>
+                    <h3>{t("summary.maintenance")}</h3>
+                    {maintenanceSubcategories.map((c) => (
+                      <div key={c.key} className="sbreak__row">
+                        <span className="sbreak__name">{c.label}</span>
+                        <span className="sbreak__value">{formatMoney(c.value, 0)}<small>{costs.maintenanceCost > 0 ? Math.round((c.value / costs.maintenanceCost) * 100) : 0}%</small></span>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </section>
+            )}
+
             <button type="button" className="btn report-btn" onClick={handleAnnualReport} disabled={reportBusy}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h4" />
@@ -888,6 +960,21 @@ export default function VehicleDetail({
               kmReadings={[...fuelEntries, ...chargingEntries, ...maintenanceEntries]}
             />
             <FuelPriceChart fuelEntries={filteredFuel} />
+            <StatsCharts
+              vehicle={vehicle}
+              fuelEntries={fuelEntries}
+              fuelPoints={fuelPoints}
+              electricPoints={electricPoints}
+              estimate={consumptionEstimate}
+              costItems={[
+                ...filteredFuel.map((e) => ({ date: e.date, value: e.totalCost })),
+                ...filteredCharging.map((e) => ({ date: e.date, value: e.totalCost })),
+                ...filteredMaintenance.map((e) => ({ date: e.date, value: e.cost })),
+                ...filteredExpenses.map((e) => ({ date: e.date, value: e.amount })),
+              ]}
+              kmReadings={[...fuelEntries, ...chargingEntries, ...maintenanceEntries]}
+              periodYear={periodYear}
+            />
             <div className="summary-insight">
               <strong>{t("summary.dataQualityTitle")}</strong>
               <span>{
