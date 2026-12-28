@@ -164,6 +164,62 @@ export function vehicleConsumptionPoints(entries: FuelEntry[], v: { secondFuel?:
   return isBifuel(v) ? [] : calculateConsumption(entries);
 }
 
+export interface EstimatedConsumption {
+  /** Consumo stimato ogni 100 km (stessa unità del consumo misurato). */
+  per100: number;
+  /** Carburante immesso nel periodo usato per la stima. */
+  quantity: number;
+  /** Km del periodo usato per la stima. */
+  distanceKm: number;
+  /** Rifornimenti del periodo (primo escluso: segna l'inizio). */
+  fills: number;
+}
+
+/**
+ * Consumo STIMATO dai soli parziali, quando non esiste ancora un tratto
+ * pieno-pieno misurato: carburante immesso dopo il primo rifornimento del
+ * periodo diviso i km percorsi nello stesso periodo. È una stima dichiarata,
+ * non una misura: il livello nel serbatoio a inizio/fine periodo è ignoto,
+ * quindi va sempre mostrata con l'etichetta "Stimato" e mai usata per
+ * avvisi anomalia o statistiche ufficiali. Appena un pieno chiude un tratto
+ * misurato, la stima sparisce e resta il consumo vero.
+ * Servono almeno 2 rifornimenti e 100 km, altrimenti il numero balla troppo.
+ * Un rifornimento saltato fa ripartire il periodo; per le bifuel niente
+ * stima (km per carburante ignoti, come per il consumo misurato).
+ */
+export function estimatedConsumption(
+  entries: FuelEntry[],
+  v: { fuelType?: FuelType; secondFuel?: FuelSource } | undefined,
+): EstimatedConsumption | null {
+  if (isBifuel(v)) return null;
+  if (vehicleConsumptionPoints(entries, v).length > 0) return null;
+  const source = mainFuelSource(v?.fuelType);
+  const sorted = [...entries]
+    .filter((e) => e.km >= 0 && e.liters > 0 && (!source || e.source === source))
+    .sort((a, b) => a.km - b.km);
+  let start: FuelEntry | null = null;
+  let quantity = 0;
+  let fills = 0;
+  let lastKm = 0;
+  for (const e of sorted) {
+    if (e.missedBefore || !start) {
+      start = e;
+      quantity = 0;
+      fills = 0;
+      lastKm = e.km;
+      continue;
+    }
+    if (e.km < lastKm) continue;
+    quantity += e.liters;
+    fills += 1;
+    lastKm = e.km;
+  }
+  if (!start || fills < 1) return null;
+  const distanceKm = lastKm - start.km;
+  if (distanceKm < 100 || quantity <= 0) return null;
+  return { per100: (quantity / distanceKm) * 100, quantity, distanceKm, fills };
+}
+
 export function averageConsumption(points: ConsumptionPoint[], source?: FuelSource): number | null {
   const filtered = source ? points.filter((p) => p.source === source) : points;
   if (filtered.length === 0) return null;

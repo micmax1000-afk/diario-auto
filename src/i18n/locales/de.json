@@ -1364,6 +1364,8 @@
     "exampleBody": "Diese Zahlen sind ein Beispiel: Mit deinem Auto siehst du Monatsausgaben, echten Verbrauch und Kosten pro km.",
     "consumptionMissing": "Volltanken zum Berechnen: Nur mit Teilbetankungen ist der Verbrauch noch nicht bekannt.",
     "consumptionMissingCharge": "Erneut laden zum Berechnen: Eine zweite Ladung mit km ist nötig.",
+    "consumptionEstimated": "Geschätzter Verbrauch",
+    "consumptionEstimatedNote": "Aus Teilbetankungen geschätzt: volltanken für den echten Verbrauch.",
     "vehiclePosition": "Fahrzeug {{current}} von {{total}}: {{name}}",
     "statsComplete": "Alle",
     "totalAlways": "Gesamt immer"

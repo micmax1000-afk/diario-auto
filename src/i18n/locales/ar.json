@@ -1376,6 +1376,8 @@
     "exampleBody": "هذه الأرقام مثال: مع سيارتك سترى مصروف الشهر والاستهلاك الحقيقي وتكلفة الكيلومتر.",
     "consumptionMissing": "املأ الخزان لحسابه: مع التعبئات الجزئية فقط لا يمكن معرفة الاستهلاك بعد.",
     "consumptionMissingCharge": "اشحن مرة أخرى لحسابه: يلزم شحن ثانٍ مع الكيلومترات.",
+    "consumptionEstimated": "الاستهلاك التقديري",
+    "consumptionEstimatedNote": "تقدير من التعبئات الجزئية: املأ الخزان للاستهلاك الحقيقي.",
     "vehiclePosition": "المركبة {{current}} من {{total}}: {{name}}",
     "statsComplete": "كاملة",
     "totalAlways": "المجموع دائمًا"

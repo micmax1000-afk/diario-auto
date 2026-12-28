@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Capacitor } from "@capacitor/core";
 import type { Vehicle, FuelEntry, ChargingEntry, MaintenanceEntry, MaintenanceCategory, ExpenseEntry, Reminder, TripEntry } from "../types";
 import { fuelLabel } from "../utils/fuelCombos";
-import { calculateVehicleCosts, vehicleConsumptionPoints, bifuelSources, averageConsumption as averageConsumptionKmPerL, calculateElectricConsumption, averageElectricConsumption, mainFuelSource, consumptionUnit } from "../utils/calculations";
+import { calculateVehicleCosts, vehicleConsumptionPoints, bifuelSources, averageConsumption as averageConsumptionKmPerL, calculateElectricConsumption, averageElectricConsumption, mainFuelSource, consumptionUnit, estimatedConsumption } from "../utils/calculations";
 import { formatNumber, getNumberLocale } from "../utils/locale";
 import { formatDistance } from "../utils/settings";
 import { useAppSettings } from "../contexts/AppSettingsContext";
@@ -483,6 +483,11 @@ export default function VehicleDetail({
   const kmPerL = averageConsumptionKmPerL(fuelPoints, mainFuelSource(vehicle.fuelType));
   const averageConsumption = kmPerL ? 100 / kmPerL : null;
   const averageElectric = averageElectricConsumption(electricPoints);
+  // Stima dichiarata dai parziali, solo senza consumo misurato e sul periodo
+  // intero: nei periodi parziali e nel PDF resta solo il consumo vero.
+  const consumptionEstimate = !isElectric && averageConsumption === null && period === "sempre"
+    ? estimatedConsumption(fuelEntries, vehicle)
+    : null;
   const consumptionSamples = isElectric ? electricPoints.length : fuelPoints.length;
   const totalChargingKwh = filteredCharging.reduce((sum, e) => sum + (Number(e.kWh) || 0), 0);
   const averageChargingPrice = totalChargingKwh > 0 ? costs.chargingCost / totalChargingKwh : null;
@@ -793,7 +798,7 @@ export default function VehicleDetail({
                   <b>{costs.costPerKm !== null ? formatMoney(costs.costPerKm, 3) : "—"}</b>
                 </div>
                 <div>
-                  <span>{t("home.consumption")}</span>
+                  <span>{t(consumptionEstimate ? "home.consumptionEstimated" : "home.consumption")}</span>
                   <b>
                     {isElectric
                       ? averageElectric !== null
@@ -801,11 +806,14 @@ export default function VehicleDetail({
                         : "—"
                       : averageConsumption !== null
                         ? <>{formatNumber(averageConsumption, 1, getNumberLocale(i18n.language))} <small>{consumptionUnit(vehicle.fuelType)}</small></>
-                        : "—"}
+                        : consumptionEstimate !== null
+                          ? <>{formatNumber(consumptionEstimate.per100, 1, getNumberLocale(i18n.language))} <small>{consumptionUnit(vehicle.fuelType)}</small></>
+                          : "—"}
                   </b>
                 </div>
               </div>
-              {(isElectric ? averageElectric === null && chargingEntries.length > 0 : averageConsumption === null && fuelEntries.length > 0) && (
+              {consumptionEstimate && <p className="stotal__note">{t("home.consumptionEstimatedNote")}</p>}
+              {(isElectric ? averageElectric === null && chargingEntries.length > 0 : averageConsumption === null && !consumptionEstimate && fuelEntries.length > 0) && (
                 <p className="stotal__note">{t(isElectric ? "home.consumptionMissingCharge" : "home.consumptionMissing")}</p>
               )}
             </section>

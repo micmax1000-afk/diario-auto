@@ -18,6 +18,7 @@ import {
   consumptionAlert,
   consumptionUnit,
   monthCostPerKm,
+  estimatedConsumption,
 } from "../utils/calculations";
 import { getMeta, setMeta } from "../utils/db";
 import { isoToLocalDate, localMonthString } from "../utils/dates";
@@ -176,7 +177,11 @@ export default function Dashboard({
   const alertKey = `consumption-alert-${current.id}`;
   // Costo/km dello stesso mese della spesa mostrata accanto (come Statistiche).
   const costPerKm = monthCostPerKm(monthSpend, [...vFuel, ...vCharge, ...vMaint], ym);
-  const consumptionMissing = per100 === null && (vFuel.length > 0 || vCharge.length > 0);
+  // Senza tratto pieno-pieno: stima dichiarata dai parziali, mai spacciata
+  // per misura; al primo pieno che chiude un tratto resta il consumo vero.
+  const estimate = !electric && per100 === null ? estimatedConsumption(vFuel, current) : null;
+  const shownPer100 = per100 ?? estimate?.per100 ?? null;
+  const consumptionMissing = shownPer100 === null && (vFuel.length > 0 || vCharge.length > 0);
   const monthName = new Date().toLocaleDateString(locale, { month: "long" });
   const totalSpend = allCosts.reduce((a, x) => a + x.v, 0);
   const categoryTotals = [
@@ -305,14 +310,15 @@ export default function Dashboard({
             <b>{formatMoney(monthSpend, 0)}</b>
           </span>
           <span className="home-kpi">
-            <span className="home-kpi__label">{t("home.consumption")}</span>
-            <b>{per100 !== null ? per100.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"} <small>{consumptionUnit(current.fuelType)}</small></b>
+            <span className="home-kpi__label">{t(estimate ? "home.consumptionEstimated" : "home.consumption")}</span>
+            <b>{shownPer100 !== null ? shownPer100.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"} <small>{consumptionUnit(current.fuelType)}</small></b>
           </span>
           <span className="home-kpi">
             <span className="home-kpi__label">{t("home.costPerKm")}</span>
             <b>{costPerKm !== null ? formatMoney(costPerKm, 3) : "–"}</b>
           </span>
         </div>
+        {estimate && <p className="home-kpi-note">{t("home.consumptionEstimatedNote")}</p>}
         {consumptionMissing && <p className="home-kpi-note">{t(electric ? "home.consumptionMissingCharge" : "home.consumptionMissing")}</p>}
         <p className="home-stats__total"><span>{t("home.totalAlways", "Totale sempre")}</span><b>{formatMoney(totalSpend)}</b></p>
         <div className="sbreak home-stats__cats">

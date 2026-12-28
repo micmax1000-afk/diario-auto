@@ -1364,6 +1364,8 @@
     "exampleBody": "Estes números são um exemplo: com o seu carro verá a despesa do mês, o consumo real e o custo por km.",
     "consumptionMissing": "Encha o depósito para calcular: só com abastecimentos parciais ainda não dá para saber o consumo.",
     "consumptionMissingCharge": "Carregue de novo para calcular: é preciso um segundo carregamento com km.",
+    "consumptionEstimated": "Consumo estimado",
+    "consumptionEstimatedNote": "Estimado dos abastecimentos parciais: encha o depósito para o consumo real.",
     "vehiclePosition": "Veículo {{current}} de {{total}}: {{name}}",
     "statsComplete": "Completas",
     "totalAlways": "Total sempre"

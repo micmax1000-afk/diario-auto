@@ -1361,6 +1361,8 @@
     "exampleBody": "Angka ini adalah contoh: dengan mobil Anda, Anda akan melihat pengeluaran bulan ini, konsumsi nyata, dan biaya per km.",
     "consumptionMissing": "Isi penuh untuk menghitungnya: hanya dengan pengisian sebagian, konsumsi belum bisa diketahui.",
     "consumptionMissingCharge": "Isi daya lagi untuk menghitungnya: perlu pengisian kedua dengan km.",
+    "consumptionEstimated": "Konsumsi perkiraan",
+    "consumptionEstimatedNote": "Diperkirakan dari pengisian sebagian: isi penuh untuk konsumsi sebenarnya.",
     "vehiclePosition": "Kendaraan {{current}} dari {{total}}: {{name}}",
     "statsComplete": "Lengkap",
     "totalAlways": "Total selamanya"

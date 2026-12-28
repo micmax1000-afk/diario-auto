@@ -1364,6 +1364,8 @@
     "exampleBody": "ये संख्याएँ उदाहरण हैं: आपकी कार के साथ आप महीने का खर्च, वास्तविक खपत और प्रति km लागत देखेंगे।",
     "consumptionMissing": "गणना के लिए टैंक पूरा भरें: केवल आंशिक भरने से खपत अभी नहीं जानी जा सकती।",
     "consumptionMissingCharge": "गणना के लिए फिर चार्ज करें: km के साथ दूसरा चार्ज चाहिए।",
+    "consumptionEstimated": "अनुमानित खपत",
+    "consumptionEstimatedNote": "आंशिक भराई से अनुमान: असली खपत के लिए टैंक पूरा भरें।",
     "vehiclePosition": "वाहन {{current}} / {{total}}: {{name}}",
     "statsComplete": "पूरे",
     "totalAlways": "कुल हमेशा"

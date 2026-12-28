@@ -1364,6 +1364,8 @@
     "exampleBody": "These numbers are an example: with your car you will see monthly spend, real consumption and cost per km.",
     "consumptionMissing": "Fill up to calculate it: with partial fills only, consumption can't be known yet.",
     "consumptionMissingCharge": "Charge again to calculate it: a second charge with km is needed.",
+    "consumptionEstimated": "Estimated consumption",
+    "consumptionEstimatedNote": "Estimated from partial fills: fill up for the real consumption.",
     "vehiclePosition": "Vehicle {{current}} of {{total}}: {{name}}",
     "statsComplete": "Full",
     "totalAlways": "All-time total"

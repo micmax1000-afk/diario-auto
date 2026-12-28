@@ -1364,6 +1364,8 @@
     "exampleBody": "Ces chiffres sont un exemple : avec votre voiture, vous verrez la dépense du mois, la consommation réelle et le coût au km.",
     "consumptionMissing": "Faites le plein pour le calculer : avec des pleins partiels seulement, la consommation ne peut pas encore être connue.",
     "consumptionMissingCharge": "Rechargez à nouveau pour le calculer : une deuxième recharge avec km est nécessaire.",
+    "consumptionEstimated": "Consommation estimée",
+    "consumptionEstimatedNote": "Estimée d'après les pleins partiels : faites le plein pour la consommation réelle.",
     "vehiclePosition": "Véhicule {{current}} sur {{total}} : {{name}}",
     "statsComplete": "Complètes",
     "totalAlways": "Total toujours"
