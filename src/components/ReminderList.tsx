@@ -5,6 +5,7 @@ import { kmToDisplayDistance } from "../utils/settings";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import { estimateDateForKm, getKmPerDay, reminderUrgency } from "../utils/kmForecast";
 import { formatForecastDate } from "../utils/dates";
+import type { ReminderUrgency } from "../utils/calculations";
 
 interface Props {
   reminders: Reminder[];
@@ -20,7 +21,7 @@ export default function ReminderList({ reminders, currentKm, onToggleComplete, o
   const active = reminders.filter((r) => !r.completed);
   const completed = reminders.filter((r) => r.completed);
 
-  const STATUS_LABELS: Record<string, string> = {
+  const STATUS_LABELS: Record<ReminderUrgency, string> = {
     overdue: t("reminders.statusOverdue"),
     urgent: t("reminders.statusSoon"),
     warning: t("reminders.statusSoon"),
@@ -31,7 +32,7 @@ export default function ReminderList({ reminders, currentKm, onToggleComplete, o
   const sorted = [...active].sort((a, b) => {
     const statusA = reminderUrgency(a, currentKm);
     const statusB = reminderUrgency(b, currentKm);
-    const rank = { overdue: 0, urgent: 1, warning: 2, near: 3, far: 4 };
+    const rank: Record<ReminderUrgency, number> = { overdue: 0, urgent: 1, warning: 2, near: 3, far: 4 };
     return rank[statusA] - rank[statusB];
   });
 

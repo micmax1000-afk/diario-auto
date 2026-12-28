@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { MaintenanceEntry, Reminder, Vehicle } from "../types";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import { reminderUrgency } from "../utils/kmForecast";
+import type { ReminderUrgency } from "../utils/calculations";
 import UpcomingReminders from "./UpcomingReminders";
 
 interface Props {
@@ -20,9 +21,12 @@ export default function MaintenanceOverview({ vehicle, entries, reminders, onOpe
   const stats = useMemo(() => {
     let overdue = 0;
     let soon = 0;
+    let urgency: ReminderUrgency = "far";
+    const rank: Record<ReminderUrgency, number> = { far: 0, near: 1, warning: 2, urgent: 3, overdue: 4 };
     for (const reminder of reminders) {
       if (reminder.completed || reminder.vehicleId !== vehicle.id) continue;
       const status = reminderUrgency(reminder, vehicle.currentKm);
+      if (rank[status] > rank[urgency]) urgency = status;
       if (status === "overdue") overdue++;
       else if (status !== "far") soon++;
     }
@@ -31,10 +35,10 @@ export default function MaintenanceOverview({ vehicle, entries, reminders, onOpe
     const yearCost = entries
       .filter((entry) => new Date(entry.date).getFullYear() === year)
       .reduce((sum, entry) => sum + entry.cost, 0);
-    return { overdue, soon, last, yearCost };
+    return { overdue, soon, urgency, last, yearCost };
   }, [entries, reminders, vehicle.id, vehicle.currentKm]);
 
-  const tone = stats.overdue ? "danger" : stats.soon ? "warning" : "ok";
+  const tone: ReminderUrgency = stats.urgency;
   const title = stats.overdue
     ? stats.soon
       ? t("maintenance.statusOverdueSoon", { overdue: stats.overdue, soon: stats.soon })

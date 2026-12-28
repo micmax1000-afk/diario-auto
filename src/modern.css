@@ -976,8 +976,8 @@ body {
   background: var(--green-soft);
   color: var(--green-ink);
 }
-.mstatus--warning .mstatus__icon { background: var(--warn-soft); color: var(--warn-ink); }
-.mstatus--danger .mstatus__icon { background: var(--red-soft); color: var(--danger); }
+.mstatus--near .mstatus__icon, .mstatus--warning .mstatus__icon { background: var(--warn-soft); color: var(--warn-ink); }
+.mstatus--urgent .mstatus__icon, .mstatus--overdue .mstatus__icon { background: var(--red-soft); color: var(--danger); }
 .mstatus .upcoming-reminders {
   margin: 0;
   padding: 0;

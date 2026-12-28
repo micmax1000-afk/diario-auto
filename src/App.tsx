@@ -458,7 +458,7 @@ export default function App() {
       })
       .filter((x): x is NonNullable<typeof x> => x !== null && x.s !== "ok")
       .sort((a, b) => (a.s === "overdue" ? 0 : 1) - (b.s === "overdue" ? 0 : 1) || (a.r.dueDate ?? "9999").localeCompare(b.r.dueDate ?? "9999"));
-    const status = (s: string) => t(s === "overdue" ? "home.overdue" : "home.soon");
+    const status = (s: "overdue" | "soon") => t(s === "overdue" ? "home.overdue" : "home.soon");
     const mine = open.find((x) => x.v.id === primaryVehicle.id);
 
     const vFuel = fuelEntries.filter((e) => e.vehicleId === primaryVehicle.id);
