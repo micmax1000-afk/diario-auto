@@ -109,7 +109,7 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
     }
 
     if (!confirmed) {
-      const found = checkFuelEntry({ pricePerUnit: priceValue, liters: costValue / priceValue, km: kmValue, source }, existingEntries);
+      const found = checkFuelEntry({ pricePerUnit: priceValue, liters: costValue / priceValue, km: kmValue, source }, existingEntries, currency);
       if (found.length) {
         setWarnings(found);
         return;

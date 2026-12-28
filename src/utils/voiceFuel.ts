@@ -1,4 +1,5 @@
 import type { Vehicle } from "../types";
+import { currencyScale } from "./settings";
 
 /** Cosa si capisce da una frase come "20 euro sulla Golf a 1,90 al litro, 92.900 km, pieno". */
 export interface VoiceFuel {
@@ -70,7 +71,7 @@ function wordsToDigits(s: string): string {
   return out.join(" ").replace(/(\d+) virgola (\d+)/g, "$1,$2");
 }
 
-const PRICE_MAX = 4.5; // €/l, €/kg, €/kWh: sopra è un importo
+const PRICE_MAX_EUR = 4.5; // €/l, €/kg, €/kWh: sopra è un importo (scalato per valuta)
 
 /** Quanti dati utili contiene un'interpretazione: serve a scegliere la migliore tra quelle proposte dal telefono. */
 export function voiceScore(v: VoiceFuel): number {
@@ -83,11 +84,12 @@ export function voiceScore(v: VoiceFuel): number {
  * con litri × prezzo. Serve a scegliere tra le trascrizioni del telefono,
  * che spesso scrivono male proprio i numeri ("185" per 1,85, km spezzati).
  */
-export function voicePlausibility(v: VoiceFuel, currentKm = 0): number {
+export function voicePlausibility(v: VoiceFuel, currentKm = 0, currency = "EUR"): number {
+  const scale = currencyScale(currency);
   let score = voiceScore(v) * 10;
   if (v.pricePerUnit !== undefined) {
-    if (v.pricePerUnit >= 0.5 && v.pricePerUnit <= 3.5) score += 4;
-    else if (v.pricePerUnit > 0 && v.pricePerUnit <= PRICE_MAX) score += 1;
+    if (v.pricePerUnit >= 0.5 * scale && v.pricePerUnit <= 3.5 * scale) score += 4;
+    else if (v.pricePerUnit > 0 && v.pricePerUnit <= PRICE_MAX_EUR * scale) score += 1;
     else score -= 6;
     if (v.uncertainPriceSaid) score -= 1;
   }
@@ -98,7 +100,7 @@ export function voicePlausibility(v: VoiceFuel, currentKm = 0): number {
     else if (String(Math.round(v.km)).length < String(Math.round(currentKm)).length) score += 1;
     else score -= 5;
   }
-  if (v.totalCost !== undefined) score += v.totalCost >= 1 && v.totalCost <= 400 ? 2 : -4;
+  if (v.totalCost !== undefined) score += v.totalCost >= scale && v.totalCost <= 400 * scale ? 2 : -4;
   const qty = v.liters ?? v.kWh;
   if (qty !== undefined) score += qty > 0 && qty <= 150 ? 2 : -4;
   if (v.totalCost && qty && v.pricePerUnit) {
@@ -109,7 +111,7 @@ export function voicePlausibility(v: VoiceFuel, currentKm = 0): number {
 }
 
 /** Prepara la frase: minuscole, € e kWh scritti in un solo modo, numeri a parole in cifre. */
-function normalize(text: string): string {
+function normalize(text: string, scale = 1): string {
   let s = ` ${text.toLowerCase()} `
     .replace(/€/g, " euro ")
     .replace(/\b(?:kilowatt|chilowatt)\s*(?:ora|ore)?\b|\bkw\s*h\b|\bkwh\b/g, " kwh ")
@@ -129,7 +131,7 @@ function normalize(text: string): string {
       // convertissero per prime, la regola centesimi ri-convertirebbe le
       // cifre dopo la virgola ("185 centesimi" → "1,85 centesimi" → "1,0,85").
       // "20 euro e 50 (centesimi)" → 20,50 euro
-      .replace(/\b(\d{2,3})\s*euro\s*e\s*(\d{1,2})(?:\s*centesimi)?\b(?!\s*(?:km|litri|kwh))/g, "$1,$2 euro")
+      .replace(/\b(\d{2,3})\s*euro\s*e\s*(\d{1,2})(?:\s*centesimi)?\b(?!\s*(?:km|litri|kwh))/g, scale < 10 ? "$1,$2 euro" : "$1 euro")
       // "20 euro 50 centesimi" / "1 euro 85 centesimi" → 20,50 / 1,85
       .replace(/\b(\d{1,3})\s*euro\s+(\d{2})\s*centesimi\b/g, "$1,$2 euro")
       // prezzo in centesimi: "85 centesimi" → 0,85 · "185 centesimi" → 1,85
@@ -141,7 +143,7 @@ function normalize(text: string): string {
       // (segnalato come incerto da parseVoiceFuel; "185 centesimi" è già stato
       // convertito sopra e non deve passare di qui)
       .replace(/\ba\s+(\d{3})\b(?!\s*(?:km|chilometri|litri|kwh|euro|centesimi))/g, (_m, a: string) =>
-        Number(a) >= 50 && Number(a) <= 350 ? `a ${(Number(a) / 100).toFixed(2).replace(".", ",")}` : `a ${a}`,
+        scale < 10 && Number(a) >= 50 && Number(a) <= 350 ? `a ${(Number(a) / 100).toFixed(2).replace(".", ",")}` : `a ${a}`,
       )
       .replace(/\b(\d{3})\s*(?:euro\s*)?(al\s+litro|\/\s*l\b)/g, (_m, a: string, unit: string) =>
         Number(a) >= 50 && Number(a) <= 350 ? `${(Number(a) / 100).toFixed(2).replace(".", ",")} ${unit}` : `${a} ${unit}`,
@@ -159,14 +161,15 @@ const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
  * Prima trova tutti i numeri, poi decide cos'è ognuno guardando le parole vicine
  * (euro, litri, kWh, km, "al litro", "prezzo"...) e il valore.
  */
-export function parseVoiceFuel(text: string, vehicles: Pick<Vehicle, "id" | "name" | "plate">[]): VoiceFuel {
+export function parseVoiceFuel(text: string, vehicles: Pick<Vehicle, "id" | "name" | "plate">[], currency = "EUR"): VoiceFuel {
+  const PRICE_MAX = PRICE_MAX_EUR * currencyScale(currency);
   // Prezzo dettato come intero senza virgola ("185 al litro", "a 185"):
   // normalize lo corregge in 1,85, ma resta incerto e va segnalato.
   const raw = ` ${text.toLowerCase()} `;
   const uncertain =
     raw.match(/\b(\d{3})\s*(?:euro\s*)?(?:al\s+litro|\/\s*l\b)/) ??
     raw.match(/\ba\s+(\d{3})\b(?!\s*(?:km|chilometri|litri|kwh|euro|centesimi))/);
-  const full = normalize(text);
+  const full = normalize(text, currencyScale(currency));
   let s = full;
   const out: VoiceFuel = {};
   const cut = (m: RegExpMatchArray) => {
@@ -206,6 +209,13 @@ export function parseVoiceFuel(text: string, vehicles: Pick<Vehicle, "id" | "nam
     out.kind ??= "fuel";
     cut(liters);
   }
+  // metano: "12 kg", "12 chili" — la quantità va in kg, mai persa o in litri
+  const kilos = s.match(new RegExp(`(${NUM})\\s*(?:kg|chili|chilo|kili|kilo)\\b`));
+  if (kilos && out.liters === undefined) {
+    out.liters = toNum(kilos[1]);
+    out.kind = "fuel";
+    cut(kilos);
+  }
 
   // i numeri rimasti: importo o prezzo, secondo il valore e le parole vicine
   const nums = [...s.matchAll(new RegExp(`(?:\\b(euro)\\s*|\\b(a)\\s+)?(${NUM})(\\s*euro)?`, "g"))].map((m) => ({
@@ -242,7 +252,7 @@ export function parseVoiceFuel(text: string, vehicles: Pick<Vehicle, "id" | "nam
 
   // completa la terza grandezza se ne mancano solo una
   const qty = out.kWh ?? out.liters;
-  if (out.totalCost === undefined && qty && out.pricePerUnit) out.totalCost = round(qty * out.pricePerUnit, 2);
+  if (out.totalCost === undefined && qty && out.pricePerUnit) out.totalCost = round(qty * out.pricePerUnit, currencyScale(currency) >= 50 ? 0 : 2);
   if (out.pricePerUnit === undefined && qty && out.totalCost) out.pricePerUnit = round(out.totalCost / qty, 3);
 
   // veicolo: la targa o una parola del nome (es. "golf" in "Volkswagen Golf")
