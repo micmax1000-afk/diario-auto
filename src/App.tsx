@@ -73,7 +73,7 @@ import { loadNearbyStations, type StationFuel } from "./utils/fuelStations";
 import { cheapestWithin, isPriceDrop, type CheapestStation } from "./utils/priceDrop";
 import { isLikelyItaly } from "./utils/settings";
 import { useProStatus, FREE_VEHICLE_LIMIT } from "./services/billing/useProStatus";
-import { estimateKmPerDay, reminderStatus, setKmPerDayRates } from "./utils/kmForecast";
+import { estimateKmPerDay, isReminderHighlighted, reminderStatus, setKmPerDayRates } from "./utils/kmForecast";
 import { legacyRouteToAutoSegment } from "./utils/navigation";
 
 // Schermate raggiunte solo dopo un'azione dell'utente (mai visibili al primo
@@ -880,7 +880,7 @@ export default function App() {
     const out: Record<string, number> = {};
     for (const v of vehicles) {
       out[v.id] = reminders.filter(
-        (r) => r.vehicleId === v.id && !r.completed && reminderStatus(r, v.currentKm) !== "ok",
+        (r) => r.vehicleId === v.id && !r.completed && isReminderHighlighted(r, v.currentKm),
       ).length;
     }
     return out;
@@ -979,7 +979,7 @@ export default function App() {
     if (r.completed) return false;
     const vehicle = vehicles.find((v) => v.id === r.vehicleId);
     if (!vehicle || vehicle.archived) return false;
-    return reminderStatus(r, vehicle.currentKm) !== "ok";
+    return isReminderHighlighted(r, vehicle.currentKm);
   }).length;
 
   // Navigazione principale mobile: 5 aree, con le funzioni secondarie raccolte in "Altro".
@@ -1036,7 +1036,7 @@ export default function App() {
 
   function urgentRemindersCount(vehicleId: string, currentKm: number): number {
     return reminders.filter(
-      (r) => r.vehicleId === vehicleId && !r.completed && reminderStatus(r, currentKm) !== "ok",
+      (r) => r.vehicleId === vehicleId && !r.completed && isReminderHighlighted(r, currentKm),
     ).length;
   }
 
@@ -1045,7 +1045,7 @@ export default function App() {
       (r) =>
         r.vehicleId === vehicleId &&
         !r.completed &&
-        reminderStatus(r, currentKm) !== "ok",
+        isReminderHighlighted(r, currentKm),
     );
   }
 

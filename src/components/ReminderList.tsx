@@ -3,7 +3,7 @@ import type { Reminder } from "../types";
 import { getNumberLocale } from "../utils/locale";
 import { kmToDisplayDistance } from "../utils/settings";
 import { useAppSettings } from "../contexts/AppSettingsContext";
-import { estimateDateForKm, getKmPerDay, reminderStatus } from "../utils/kmForecast";
+import { estimateDateForKm, getKmPerDay, reminderUrgency } from "../utils/kmForecast";
 import { formatForecastDate } from "../utils/dates";
 
 interface Props {
@@ -22,14 +22,16 @@ export default function ReminderList({ reminders, currentKm, onToggleComplete, o
 
   const STATUS_LABELS: Record<string, string> = {
     overdue: t("reminders.statusOverdue"),
-    soon: t("reminders.statusSoon"),
-    ok: t("reminders.statusOk"),
+    urgent: t("reminders.statusSoon"),
+    warning: t("reminders.statusSoon"),
+    near: t("reminders.statusSoon"),
+    far: t("reminders.statusOk"),
   };
 
   const sorted = [...active].sort((a, b) => {
-    const statusA = reminderStatus(a, currentKm);
-    const statusB = reminderStatus(b, currentKm);
-    const rank = { overdue: 0, soon: 1, ok: 2 };
+    const statusA = reminderUrgency(a, currentKm);
+    const statusB = reminderUrgency(b, currentKm);
+    const rank = { overdue: 0, urgent: 1, warning: 2, near: 3, far: 4 };
     return rank[statusA] - rank[statusB];
   });
 
@@ -45,7 +47,7 @@ export default function ReminderList({ reminders, currentKm, onToggleComplete, o
   return (
     <div className="reminder-list">
       {sorted.map((reminder) => {
-        const status = reminderStatus(reminder, currentKm);
+        const status = reminderUrgency(reminder, currentKm);
         return (
           <div
             key={reminder.id}

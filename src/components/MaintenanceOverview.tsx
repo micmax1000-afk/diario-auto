@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { MaintenanceEntry, Reminder, Vehicle } from "../types";
 import { useAppSettings } from "../contexts/AppSettingsContext";
-import { reminderStatus } from "../utils/kmForecast";
+import { reminderUrgency } from "../utils/kmForecast";
 import UpcomingReminders from "./UpcomingReminders";
 
 interface Props {
@@ -22,9 +22,9 @@ export default function MaintenanceOverview({ vehicle, entries, reminders, onOpe
     let soon = 0;
     for (const reminder of reminders) {
       if (reminder.completed || reminder.vehicleId !== vehicle.id) continue;
-      const status = reminderStatus(reminder, vehicle.currentKm);
+      const status = reminderUrgency(reminder, vehicle.currentKm);
       if (status === "overdue") overdue++;
-      else if (status === "soon") soon++;
+      else if (status !== "far") soon++;
     }
     const last = [...entries].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
     const year = new Date().getFullYear();
@@ -47,10 +47,10 @@ export default function MaintenanceOverview({ vehicle, entries, reminders, onOpe
     <>
       <section className={`mstatus mstatus--${tone}`} aria-label={t("maintenance.overviewTitle", "Stato manutenzione")}>
         <div className="mstatus__head">
-          <span className="mstatus__icon" aria-hidden="true">{tone === "ok" ? "✓" : "!"}</span>
+          <span className="mstatus__icon" aria-hidden="true">{tone === "far" ? "✓" : "!"}</span>
           <div>
             <strong>{title}</strong>
-            <span>{tone === "ok" ? t("maintenance.noUrgent", "Nessuna scadenza urgente") : t("maintenance.statusHint")}</span>
+            <span>{tone === "far" ? t("maintenance.noUrgent", "Nessuna scadenza urgente") : t("maintenance.statusHint")}</span>
           </div>
         </div>
         <UpcomingReminders

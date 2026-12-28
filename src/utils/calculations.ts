@@ -215,13 +215,31 @@ export function calculateVehicleCosts(
   };
 }
 
+/** Giorni di calendario tra oggi e la scadenza: stesso numero in Home, Auto e notifiche, a qualsiasi ora. */
+export function calendarDaysUntil(dueDate: string, now: number = Date.now()): number {
+  const due = new Date(dueDate);
+  const today = new Date(now);
+  const dueDay = Date.UTC(due.getFullYear(), due.getMonth(), due.getDate());
+  const todayDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((dueDay - todayDay) / (1000 * 60 * 60 * 24));
+}
+
+export type ReminderUrgency = "far" | "near" | "warning" | "urgent" | "overdue";
+
+/** Soglia unica scadenze: >60 neutra, <=60 evidenziata, <=30 arancione, <=7 rossa. */
+export function reminderUrgencyForDays(days: number): ReminderUrgency {
+  if (days < 0) return "overdue";
+  if (days <= 7) return "urgent";
+  if (days <= 30) return "warning";
+  if (days <= 60) return "near";
+  return "far";
+}
+
 export function isReminderDue(dueDate?: string, dueKm?: number, currentKm?: number, warningDays = 30, warningKm = 1000): "overdue" | "soon" | "ok" {
   let status: "overdue" | "soon" | "ok" = "ok";
 
   if (dueDate) {
-    const due = new Date(dueDate).getTime();
-    const now = Date.now();
-    const diffDays = (due - now) / (1000 * 60 * 60 * 24);
+    const diffDays = calendarDaysUntil(dueDate);
     if (diffDays < 0) status = "overdue";
     else if (diffDays <= warningDays) status = "soon";
   }

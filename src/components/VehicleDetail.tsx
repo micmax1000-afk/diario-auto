@@ -42,7 +42,8 @@ import CategoryIcon from "./CategoryIcon";
 import LiveDataPanel from "./LiveDataPanel";
 import CommutePanel from "./CommutePanel";
 import TripsPanel from "./TripsPanel";
-import { reminderStatus } from "../utils/kmForecast";
+import { isReminderHighlighted, reminderUrgency } from "../utils/kmForecast";
+import { calendarDaysUntil } from "../utils/calculations";
 import { vehicleVisual } from "../utils/carImages";
 import { getMeta } from "../utils/db";
 import { tripTotals } from "../utils/trips";
@@ -180,7 +181,6 @@ export default function VehicleDetail({
   const [reportError, setReportError] = useState<string | null>(null);
   const [tab, setTab] = useState<DetailTab>(restrictToTab ?? initialTab ?? "live");
   const [maintenanceCategoryFilter, setMaintenanceCategoryFilter] = useState<MaintenanceCategory | "all">("all");
-  const [timelineFilter, setTimelineFilter] = useState<"all" | "scadenze" | "spese" | "rifornimenti">("all");
 
   // In modalità "vista singola" (raggiunta dalla barra inferiore o dal
   // click sul veicolo) il tab resta bloccato: nessuna navigazione interna
@@ -438,7 +438,7 @@ export default function VehicleDetail({
   // Un'auto solo elettrica non fa rifornimenti (a meno che non ne abbia già registrati).
   const showFuelButton = vehicle.fuelType !== "elettrico" || fuelEntries.length > 0;
 
-  const activeRemindersCount = reminders.filter((r) => !r.completed && reminderStatus(r, vehicle.currentKm) !== "ok").length;
+  const activeRemindersCount = reminders.filter((r) => !r.completed && isReminderHighlighted(r, vehicle.currentKm)).length;
 
   const currentYear = new Date().getFullYear();
   const availableYears = Array.from(
@@ -494,41 +494,8 @@ export default function VehicleDetail({
   const nextReminder = reminders
     .filter((r) => !r.completed)
     .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") || (a.dueKm ?? Infinity) - (b.dueKm ?? Infinity))[0];
-  const nextReminderDays = nextReminder?.dueDate
-    ? Math.ceil((new Date(nextReminder.dueDate).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000)
-    : null;
-  type TimelineItem = { key: string; group: "scadenze" | "spese" | "rifornimenti"; kind: "maintenance" | "fuel" | "charging" | "expense"; category: string; date: string; title: string; sub: string; amount?: number; onOpen: () => void };
-  const fmtDay = (d: string) => new Date(d).toLocaleDateString(getNumberLocale(i18n.language), { day: "numeric", month: "short", year: "numeric" });
-  const timeline: TimelineItem[] = [
-    ...reminders.filter((r) => !r.completed).map((r) => ({
-      key: "r" + r.id, group: "scadenze" as const, kind: "maintenance" as const, category: "revisione", date: r.dueDate ?? "9999-12-31",
-      title: r.label, sub: r.dueDate ? fmtDay(r.dueDate) : r.dueKm ? formatDistance(r.dueKm, distanceUnit, getNumberLocale(i18n.language)) : "",
-      onOpen: () => setEditingReminder(r),
-    })),
-    ...fuelEntries.map((e) => ({
-      key: "f" + e.id, group: "rifornimenti" as const, kind: "fuel" as const, category: e.source, date: e.date,
-      title: t(e.fullTank ? "home.fullTank" : "home.partialFill"),
-      sub: `${fmtDay(e.date)} · ${e.liters.toLocaleString(getNumberLocale(i18n.language), { maximumFractionDigits: 1 })} L · ${formatDistance(e.km, distanceUnit, getNumberLocale(i18n.language))}`,
-      amount: e.totalCost, onOpen: () => setEditingFuel(e),
-    })),
-    ...chargingEntries.map((e) => ({
-      key: "c" + e.id, group: "rifornimenti" as const, kind: "charging" as const, category: "", date: e.date, title: t("home.charge"),
-      sub: `${fmtDay(e.date)} · ${e.kWh.toLocaleString(getNumberLocale(i18n.language), { maximumFractionDigits: 1 })} kWh`,
-      amount: e.totalCost, onOpen: () => setEditingCharging(e),
-    })),
-    ...maintenanceEntries.map((e) => ({
-      key: "m" + e.id, group: "spese" as const, kind: "maintenance" as const, category: e.category, date: e.date, title: t(`maintenanceCategory.${e.category}`),
-      sub: `${fmtDay(e.date)} · ${formatDistance(e.km, distanceUnit, getNumberLocale(i18n.language))}`,
-      amount: e.cost, onOpen: () => setEditingMaintenance(e),
-    })),
-    ...expenseEntries.map((e) => ({
-      key: "e" + e.id, group: "spese" as const, kind: "expense" as const, category: e.category, date: e.date, title: t(`expenseCategory.${e.category}`),
-      sub: [fmtDay(e.date), e.description].filter(Boolean).join(" · "),
-      amount: e.amount, onOpen: () => setEditingExpense(e),
-    })),
-  ].sort((a, b) => b.date.localeCompare(a.date));
-  const shownTimeline = timeline.filter((x) => timelineFilter === "all" || x.group === timelineFilter).slice(0, 30);
-
+  const nextReminderDays = nextReminder?.dueDate ? calendarDaysUntil(nextReminder.dueDate) : null;
+  const nextReminderUrgency = nextReminder ? reminderUrgency(nextReminder, vehicle.currentKm) : "far";
   return (
     <section
       className={`vehicle-detail-page${vehicleColor ? " vehicle-detail-page--colored" : ""}`}
@@ -547,7 +514,7 @@ export default function VehicleDetail({
         }
       />
 
-      {!restrictToTab && (
+      {!restrictToTab && !autoMode && (
         <nav className="subtabbar">
           {TAB_IDS.map((tabId) => (
             <button
@@ -585,11 +552,11 @@ export default function VehicleDetail({
             ))}
           </nav>
           {nextReminder && (
-            <button type="button" className="auto-next smart-alert" onClick={() => setTab("scadenze")}>
-              <span className="auto-next__label">⚠ {t("auto.nextDeadline", "Prossima scadenza")}</span>
+            <button type="button" className={`auto-next smart-alert auto-next--${nextReminderUrgency}`} onClick={() => setTab("scadenze")}>
+              <span className="auto-next__label">{nextReminderUrgency === "far" ? t("home.noUpcoming") : `⚠ ${t("auto.nextDeadline", "Prossima scadenza")}`}</span>
               <span className="auto-next__main">
                 <b>{nextReminder.label}{nextReminder.dueDate ? ` · ${new Date(nextReminder.dueDate).toLocaleDateString(getNumberLocale(i18n.language), { day: "numeric", month: "short", year: "numeric" })}` : nextReminder.dueKm ? ` · ${formatDistance(nextReminder.dueKm, distanceUnit, getNumberLocale(i18n.language))}` : ""}</b>
-                <small>{t("auto.nextDeadlineHint", "Tocca per segnarla fatta o rimandarla")}</small>
+                {nextReminderUrgency !== "far" && <small>{t("auto.nextDeadlineHint", "Tocca per segnarla fatta o rimandarla")}</small>}
               </span>
               {nextReminderDays !== null && <span className="auto-next__days">{t("auto.daysShort", { count: nextReminderDays, defaultValue: "{{count}} g" })}</span>}
             </button>
@@ -609,10 +576,10 @@ export default function VehicleDetail({
 
         {tab === "rifornimenti" && (
           <>
-            <div className="screen-head">
+            {!autoMode && (<div className="screen-head">
               <h2 className="screen-title">{t(isElectric ? "detail.chargesTitle" : "detail.fuelTitle")}</h2>
               <p className="screen-sub">{t(isElectric ? "detail.chargesSubtitle" : canCharge ? "detail.fuelSubtitleBoth" : "detail.fuelSubtitleFuel")}</p>
-            </div>
+            </div>)}
             <FuelChargeList
               fuelEntries={fuelEntries}
               chargingEntries={chargingEntries}
@@ -644,7 +611,7 @@ export default function VehicleDetail({
         {tab === "manutenzioni" && (
           <>
             <div className="screen-head screen-head--row">
-              <h2 className="screen-title">{t("maintenance.title")}</h2>
+              {!autoMode && <h2 className="screen-title">{t("maintenance.title")}</h2>}
               <button
                 type="button"
                 className="btn btn--ghost btn--small btn--icon"
@@ -662,7 +629,7 @@ export default function VehicleDetail({
               </button>
             </div>
             {passportError && <p className="form-error">{passportError}</p>}
-            <div className="screen-sect">
+            {!autoMode && (<><div className="screen-sect">
               <h3>{t("reminders.title")}</h3>
               {openRemindersTab && (
                 <button type="button" onClick={openRemindersTab}>
@@ -675,10 +642,18 @@ export default function VehicleDetail({
               entries={maintenanceEntries}
               reminders={reminders}
               onOpenReminders={openRemindersTab}
-            />
-            <div className="screen-sect">
-              <h3>{t("maintenance.history")}</h3>
-            </div>
+            /></>)}
+            {autoMode ? (
+              <div className="screen-actions">
+                <button type="button" className="big-btn" onClick={() => setShowMaintenanceForm(true)}>
+                  + {t("maintenance.newIntervention")}
+                </button>
+              </div>
+            ) : (
+              <div className="screen-sect">
+                <h3>{t("maintenance.history")}</h3>
+              </div>
+            )}
             {(restrictToTab === "manutenzioni" || autoMode) && maintenanceEntries.length > 0 && (
               <div className="maintenance-category-filter">
                 <label htmlFor="maintenance-category-select" className="visually-hidden">{t("maintenance.filterByCategory", "Filtra per categoria")}</label>
@@ -702,20 +677,22 @@ export default function VehicleDetail({
               }
               onEdit={setEditingMaintenance}
             />
-            <div className="screen-actions">
-              <button type="button" className="big-btn" onClick={() => setShowMaintenanceForm(true)}>
-                + {t("maintenance.newIntervention")}
-              </button>
-            </div>
+            {!autoMode && (
+              <div className="screen-actions">
+                <button type="button" className="big-btn" onClick={() => setShowMaintenanceForm(true)}>
+                  + {t("maintenance.newIntervention")}
+                </button>
+              </div>
+            )}
           </>
         )}
 
         {tab === "spese" && (
           <>
-            <div className="screen-head">
+            {!autoMode && (<div className="screen-head">
               <h2 className="screen-title">{t("detail.expensesTitle")}</h2>
               <p className="screen-sub">{t("detail.expensesSubtitle")}</p>
-            </div>
+            </div>)}
             <div className="screen-actions">
               <button type="button" className="big-btn big-btn--purple" onClick={() => setShowExpenseForm(true)}>
                 + {t("detail.newExpense")}
@@ -728,9 +705,9 @@ export default function VehicleDetail({
 
         {tab === "scadenze" && (
           <>
-            <div className="screen-head">
+            {!autoMode && (<div className="screen-head">
               <h2 className="screen-title">{t("reminders.title")}</h2>
-            </div>
+            </div>)}
             <div className="screen-actions">
               <button type="button" className="big-btn" onClick={() => setShowReminderForm(true)}>
                 + {t("detail.newReminder")}
@@ -920,37 +897,6 @@ export default function VehicleDetail({
           </>
         )}
       </div>
-
-      {autoMode && (
-        <section className="auto-timeline" aria-label={t("auto.timeline", "Cronologia unica")}>
-          <div className="home-sect">
-            <h2>{t("auto.timeline", "Cronologia unica")}</h2>
-          </div>
-          <div className="period-filter auto-filters" role="group" aria-label={t("auto.filter", "Filtra")}>
-            {(["all", "scadenze", "spese", "rifornimenti"] as const).map((f) => (
-              <button key={f} type="button" className={`period-filter__btn${timelineFilter === f ? " is-active" : ""}`} aria-pressed={timelineFilter === f} onClick={() => setTimelineFilter(f)}>
-                {f === "all" ? t("auto.filterAll", "Tutto") : f === "scadenze" ? t("reminders.title") : f === "spese" ? t("detail.expensesTitle") : t("detail.fuelTitle")}
-              </button>
-            ))}
-          </div>
-          {shownTimeline.length === 0 ? (
-            <p className="home-empty">{t("auto.timelineEmpty", "Niente da mostrare per questo filtro.")}</p>
-          ) : (
-            <div className="home-list">
-              {shownTimeline.map((x) => (
-                <button key={x.key} type="button" className="home-item" onClick={x.onOpen}>
-                  <CategoryIcon kind={x.kind} category={x.category} />
-                  <span className="home-item__mid">
-                    <span className="home-item__title">{x.title}</span>
-                    <span className="home-item__sub">{x.sub}</span>
-                  </span>
-                  {x.amount !== undefined && <span className="home-item__amt">{formatMoney(x.amount)}</span>}
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
 
       {showFuelForm && (
         <FuelForm

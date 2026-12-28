@@ -2423,3 +2423,23 @@ body { font-size: 0.9375rem; }
 .vform-section-head small { margin-inline-start: auto; color: var(--text-muted); font-weight: 600; overflow-wrap: anywhere; }
 .vform-actions { position: sticky; bottom: 0; padding-top: .6rem; background: var(--card); }
 @media (max-width: 380px) { .bottom-tabbar--five .bottom-tabbar__label { font-size: .56rem; } }
+
+/* Scadenze: soglia unica 60/30/7 giorni, grafica originale */
+.auto-next--far { border-color: var(--border); box-shadow: none; }
+.auto-next--far .auto-next__label, .auto-next--far .auto-next__days { color: var(--text-muted); }
+.auto-next--near { border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
+.auto-next--near .auto-next__label, .auto-next--near .auto-next__days { color: var(--amber); }
+.auto-next--urgent, .auto-next--overdue { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.auto-next--urgent .auto-next__label, .auto-next--urgent .auto-next__days,
+.auto-next--overdue .auto-next__label, .auto-next--overdue .auto-next__days { color: var(--danger); }
+.upcoming-reminders__far { margin: 0; }
+.upcoming-reminders__icon--near { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
+.upcoming-reminders__icon--warning { background: var(--warn-soft); color: var(--warn-ink, var(--warn)); }
+.upcoming-reminders__icon--urgent, .upcoming-reminders__icon--overdue { background: var(--red-soft); color: var(--danger); }
+.upcoming-reminders__bar--near .upcoming-reminders__bar-fill { background: var(--amber); }
+.upcoming-reminders__bar--warning .upcoming-reminders__bar-fill { background: var(--warn); }
+.upcoming-reminders__bar--urgent .upcoming-reminders__bar-fill,
+.upcoming-reminders__bar--overdue .upcoming-reminders__bar-fill { background: var(--danger); }
+.reminder-item--near .reminder-item__badge { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
+.reminder-item--warning .reminder-item__badge { background: var(--warn-soft); color: var(--warn-ink, var(--warn)); }
+.reminder-item--urgent .reminder-item__badge, .reminder-item--overdue .reminder-item__badge { background: var(--red-soft); color: var(--danger); }

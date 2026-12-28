@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import type { Reminder, Vehicle } from "../types";
 import { getNumberLocale } from "../utils/locale";
 import { kmToDisplayDistance, type DistanceUnit } from "../utils/settings";
-import { estimateDateForKm, getKmPerDay, reminderStatus } from "../utils/kmForecast";
+import { estimateDateForKm, getKmPerDay, reminderUrgency } from "../utils/kmForecast";
+import { calendarDaysUntil, type ReminderUrgency } from "../utils/calculations";
 import { formatForecastDate } from "../utils/dates";
 
 type LightId = "oil" | "battery" | "coolant" | "brake" | "tires" | "wrench";
@@ -38,7 +39,7 @@ interface RowData {
   vehicleName: string;
   icon: LightId | "clipboard";
   label: string;
-  status: "overdue" | "soon" | "ok";
+  status: ReminderUrgency;
   progress: number; // 0-100, quanta "strada" resta prima della scadenza (100 = appena fatta, 0 = scaduta)
   remainingText: string;
   /** Data stimata per le scadenze a km (es. "circa il 20 nov"), sotto i km rimanenti. */
@@ -47,8 +48,8 @@ interface RowData {
 
 function buildRow(r: Reminder, vehicle: Vehicle | undefined, locale: string, t: (k: string, o?: Record<string, unknown>) => string, distanceUnit: DistanceUnit, includeAll = false): RowData | null {
   if (!vehicle || r.completed) return null;
-  const status = reminderStatus(r, vehicle.currentKm);
-  if (status === "ok" && !includeAll) return null;
+  const status = reminderUrgency(r, vehicle.currentKm);
+  if (status === "far") return null;
 
   const icon: LightId | "clipboard" = (r.catalogKey && CATALOG_KEY_TO_ICON[r.catalogKey]) || "clipboard";
 
@@ -67,11 +68,11 @@ function buildRow(r: Reminder, vehicle: Vehicle | undefined, locale: string, t: 
     const warningKm = 1000;
     progress = Math.max(0, Math.min(100, (remaining / warningKm) * 100));
   } else if (r.type === "data" && r.dueDate) {
-    const diffDays = (new Date(r.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
-    remainingText = diffDays > 0
-      ? t("dashboardGarage.reminderInDays", { days: Math.ceil(diffDays) })
+    const diffDays = calendarDaysUntil(r.dueDate);
+    remainingText = diffDays >= 0
+      ? t("dashboardGarage.reminderInDays", { days: diffDays })
       : t("dashboardGarage.reminderOverdue", { label: "" }).trim();
-    const warningDays = 30;
+    const warningDays = 60;
     progress = Math.max(0, Math.min(100, (diffDays / warningDays) * 100));
   }
 
@@ -111,7 +112,25 @@ export default function UpcomingReminders({ vehicles, reminders, distanceUnit, o
     })
     .slice(0, limit);
 
-  if (rows.length === 0) return null;
+  if (rows.length === 0) {
+    if (!includeAll) return null;
+    const nextFar = reminders
+      .filter((r) => !r.completed && vehicleById.has(r.vehicleId))
+      .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") || (a.dueKm ?? Infinity) - (b.dueKm ?? Infinity))[0];
+    if (!nextFar) return null;
+    const when = nextFar.dueDate
+      ? new Date(nextFar.dueDate).toLocaleDateString(locale, { month: "short", year: "numeric" })
+      : nextFar.dueKm != null
+        ? `${kmToDisplayDistance(nextFar.dueKm, distanceUnit).toLocaleString(locale, { maximumFractionDigits: 0 })} ${distanceUnit}`
+        : "";
+    return (
+      <section className={`upcoming-reminders${variant === "attached" ? " upcoming-reminders--attached" : ""}`}>
+        <p className="home-empty upcoming-reminders__far">
+          {t("home.noUpcoming")} {t("auto.nextDeadline", "Prossima scadenza")}: {nextFar.label}{when ? ` · ${when}` : ""}
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section className={`upcoming-reminders${variant === "attached" ? " upcoming-reminders--attached" : ""}`}>

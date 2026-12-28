@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import type { FuelEntry } from "../../types";
-import { averageConsumption, averageElectricConsumption, calculateConsumption, calculateElectricConsumption, calculateVehicleCosts, isReminderDue, mainFuelSource, kmDrivenInMonth, monthCostPerKm } from "../calculations";
+import { averageConsumption, averageElectricConsumption, calculateConsumption, calculateElectricConsumption, calculateVehicleCosts, calendarDaysUntil, isReminderDue, mainFuelSource, reminderUrgencyForDays, kmDrivenInMonth, monthCostPerKm } from "../calculations";
 
 let n = 0;
 function fuel(km: number, liters: number, fullTank: boolean, totalCost = liters * 2, source: FuelEntry["source"] = "benzina"): FuelEntry {
@@ -166,5 +166,17 @@ describe("costo al km del mese (Home = Statistiche)", () => {
   });
   it("senza lettura precedente nessun costo inventato", () => {
     expect(monthCostPerKm(100, [{ date: "2026-12-01", km: 1000 }], "2026-12")).toBeNull();
+  });
+});
+
+describe("calendarDaysUntil", () => {
+  it("stesso conteggio a qualsiasi ora del giorno (niente 698/699)", () => {
+    expect(calendarDaysUntil("2028-11-25", new Date("2026-12-28T00:30:00").getTime())).toBe(698);
+    expect(calendarDaysUntil("2028-11-25", new Date("2026-12-28T23:30:00").getTime())).toBe(698);
+    expect(calendarDaysUntil("2026-12-28", new Date("2026-12-28T23:59:00").getTime())).toBe(0);
+    expect(calendarDaysUntil("2026-12-27", new Date("2026-12-28T00:01:00").getTime())).toBe(-1);
+  });
+  it("soglie 61/60/30/7/0/scaduta", () => {
+    expect([61,60,30,7,0,-1].map(reminderUrgencyForDays)).toEqual(["far","near","warning","urgent","urgent","overdue"]);
   });
 });
