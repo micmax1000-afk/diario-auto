@@ -319,7 +319,6 @@ export default function StatsCharts({ vehicle, fuelEntries, fuelPoints, electric
             </p>
           )}
         </div>
-      )}
 
       </>) : <p className="stats-chart__empty">{t("charts.empty")}</p>)}
 

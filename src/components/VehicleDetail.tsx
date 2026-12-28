@@ -676,7 +676,6 @@ export default function VehicleDetail({
                       {t("detail.newFuel")}
                     </button>
                   )}
-                  {statsTab === "rifornimenti" && (<>
             {canCharge && (
                     <button type="button" className="big-btn big-btn--blue" onClick={() => setShowChargingForm(true)}>
                       <ActionGridIcon name="bolt" />
