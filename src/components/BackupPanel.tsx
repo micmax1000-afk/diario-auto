@@ -9,6 +9,7 @@ import { exportTextFile } from "../utils/nativeFileExport";
 import PremiumScreen from "./PremiumScreen";
 import { localDateString } from "../utils/dates";
 import CsvImportPanel from "./CsvImportPanel";
+import { useAppSettings } from "../contexts/AppSettingsContext";
 import {
   AUTO_BACKUP_FREQUENCIES,
   getAutoBackupFrequency,
@@ -55,6 +56,7 @@ interface Props {
 
 export default function BackupPanel({ vehicles, fuelEntries, maintenanceEntries, expenseEntries, chargingEntries, onRestored }: Props) {
   const { t, i18n } = useTranslation();
+  const { currency } = useAppSettings();
   const { isPro } = useProStatus();
   const [showPremium, setShowPremium] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -136,11 +138,11 @@ export default function BackupPanel({ vehicles, fuelEntries, maintenanceEntries,
   }
 
   const handleExportFuelCsv = () =>
-    exportCsv(fuelEntries.length, "backupPanel.noFuelToExport", () => fuelEntriesToCsv(fuelEntries, vehicles), "rifornimenti", "backupPanel.fuelExportedOk");
+    exportCsv(fuelEntries.length, "backupPanel.noFuelToExport", () => fuelEntriesToCsv(fuelEntries, vehicles, { currency, language: i18n.language }), "rifornimenti", "backupPanel.fuelExportedOk");
   const handleExportMaintenanceCsv = () =>
-    exportCsv(maintenanceEntries.length, "backupPanel.noMaintenanceToExport", () => maintenanceEntriesToCsv(maintenanceEntries, vehicles), "manutenzioni", "backupPanel.maintenanceExportedOk");
+    exportCsv(maintenanceEntries.length, "backupPanel.noMaintenanceToExport", () => maintenanceEntriesToCsv(maintenanceEntries, vehicles, { currency, language: i18n.language }), "manutenzioni", "backupPanel.maintenanceExportedOk");
   const handleExportExpensesCsv = () =>
-    exportCsv(expenseEntries.length, "backupPanel.noExpensesToExport", () => expenseEntriesToCsv(expenseEntries, vehicles), "spese", "backupPanel.expensesExportedOk");
+    exportCsv(expenseEntries.length, "backupPanel.noExpensesToExport", () => expenseEntriesToCsv(expenseEntries, vehicles, { currency, language: i18n.language }), "spese", "backupPanel.expensesExportedOk");
 
   function handleImportClick() {
     fileInputRef.current?.click();

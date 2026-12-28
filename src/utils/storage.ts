@@ -425,8 +425,43 @@ export function toCsvRow(values: (string | number)[]): string {
     .join(";");
 }
 
-export function fuelEntriesToCsv(entries: FuelEntry[], vehicles: Vehicle[]): string {
-  const header = toCsvRow(["Data", "Veicolo", "Km", "Litri/kWh", "Costo (EUR)", "Alimentazione", "Pieno", "Note"]);
+export interface CsvExportOptions {
+  /** Codice ISO della valuta scelta (default EUR). */
+  currency?: string;
+  /** Lingua dell'app per le intestazioni (default italiano). */
+  language?: string;
+}
+
+const CSV_HEADERS: Record<string, Record<string, string>> = {
+  it: { date: "Data", vehicle: "Veicolo", km: "Km", quantity: "Quantità (l/kg/kWh)", cost: "Costo", fuel: "Alimentazione", full: "Pieno", notes: "Note", category: "Categoria", description: "Descrizione", parts: "Ricambi", labor: "Manodopera", workshop: "Officina", amount: "Importo", yes: "Sì", no: "No" },
+  en: { date: "Date", vehicle: "Vehicle", km: "Km", quantity: "Quantity (l/kg/kWh)", cost: "Cost", fuel: "Fuel", full: "Full tank", notes: "Notes", category: "Category", description: "Description", parts: "Parts", labor: "Labor", workshop: "Workshop", amount: "Amount", yes: "Yes", no: "No" },
+  es: { date: "Fecha", vehicle: "Vehículo", km: "Km", quantity: "Cantidad (l/kg/kWh)", cost: "Coste", fuel: "Combustible", full: "Lleno", notes: "Notas", category: "Categoría", description: "Descripción", parts: "Repuestos", labor: "Mano de obra", workshop: "Taller", amount: "Importe", yes: "Sí", no: "No" },
+  fr: { date: "Date", vehicle: "Véhicule", km: "Km", quantity: "Quantité (l/kg/kWh)", cost: "Coût", fuel: "Carburant", full: "Plein", notes: "Notes", category: "Catégorie", description: "Description", parts: "Pièces", labor: "Main-d'œuvre", workshop: "Garage", amount: "Montant", yes: "Oui", no: "Non" },
+  pt: { date: "Data", vehicle: "Veículo", km: "Km", quantity: "Quantidade (l/kg/kWh)", cost: "Custo", fuel: "Combustível", full: "Cheio", notes: "Notas", category: "Categoria", description: "Descrição", parts: "Peças", labor: "Mão de obra", workshop: "Oficina", amount: "Valor", yes: "Sim", no: "Não" },
+  de: { date: "Datum", vehicle: "Fahrzeug", km: "Km", quantity: "Menge (l/kg/kWh)", cost: "Kosten", fuel: "Kraftstoff", full: "Voll", notes: "Notizen", category: "Kategorie", description: "Beschreibung", parts: "Teile", labor: "Arbeitslohn", workshop: "Werkstatt", amount: "Betrag", yes: "Ja", no: "Nein" },
+  ru: { date: "Дата", vehicle: "Автомобиль", km: "Km", quantity: "Количество (л/кг/кВт·ч)", cost: "Стоимость", fuel: "Топливо", full: "Полный бак", notes: "Заметки", category: "Категория", description: "Описание", parts: "Запчасти", labor: "Работа", workshop: "Сервис", amount: "Сумма", yes: "Да", no: "Нет" },
+  id: { date: "Tanggal", vehicle: "Kendaraan", km: "Km", quantity: "Jumlah (l/kg/kWh)", cost: "Biaya", fuel: "Bahan bakar", full: "Penuh", notes: "Catatan", category: "Kategori", description: "Deskripsi", parts: "Suku cadang", labor: "Jasa", workshop: "Bengkel", amount: "Jumlah", yes: "Ya", no: "Tidak" },
+  hi: { date: "तारीख", vehicle: "वाहन", km: "Km", quantity: "मात्रा (l/kg/kWh)", cost: "लागत", fuel: "ईंधन", full: "फुल टैंक", notes: "नोट्स", category: "श्रेणी", description: "विवरण", parts: "पुर्जे", labor: "मजदूरी", workshop: "वर्कशॉप", amount: "राशि", yes: "हाँ", no: "नहीं" },
+  ar: { date: "التاريخ", vehicle: "المركبة", km: "Km", quantity: "الكمية (لتر/كغ/kWh)", cost: "التكلفة", fuel: "الوقود", full: "ممتلئ", notes: "ملاحظات", category: "الفئة", description: "الوصف", parts: "قطع الغيار", labor: "أجور العمل", workshop: "الورشة", amount: "المبلغ", yes: "نعم", no: "لا" },
+};
+
+function csvLabels(options: CsvExportOptions) {
+  const lang = (options.language ?? "it").slice(0, 2);
+  return { h: CSV_HEADERS[lang] ?? CSV_HEADERS.it, currency: options.currency ?? "EUR" };
+}
+
+/** Importo CSV con i decimali reali della valuta (JPY/KRW/VND: interi). */
+function csvAmount(value: number, currency: string): string {
+  let digits = 2;
+  try {
+    digits = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch { /* valuta sconosciuta: 2 decimali */ }
+  return (Number(value) || 0).toFixed(digits);
+}
+
+export function fuelEntriesToCsv(entries: FuelEntry[], vehicles: Vehicle[], options: CsvExportOptions = {}): string {
+  const { h, currency } = csvLabels(options);
+  const header = toCsvRow([h.date, h.vehicle, h.km, h.quantity, `${h.cost} (${currency})`, h.fuel, h.full, h.notes]);
   const rows = entries.map((e) => {
     const vehicleName = vehicles.find((v) => v.id === e.vehicleId)?.name ?? "";
     return toCsvRow([
@@ -434,27 +469,21 @@ export function fuelEntriesToCsv(entries: FuelEntry[], vehicles: Vehicle[]): str
       vehicleName,
       e.km,
       e.liters,
-      (Number(e.totalCost) || 0).toFixed(2),
+      csvAmount(e.totalCost, currency),
       e.source,
-      e.fullTank ? "Sì" : "No",
+      e.fullTank ? h.yes : h.no,
       e.notes ?? "",
     ]);
   });
   return "\uFEFF" + [header, ...rows].join("\n");
 }
 
-export function maintenanceEntriesToCsv(entries: MaintenanceEntry[], vehicles: Vehicle[]): string {
+export function maintenanceEntriesToCsv(entries: MaintenanceEntry[], vehicles: Vehicle[], options: CsvExportOptions = {}): string {
+  const { h, currency } = csvLabels(options);
   const header = toCsvRow([
-    "Data",
-    "Veicolo",
-    "Km",
-    "Categoria",
-    "Descrizione",
-    "Costo totale (EUR)",
-    "Ricambi (EUR)",
-    "Manodopera (EUR)",
-    "Officina",
-    "Note",
+    h.date, h.vehicle, h.km, h.category, h.description,
+    `${h.cost} (${currency})`, `${h.parts} (${currency})`, `${h.labor} (${currency})`,
+    h.workshop, h.notes,
   ]);
   const rows = entries.map((e) => {
     const vehicleName = vehicles.find((v) => v.id === e.vehicleId)?.name ?? "";
@@ -464,9 +493,9 @@ export function maintenanceEntriesToCsv(entries: MaintenanceEntry[], vehicles: V
       e.km,
       e.category,
       e.description,
-      (Number(e.cost) || 0).toFixed(2),
-      e.partsCost !== undefined ? e.partsCost.toFixed(2) : "",
-      e.laborCost !== undefined ? e.laborCost.toFixed(2) : "",
+      csvAmount(e.cost, currency),
+      e.partsCost !== undefined ? csvAmount(e.partsCost, currency) : "",
+      e.laborCost !== undefined ? csvAmount(e.laborCost, currency) : "",
       e.workshop ?? "",
       e.notes ?? "",
     ]);
@@ -474,11 +503,12 @@ export function maintenanceEntriesToCsv(entries: MaintenanceEntry[], vehicles: V
   return "\uFEFF" + [header, ...rows].join("\n");
 }
 
-export function expenseEntriesToCsv(entries: ExpenseEntry[], vehicles: Vehicle[]): string {
-  const header = toCsvRow(["Data", "Veicolo", "Categoria", "Descrizione", "Importo (EUR)", "Note"]);
+export function expenseEntriesToCsv(entries: ExpenseEntry[], vehicles: Vehicle[], options: CsvExportOptions = {}): string {
+  const { h, currency } = csvLabels(options);
+  const header = toCsvRow([h.date, h.vehicle, h.category, h.description, `${h.amount} (${currency})`, h.notes]);
   const rows = entries.map((e) => {
     const vehicleName = vehicles.find((v) => v.id === e.vehicleId)?.name ?? "";
-    return toCsvRow([isoToLocalDate(e.date), vehicleName, e.category, e.description, (Number(e.amount) || 0).toFixed(2), e.notes ?? ""]);
+    return toCsvRow([isoToLocalDate(e.date), vehicleName, e.category, e.description, csvAmount(e.amount, currency), e.notes ?? ""]);
   });
   return "\uFEFF" + [header, ...rows].join("\n");
 }

@@ -1523,7 +1523,7 @@
   },
   "smart": {
     "consumptionTitle": "खपत {{pct}}% बढ़ी",
-    "consumptionBody": "पिछली दो बार {{recent}} l/100 किमी, आम तौर पर {{usual}}। क्या जाँचें:",
+    "consumptionBody": "पिछली दो बार {{recent}} {{unit}}/100 किमी, आम तौर पर {{usual}}। क्या जाँचें:",
     "tipTyres": "टायर का दबाव",
     "tipLoad": "सामान और छत का कैरियर",
     "tipFilter": "एयर फ़िल्टर और सर्विस",

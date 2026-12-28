@@ -1,5 +1,6 @@
 import type { PDFFont } from "pdf-lib";
 import { accentRgb } from "./theme";
+import { pdfSafeText as pdfSafe } from "./pdfText";
 
 export interface TripReportRow {
   date: string;
@@ -26,8 +27,6 @@ const PAGE_HEIGHT = 841.89;
 const MARGIN = 40;
 const COLS = { date: 58, route: 125, purpose: 112, km: 40, kmAmount: 58, extras: 62, total: 60 };
 
-// Helvetica standard sa scrivere solo l'alfabeto latino (più €): il resto diventa "?".
-const pdfSafe = (s: string) => s.replace(/→/g, "-").replace(/[^\x20-\x7E\xA0-\xFF€]/g, "?");
 
 function fit(text: string, font: PDFFont, size: number, maxWidth: number): string {
   let s = pdfSafe(text);

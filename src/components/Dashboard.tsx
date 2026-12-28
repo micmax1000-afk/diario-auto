@@ -266,6 +266,7 @@ export default function Dashboard({
               <small>
                 {t("smart.consumptionBody", {
                   recent: alert.recent.toLocaleString(locale, { maximumFractionDigits: 1 }),
+                  unit: consumptionUnit(mainFuelSource(current.fuelType) ?? current.fuelType).replace("/100", ""),
                   usual: alert.usual.toLocaleString(locale, { maximumFractionDigits: 1 }),
                 })}
               </small>

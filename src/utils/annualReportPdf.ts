@@ -1,5 +1,6 @@
 import type { PDFFont, PDFPage, RGB } from "pdf-lib";
 import { accentRgb } from "./theme";
+import { pdfSafeText as pdfSafe } from "./pdfText";
 
 export interface ReportCategory {
   label: string;
@@ -45,8 +46,6 @@ const W = 595.28; // A4
 const H = 841.89;
 const M = 46;
 
-// Helvetica standard sa scrivere solo l'alfabeto latino (più €): il resto diventa "?".
-const pdfSafe = (s: string) => s.replace(/[→·]/g, (c) => (c === "→" ? "-" : "·")).replace(/[^\x20-\x7E\xA0-\xFF€]/g, "?");
 
 function fit(text: string, font: PDFFont, size: number, maxWidth: number): string {
   let s = pdfSafe(text);

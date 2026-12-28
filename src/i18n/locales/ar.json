@@ -1535,7 +1535,7 @@
   },
   "smart": {
     "consumptionTitle": "ارتفاع الاستهلاك بنسبة {{pct}}%",
-    "consumptionBody": "في آخر تعبئتين {{recent}} ل/100 كم، والمعتاد {{usual}}. ما الذي يجب فحصه:",
+    "consumptionBody": "في آخر تعبئتين {{recent}} {{unit}}/100 كم، والمعتاد {{usual}}. ما الذي يجب فحصه:",
     "tipTyres": "ضغط الإطارات",
     "tipLoad": "الأحمال وحامل السقف",
     "tipFilter": "فلتر الهواء والصيانة",
