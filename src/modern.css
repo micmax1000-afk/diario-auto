@@ -2546,21 +2546,25 @@ body { font-size: 0.95rem; line-height: 1.42; }
   line-height: 1.4;
 }
 
-/* Auto: segmenti con etichette intere su una riga in tutte le lingue.
-   Il font segue la larghezza schermo (vw), così "Manutenzione" e
-   "Rifornimenti" non si spezzano; con testo grande resta leggibile. */
+/* Auto: segmenti in tutte le lingue senza tagli né parole spezzate.
+   Controllo 10 lingue a 360px: spagnolo, portoghese, russo e arabo
+   superavano la colonna con nowrap+overflow hidden. Il font segue la
+   larghezza schermo (vw, minimo in px così il testo grande non lo
+   rialza) e le etichette di più parole vanno a capo tra le parole. */
 .auto-segments { gap: 0.35rem; }
 .auto-segments .period-filter__btn {
   min-height: 44px;
   padding: 0.5rem 0.08rem;
-  font-size: clamp(0.64rem, 2.95vw, 0.82rem);
+  font-size: clamp(8px, 2.6vw, 0.78rem);
   letter-spacing: -0.02em;
   line-height: 1.1;
-  white-space: nowrap;
-  overflow: hidden;
+  white-space: normal;
+  overflow: visible;
   overflow-wrap: normal;
   word-break: normal;
+  hyphens: none;
 }
+[dir="rtl"] .auto-segments .period-filter__btn { letter-spacing: normal; }
 .period-filter { margin-bottom: 0.6rem; }
 .period-filter__btn { min-height: 44px; }
 
@@ -2570,7 +2574,7 @@ body { font-size: 0.95rem; line-height: 1.42; }
   min-height: 88px;
   gap: 0.4rem;
   padding: 0.72rem 0.25rem 0.65rem;
-  font-size: clamp(0.7rem, 3.35vw, 0.84rem);
+  font-size: clamp(9px, 3.15vw, 0.82rem);
   line-height: 1.18;
   overflow-wrap: normal;
   word-break: normal;
@@ -2579,7 +2583,9 @@ body { font-size: 0.95rem; line-height: 1.42; }
 .add-sheet__icon { width: 40px; height: 40px; border-radius: 13px; }
 .add-sheet__repeat { padding: 0.68rem 0.8rem; margin-bottom: 0.65rem; }
 
-/* Garage: badge km dentro la scheda, pulsanti separati, venduto su una riga */
+/* Garage: badge km dentro la scheda, pulsanti separati, venduto su una
+   riga; in russo (e tedesco a 320px) la riga non ci sta e "venduto"
+   va a capo invece di uscire dalla scheda. */
 .vehicle-card__stamp {
   top: 0.8rem;
   right: 0.8rem;
@@ -2597,7 +2603,7 @@ body { font-size: 0.95rem; line-height: 1.42; }
   align-items: center;
   justify-content: flex-start;
   gap: 0.5rem;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 .vehicle-card__footer .btn { flex: none; min-width: 0; }
 .vehicle-card__sold {

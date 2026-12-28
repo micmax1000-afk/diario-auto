@@ -25,15 +25,18 @@ describe("densità compatta globale", () => {
   });
 
   it("segmenti Auto e tessere Registra non spezzano le parole", () => {
-    expect(compact).toMatch(/\.auto-segments \.period-filter__btn \{[^}]*white-space: nowrap;/s);
+    expect(compact).toMatch(/\.auto-segments \.period-filter__btn \{[^}]*white-space: normal;/s);
+    expect(compact).toMatch(/\.auto-segments \.period-filter__btn \{[^}]*overflow: visible;/s);
+    expect(compact).toContain('[dir="rtl"] .auto-segments .period-filter__btn { letter-spacing: normal; }');
     expect(compact).toMatch(/\.auto-segments \.period-filter__btn \{[^}]*font-size: clamp\([^)]*vw/s);
     expect(compact).toMatch(/\.add-sheet__tile \{[^}]*overflow-wrap: normal;/s);
     expect(compact).toMatch(/\.add-sheet__tile \{[^}]*word-break: normal;/s);
   });
 
-  it("Garage: badge dentro la scheda e venduto su una riga", () => {
+  it("Garage: badge dentro la scheda, venduto a capo se la riga non ci sta", () => {
     expect(compact).toMatch(/\.vehicle-card__stamp \{[^}]*top: 0\.8rem;/s);
     expect(compact).toMatch(/\.vehicle-card__footer \{[^}]*gap: 0\.5rem;/s);
+    expect(compact).toMatch(/\.vehicle-card__footer \{[^}]*flex-wrap: wrap;/s);
     expect(compact).toMatch(/\.vehicle-card__sold \{[^}]*white-space: nowrap;/s);
   });
 
