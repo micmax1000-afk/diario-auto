@@ -45,10 +45,10 @@ interface RowData {
   forecastText?: string;
 }
 
-function buildRow(r: Reminder, vehicle: Vehicle | undefined, locale: string, t: (k: string, o?: Record<string, unknown>) => string, distanceUnit: DistanceUnit): RowData | null {
+function buildRow(r: Reminder, vehicle: Vehicle | undefined, locale: string, t: (k: string, o?: Record<string, unknown>) => string, distanceUnit: DistanceUnit, includeAll = false): RowData | null {
   if (!vehicle || r.completed) return null;
   const status = reminderStatus(r, vehicle.currentKm);
-  if (status === "ok") return null;
+  if (status === "ok" && !includeAll) return null;
 
   const icon: LightId | "clipboard" = (r.catalogKey && CATALOG_KEY_TO_ICON[r.catalogKey]) || "clipboard";
 
@@ -92,15 +92,17 @@ interface Props {
   showVehicleName?: boolean;
   /** "attached": riquadro agganciato sotto la scheda di un veicolo. */
   variant?: "card" | "attached";
+  /** Home: mostra anche le scadenze lontane, non solo quelle urgenti. */
+  includeAll?: boolean;
 }
 
-export default function UpcomingReminders({ vehicles, reminders, distanceUnit, onOpenReminder, onViewAll, limit = 5, title, showVehicleName = false, variant = "card" }: Props) {
+export default function UpcomingReminders({ vehicles, reminders, distanceUnit, onOpenReminder, onViewAll, limit = 5, title, showVehicleName = false, variant = "card", includeAll = false }: Props) {
   const { t, i18n } = useTranslation();
   const locale = getNumberLocale(i18n.language);
   const vehicleById = new Map(vehicles.map((v) => [v.id, v]));
 
   const rows = reminders
-    .map((r) => buildRow(r, vehicleById.get(r.vehicleId), locale, t, distanceUnit))
+    .map((r) => buildRow(r, vehicleById.get(r.vehicleId), locale, t, distanceUnit, includeAll))
     .filter((r): r is RowData => r !== null)
     .sort((a, b) => {
       if (a.status === "overdue" && b.status !== "overdue") return -1;

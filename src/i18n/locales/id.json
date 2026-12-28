@@ -87,7 +87,20 @@
     "bodyNone": "Tidak ada",
     "carColorTitle": "Warna mobil",
     "dualFuelGroup": "Bahan bakar ganda",
-    "errorYear": "Tahun tidak valid: periksa apakah tahunnya nyata."
+    "errorYear": "Tahun tidak valid: periksa apakah tahunnya nyata.",
+    "stepOf": "Langkah {{step}} dari 3",
+    "step1Body": "Tiga hal dan selesai. Sisanya bisa ditambah kapan saja.",
+    "step2Body": "Detail opsional. Lewati jika tidak ada di tangan.",
+    "step3Body": "Tampilan opsional. Lihat tampilannya di Beranda.",
+    "editHint": "Hal penting terbuka. Sisanya di bawah.",
+    "saveNow": "Simpan sekarang",
+    "continue": "Lanjut",
+    "skip": "Lewati",
+    "moreCombos": "Bahan bakar ganda lain",
+    "kmHint": "Angka di dasbor. Perkiraan juga boleh.",
+    "sectionEssential": "Penting",
+    "sectionDetails": "Detail opsional",
+    "sectionLook": "Tampilan"
   },
   "fuelType": {
     "benzina": "Bensin",
@@ -919,7 +932,8 @@
     "dataQualityHint": "Catat setidaknya dua kali pengisian bahan bakar yang ditandai sebagai \"penuh\" untuk mendapatkan angka konsumsi rata-rata yang akurat.",
     "movements": "Isi BBM",
     "home": "Beranda",
-    "obd": "OBD"
+    "obd": "OBD",
+    "auto": "Mobil"
   },
   "dashboardGarage": {
     "heroLabel": "Garasi Anda,",
@@ -1346,7 +1360,9 @@
     "exampleBody": "Angka ini adalah contoh: dengan mobil Anda, Anda akan melihat pengeluaran bulan ini, konsumsi nyata, dan biaya per km.",
     "consumptionMissing": "Isi penuh untuk menghitungnya: hanya dengan pengisian sebagian, konsumsi belum bisa diketahui.",
     "consumptionMissingCharge": "Isi daya lagi untuk menghitungnya: perlu pengisian kedua dengan km.",
-    "vehiclePosition": "Kendaraan {{current}} dari {{total}}: {{name}}"
+    "vehiclePosition": "Kendaraan {{current}} dari {{total}}: {{name}}",
+    "statsComplete": "Lengkap",
+    "totalAlways": "Total selamanya"
   },
   "addSheet": {
     "open": "Catat",
@@ -1683,5 +1699,15 @@
     "languageLabel": "Bahasa",
     "themeLabel": "Tema",
     "textSizeLabel": "Ukuran teks"
+  },
+  "auto": {
+    "segmentsLabel": "Bagian mobil",
+    "nextDeadline": "Tenggat berikutnya",
+    "nextDeadlineHint": "Ketuk untuk menandai selesai atau menunda",
+    "daysShort": "{{count}} hari",
+    "timeline": "Kronologi gabungan",
+    "filter": "Filter",
+    "filterAll": "Semua",
+    "timelineEmpty": "Tidak ada untuk filter ini."
   }
 }

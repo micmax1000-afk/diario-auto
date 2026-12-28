@@ -1,11 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Vehicle, Reminder, MaintenanceEntry, FuelEntry, ChargingEntry, ExpenseEntry } from "../types";
 import { getNumberLocale } from "../utils/locale";
 import { formatDistance } from "../utils/settings";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import UpcomingReminders from "./UpcomingReminders";
-import CategoryIcon from "./CategoryIcon";
+const CostChart = lazy(() => import("./CostChart"));
+const FuelPriceChart = lazy(() => import("./FuelPriceChart"));
 import { vehicleVisual } from "../utils/carImages";
 import { shade } from "../utils/bodyTypes";
 import {
@@ -16,7 +17,6 @@ import {
   mainFuelSource,
   consumptionAlert,
   consumptionUnit,
-  quantityUnit,
   monthCostPerKm,
 } from "../utils/calculations";
 import { getMeta, setMeta } from "../utils/db";
@@ -56,7 +56,7 @@ export default function Dashboard({
   onOpenReminder,
   onOpenReminders,
   onOpenStats,
-  onOpenActivity,
+  onOpenActivity: _onOpenActivity,
   onOpenSettings,
 }: Props) {
   const { t, i18n } = useTranslation();
@@ -186,19 +186,13 @@ export default function Dashboard({
   const costPerKm = monthCostPerKm(monthSpend, [...vFuel, ...vCharge, ...vMaint], ym);
   const consumptionMissing = per100 === null && (vFuel.length > 0 || vCharge.length > 0);
   const monthName = new Date().toLocaleDateString(locale, { month: "long" });
+  const totalSpend = allCosts.reduce((a, x) => a + x.v, 0);
+  const categoryTotals = [
+    { key: "fuel", label: t("summary.fuel"), value: vFuel.reduce((a, e) => a + e.totalCost, 0) + vCharge.reduce((a, e) => a + e.totalCost, 0), color: "var(--warn)" },
+    { key: "maintenance", label: t("summary.maintenance"), value: vMaint.reduce((a, e) => a + e.cost, 0), color: "var(--green)" },
+    { key: "expenses", label: t("summary.expensesLong"), value: vExp.reduce((a, e) => a + e.amount, 0), color: "var(--purple)" },
+  ];
 
-  // ---- Attività recente ----
-  type Activity = { key: string; kind: ActivityKind; category: string; date: string; title: string; sub: string; amount: number };
-  const unit = quantityUnit(current.fuelType);
-  const fmtDate = (d: string) => new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
-  const activities: Activity[] = [
-    ...vFuel.map((e) => ({ key: "f" + e.id, kind: "fuel" as const, category: e.source, date: e.date, title: t(e.fullTank ? "home.fullTank" : "home.partialFill"), sub: `${fmtDate(e.date)} · ${e.liters.toLocaleString(locale, { maximumFractionDigits: 1 })} ${e.source === "elettrico" ? "kWh" : unit} · ${formatDistance(e.km, distanceUnit, locale)}`, amount: e.totalCost })),
-    ...vCharge.map((e) => ({ key: "c" + e.id, kind: "charging" as const, category: "", date: e.date, title: t("home.charge"), sub: `${fmtDate(e.date)} · ${e.kWh.toLocaleString(locale, { maximumFractionDigits: 1 })} kWh · ${formatDistance(e.km, distanceUnit, locale)}`, amount: e.totalCost })),
-    ...vMaint.map((e) => ({ key: "m" + e.id, kind: "maintenance" as const, category: e.category, date: e.date, title: t(`maintenanceCategory.${e.category}`), sub: [fmtDate(e.date), e.description].filter(Boolean).join(" · "), amount: e.cost })),
-    ...vExp.map((e) => ({ key: "e" + e.id, kind: "expense" as const, category: e.category, date: e.date, title: t(`expenseCategory.${e.category}`), sub: [fmtDate(e.date), e.description].filter(Boolean).join(" · "), amount: e.amount })),
-  ]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 3);
 
   return (
     <div className="home home--hero">
@@ -298,56 +292,53 @@ export default function Dashboard({
       )}
 
       <div className="home-sect">
-        <h2>{t("home.thisMonth")}</h2>
-        <button type="button" onClick={onOpenStats}>{t("home.statsLink")} ›</button>
-      </div>
-      <button type="button" className="home-kpis" onClick={onOpenStats}>
-        <span className="home-kpi">
-          <span className="home-kpi__label">{monthName.charAt(0).toUpperCase() + monthName.slice(1)}</span>
-          <b>{formatMoney(monthSpend, 0)}</b>
-        </span>
-        <span className="home-kpi">
-          <span className="home-kpi__label">{t("home.consumption")}</span>
-          <b>
-            {per100 !== null ? per100.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"} <small>{consumptionUnit(current.fuelType)}</small>
-          </b>
-        </span>
-        <span className="home-kpi">
-          <span className="home-kpi__label">{t("home.costPerKm")}</span>
-          <b>{costPerKm !== null ? formatMoney(costPerKm, 3) : "–"}</b>
-        </span>
-      </button>
-      {consumptionMissing && <p className="home-kpi-note">{t(electric ? "home.consumptionMissingCharge" : "home.consumptionMissing")}</p>}
-
-      <div className="home-sect">
         <h2>{t("home.upcoming")}</h2>
-        <button type="button" onClick={onOpenReminders}>{t("home.all")}</button>
+        <button type="button" onClick={onOpenReminders}>{t("home.all")} ›</button>
       </div>
-      {reminders.some((r) => r.vehicleId === current.id && !r.completed && reminderStatus(r, current.currentKm) !== "ok") ? (
-        <UpcomingReminders vehicles={[current]} reminders={reminders} distanceUnit={distanceUnit} onOpenReminder={onOpenReminder} limit={3} />
+      {reminders.some((r) => r.vehicleId === current.id && !r.completed) ? (
+        <UpcomingReminders vehicles={[current]} reminders={reminders} distanceUnit={distanceUnit} onOpenReminder={onOpenReminder} limit={3} includeAll />
       ) : (
         <p className="home-empty">{t("home.noUpcoming")}</p>
       )}
 
       <div className="home-sect">
-        <h2>{t("home.recent")}</h2>
+        <h2>{t("bottomNav.stats")}</h2>
+        <button type="button" onClick={onOpenStats}>{t("home.statsComplete", "Complete")} ›</button>
       </div>
-      {activities.length === 0 ? (
-        <p className="home-empty">{t("home.recentEmpty")}</p>
-      ) : (
-        <div className="home-list">
-          {activities.map((a) => (
-            <button key={a.key} type="button" className="home-item" onClick={() => onOpenActivity(current.id, a.kind)}>
-              <CategoryIcon kind={a.kind} category={a.category} />
-              <span className="home-item__mid">
-                <span className="home-item__title">{a.title}</span>
-                <span className="home-item__sub">{a.sub}</span>
-              </span>
-              <span className="home-item__amt">{formatMoney(a.amount)}</span>
-            </button>
-          ))}
+      <section className="home-stats" aria-label={t("bottomNav.stats")}>
+        <div className="home-kpis home-kpis--static">
+          <span className="home-kpi">
+            <span className="home-kpi__label">{monthName.charAt(0).toUpperCase() + monthName.slice(1)}</span>
+            <b>{formatMoney(monthSpend, 0)}</b>
+          </span>
+          <span className="home-kpi">
+            <span className="home-kpi__label">{t("home.consumption")}</span>
+            <b>{per100 !== null ? per100.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"} <small>{consumptionUnit(current.fuelType)}</small></b>
+          </span>
+          <span className="home-kpi">
+            <span className="home-kpi__label">{t("home.costPerKm")}</span>
+            <b>{costPerKm !== null ? formatMoney(costPerKm, 3) : "–"}</b>
+          </span>
         </div>
-      )}
+        {consumptionMissing && <p className="home-kpi-note">{t(electric ? "home.consumptionMissingCharge" : "home.consumptionMissing")}</p>}
+        <p className="home-stats__total"><span>{t("home.totalAlways", "Totale sempre")}</span><b>{formatMoney(totalSpend)}</b></p>
+        <div className="sbreak home-stats__cats">
+          {categoryTotals.map((c) => {
+            const pct = totalSpend > 0 ? (c.value / totalSpend) * 100 : 0;
+            return (
+              <div key={c.key} className="sbreak__row">
+                <span className="sbreak__name"><i style={{ background: c.color }} aria-hidden="true" />{c.label}</span>
+                <span className="sbreak__value">{formatMoney(c.value, 0)}<small>{Math.round(pct)}%</small></span>
+                <span className="sbreak__bar" aria-hidden="true"><i style={{ width: `${pct}%`, background: c.color }} /></span>
+              </div>
+            );
+          })}
+        </div>
+        <Suspense fallback={null}>
+          <CostChart fuelEntries={vFuel} chargingEntries={vCharge} maintenanceEntries={vMaint} expenseEntries={vExp} kmReadings={[...vFuel, ...vCharge, ...vMaint]} />
+          <FuelPriceChart fuelEntries={vFuel} />
+        </Suspense>
+      </section>
     </div>
   );
 }

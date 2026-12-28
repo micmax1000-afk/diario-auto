@@ -1,22 +1,23 @@
 import { useTranslation } from "react-i18next";
 
-// "statistiche", "impostazioni" e "obd" non sono nella barra: statistiche e
-// impostazioni si aprono dalla Home, i dati OBD2 live dalla schermata Utilità.
-export type TabId = "garage" | "movimenti" | "manutenzione" | "utilita" | "obd" | "statistiche" | "impostazioni";
+// Barra B approvata: cinque voci pari Home · Auto · Registra · Garage ·
+// Utilità. "statistiche", "impostazioni" e "obd" restano rotte interne
+// (statistiche dalla Home, OBD2 da Utilità), mai voci di barra.
+export type TabId = "home" | "auto" | "garage" | "utilita" | "obd" | "statistiche" | "impostazioni";
 
 interface Props {
   active: TabId;
   onChange: (tab: TabId) => void;
   urgentCount?: number;
-  /** Tasto + centrale: apre il foglio "Cosa vuoi registrare?". */
+  /** Voce Registra: apre il foglio "Cosa vuoi registrare?" (voce in testa). */
   onAdd: () => void;
   addOpen?: boolean;
 }
 
 function Icon({ name }: { name: string }) {
-  if (name === "garage") return <path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-2v-7H6v7H4a1 1 0 0 1-1-1z" />;
-  if (name === "movimenti") return <path d="M3 22V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 22h10M3 10h10M16 6.5l2.5 2.5V17a1.5 1.5 0 0 0 3 0v-5.5a2 2 0 0 0-.6-1.4L18 7" />;
-  if (name === "manutenzione") return <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />;
+  if (name === "home") return <path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-2v-7H6v7H4a1 1 0 0 1-1-1z" />;
+  if (name === "auto") return <><path d="M5 16 6.5 9.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 16M5 16h14M5 16v3h2.5v-1.5h9V19H19v-3" /><circle cx="7.5" cy="13.5" r=".6" fill="currentColor" /><circle cx="16.5" cy="13.5" r=".6" fill="currentColor" /></>;
+  if (name === "garage") return <><path d="M4 21V10l8-6 8 6v11M7 21v-8h10v8M7 16.5h10M7 19h10" /></>;
   if (name === "utilita") return <><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></>;
   return null;
 }
@@ -34,33 +35,35 @@ export default function BottomTabBar({ active, onChange, urgentCount = 0, onAdd,
       aria-current={active === id ? "page" : undefined}
     >
       <span className="bottom-tabbar__icon-wrap">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
           <Icon name={id} />
         </svg>
-        {id === "manutenzione" && urgentCount > 0 && <span className="bottom-tabbar__badge">{urgentCount > 9 ? "9+" : urgentCount}</span>}
+        {id === "auto" && urgentCount > 0 && <span className="bottom-tabbar__badge">{urgentCount > 9 ? "9+" : urgentCount}</span>}
       </span>
       <span className="bottom-tabbar__label">{label}</span>
     </button>
   );
+  const addLabel = t("addSheet.open");
   return (
-    <nav className="bottom-tabbar" aria-label={t("bottomNav.ariaLabel")}>
-      {tab("garage", t("bottomNav.home"))}
-      {tab("movimenti", t("bottomNav.movements", "Rifornimento"))}
-      <span className="bottom-tabbar__fab-wrap">
-        <button
-          type="button"
-          className={`bottom-tabbar__fab${addOpen ? " is-open" : ""}`}
-          onClick={onAdd}
-          aria-label={t("addSheet.open")}
-          aria-expanded={addOpen}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+    <nav className="bottom-tabbar bottom-tabbar--five" aria-label={t("bottomNav.ariaLabel")}>
+      {tab("home", t("bottomNav.home"))}
+      {tab("auto", t("bottomNav.auto", "Auto"))}
+      <button
+        type="button"
+        className={`bottom-tabbar__item bottom-tabbar__item--add${addOpen ? " is-open" : ""}`}
+        onClick={onAdd}
+        title={addLabel}
+        aria-label={addLabel}
+        aria-expanded={addOpen}
+      >
+        <span className="bottom-tabbar__add-circle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
             <path d="M12 5v14M5 12h14" />
           </svg>
-        </button>
-        <span className="bottom-tabbar__label">{t("addSheet.open")}</span>
-      </span>
-      {tab("manutenzione", t("bottomNav.maintenance"))}
+        </span>
+        <span className="bottom-tabbar__label">{addLabel}</span>
+      </button>
+      {tab("garage", t("bottomNav.garage"))}
       {tab("utilita", t("utilities.title"))}
     </nav>
   );

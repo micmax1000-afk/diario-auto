@@ -87,7 +87,20 @@
     "bodyNone": "Nessuno",
     "carColorTitle": "Colore auto",
     "dualFuelGroup": "Doppia alimentazione",
-    "errorYear": "Anno non valido: controlla che sia un anno reale."
+    "errorYear": "Anno non valido: controlla che sia un anno reale.",
+    "stepOf": "Passo {{step}} di 3",
+    "step1Body": "Tre cose e hai finito. Il resto puoi aggiungerlo quando vuoi.",
+    "step2Body": "Dettagli facoltativi. Se non li hai sottomano, salta pure.",
+    "step3Body": "Aspetto facoltativo. Guarda come apparirà in Home.",
+    "editHint": "Le cose importanti sono aperte. Il resto è qui sotto.",
+    "saveNow": "Salva ora",
+    "continue": "Continua",
+    "skip": "Salta",
+    "moreCombos": "Altre doppie alimentazioni",
+    "kmHint": "Quelli che leggi sul cruscotto. Va bene anche una stima.",
+    "sectionEssential": "Essenziali",
+    "sectionDetails": "Dettagli facoltativi",
+    "sectionLook": "Aspetto"
   },
   "fuelType": {
     "benzina": "Benzina",
@@ -920,7 +933,8 @@
     "dataQualityHint": "Registra almeno due rifornimenti segnati come pieno per ottenere un consumo medio affidabile.",
     "movements": "Rifornimento",
     "home": "Home",
-    "obd": "OBD"
+    "obd": "OBD",
+    "auto": "Auto"
   },
   "dashboardGarage": {
     "heroLabel": "Il tuo garage,",
@@ -1349,7 +1363,9 @@
     "exampleBody": "Questi numeri sono un esempio: con la tua auto vedrai spesa del mese, consumo reale e costo al km.",
     "consumptionMissing": "Fai un pieno per calcolarlo: con soli rifornimenti parziali il consumo non si può ancora sapere.",
     "consumptionMissingCharge": "Ricarica di nuovo per calcolarlo: serve una seconda ricarica con i km.",
-    "vehiclePosition": "Veicolo {{current}} di {{total}}: {{name}}"
+    "vehiclePosition": "Veicolo {{current}} di {{total}}: {{name}}",
+    "statsComplete": "Complete",
+    "totalAlways": "Totale sempre"
   },
   "addSheet": {
     "open": "Registra",
@@ -1686,5 +1702,15 @@
     "languageLabel": "Lingua",
     "themeLabel": "Tema",
     "textSizeLabel": "Dimensione testo"
+  },
+  "auto": {
+    "segmentsLabel": "Sezioni auto",
+    "nextDeadline": "Prossima scadenza",
+    "nextDeadlineHint": "Tocca per segnarla fatta o rimandarla",
+    "daysShort": "{{count}} g",
+    "timeline": "Cronologia unica",
+    "filter": "Filtra",
+    "filterAll": "Tutto",
+    "timelineEmpty": "Niente da mostrare per questo filtro."
   }
 }

@@ -87,7 +87,20 @@
     "bodyNone": "Keine",
     "carColorTitle": "Autofarbe",
     "dualFuelGroup": "Zwei Kraftstoffe",
-    "errorYear": "Ungültiges Jahr: Prüfe, ob es ein echtes Jahr ist."
+    "errorYear": "Ungültiges Jahr: Prüfe, ob es ein echtes Jahr ist.",
+    "stepOf": "Schritt {{step}} von 3",
+    "step1Body": "Drei Dinge und fertig. Den Rest kannst du später ergänzen.",
+    "step2Body": "Optionale Details. Überspringe sie, wenn du sie nicht zur Hand hast.",
+    "step3Body": "Optionales Aussehen. So erscheint es auf der Startseite.",
+    "editHint": "Das Wichtige ist geöffnet. Der Rest steht darunter.",
+    "saveNow": "Jetzt speichern",
+    "continue": "Weiter",
+    "skip": "Überspringen",
+    "moreCombos": "Weitere Doppelantriebe",
+    "kmHint": "Der Stand im Cockpit. Eine Schätzung reicht auch.",
+    "sectionEssential": "Wesentliches",
+    "sectionDetails": "Optionale Details",
+    "sectionLook": "Aussehen"
   },
   "fuelType": {
     "benzina": "Benzin",
@@ -920,7 +933,8 @@
     "dataQualityHint": "Erfasse mindestens zwei als „voll“ markierte Tankvorgänge, um einen zuverlässigen Durchschnittsverbrauch zu erhalten.",
     "movements": "Tanken",
     "home": "Start",
-    "obd": "OBD"
+    "obd": "OBD",
+    "auto": "Auto"
   },
   "dashboardGarage": {
     "heroLabel": "Deine Garage,",
@@ -1349,7 +1363,9 @@
     "exampleBody": "Diese Zahlen sind ein Beispiel: Mit deinem Auto siehst du Monatsausgaben, echten Verbrauch und Kosten pro km.",
     "consumptionMissing": "Volltanken zum Berechnen: Nur mit Teilbetankungen ist der Verbrauch noch nicht bekannt.",
     "consumptionMissingCharge": "Erneut laden zum Berechnen: Eine zweite Ladung mit km ist nötig.",
-    "vehiclePosition": "Fahrzeug {{current}} von {{total}}: {{name}}"
+    "vehiclePosition": "Fahrzeug {{current}} von {{total}}: {{name}}",
+    "statsComplete": "Alle",
+    "totalAlways": "Gesamt immer"
   },
   "addSheet": {
     "open": "Erfassen",
@@ -1686,5 +1702,15 @@
     "languageLabel": "Sprache",
     "themeLabel": "Design",
     "textSizeLabel": "Textgröße"
+  },
+  "auto": {
+    "segmentsLabel": "Auto-Bereiche",
+    "nextDeadline": "Nächste Frist",
+    "nextDeadlineHint": "Tippen, um sie als erledigt zu markieren oder zu verschieben",
+    "daysShort": "{{count}} T",
+    "timeline": "Gemeinsame Chronik",
+    "filter": "Filter",
+    "filterAll": "Alles",
+    "timelineEmpty": "Nichts für diesen Filter."
   }
 }

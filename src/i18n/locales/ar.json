@@ -87,7 +87,20 @@
     "bodyNone": "لا شيء",
     "carColorTitle": "لون السيارة",
     "dualFuelGroup": "وقود مزدوج",
-    "errorYear": "سنة غير صالحة: تحقق من أنها سنة حقيقية."
+    "errorYear": "سنة غير صالحة: تحقق من أنها سنة حقيقية.",
+    "stepOf": "الخطوة {{step}} من 3",
+    "step1Body": "ثلاثة أشياء وتنتهي. أضف الباقي متى شئت.",
+    "step2Body": "تفاصيل اختيارية. تخطها إن لم تكن في متناولك.",
+    "step3Body": "مظهر اختياري. شاهد كيف سيظهر في الرئيسية.",
+    "editHint": "الأمور المهمة مفتوحة. الباقي بالأسفل.",
+    "saveNow": "احفظ الآن",
+    "continue": "متابعة",
+    "skip": "تخطي",
+    "moreCombos": "أنواع وقود مزدوج أخرى",
+    "kmHint": "الرقم على لوحة العدادات. التقدير يكفي أيضًا.",
+    "sectionEssential": "الأساسيات",
+    "sectionDetails": "تفاصيل اختيارية",
+    "sectionLook": "المظهر"
   },
   "fuelType": {
     "benzina": "بنزين",
@@ -924,7 +937,8 @@
     "dataQualityHint": "سجّل عمليتي تزود بالوقود على الأقل بخزان ممتلئ للحصول على متوسط استهلاك موثوق.",
     "movements": "التزود بالوقود",
     "home": "الرئيسية",
-    "obd": "OBD"
+    "obd": "OBD",
+    "auto": "السيارة"
   },
   "dashboardGarage": {
     "heroLabel": "مرآبك،",
@@ -1361,7 +1375,9 @@
     "exampleBody": "هذه الأرقام مثال: مع سيارتك سترى مصروف الشهر والاستهلاك الحقيقي وتكلفة الكيلومتر.",
     "consumptionMissing": "املأ الخزان لحسابه: مع التعبئات الجزئية فقط لا يمكن معرفة الاستهلاك بعد.",
     "consumptionMissingCharge": "اشحن مرة أخرى لحسابه: يلزم شحن ثانٍ مع الكيلومترات.",
-    "vehiclePosition": "المركبة {{current}} من {{total}}: {{name}}"
+    "vehiclePosition": "المركبة {{current}} من {{total}}: {{name}}",
+    "statsComplete": "كاملة",
+    "totalAlways": "المجموع دائمًا"
   },
   "addSheet": {
     "open": "تسجيل",
@@ -1698,5 +1714,15 @@
     "languageLabel": "اللغة",
     "themeLabel": "المظهر",
     "textSizeLabel": "حجم النص"
+  },
+  "auto": {
+    "segmentsLabel": "أقسام السيارة",
+    "nextDeadline": "الموعد القادم",
+    "nextDeadlineHint": "اضغط لتعليمه منجزًا أو تأجيله",
+    "daysShort": "{{count}} يوم",
+    "timeline": "سجل موحد",
+    "filter": "تصفية",
+    "filterAll": "الكل",
+    "timelineEmpty": "لا شيء لعرضه لهذه التصفية."
   }
 }

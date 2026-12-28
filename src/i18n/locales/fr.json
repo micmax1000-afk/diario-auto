@@ -87,7 +87,20 @@
     "bodyNone": "Aucun",
     "carColorTitle": "Couleur de la voiture",
     "dualFuelGroup": "Double alimentation",
-    "errorYear": "Année invalide : vérifiez qu'il s'agit d'une année réelle."
+    "errorYear": "Année invalide : vérifiez qu'il s'agit d'une année réelle.",
+    "stepOf": "Étape {{step}} sur 3",
+    "step1Body": "Trois choses et c’est fini. Ajoutez le reste quand vous voulez.",
+    "step2Body": "Détails facultatifs. Passez-les si vous ne les avez pas sous la main.",
+    "step3Body": "Aspect facultatif. Voyez son apparence sur l’accueil.",
+    "editHint": "L’essentiel est ouvert. Le reste est ci-dessous.",
+    "saveNow": "Enregistrer",
+    "continue": "Continuer",
+    "skip": "Passer",
+    "moreCombos": "Autres doubles alimentations",
+    "kmHint": "Celui du tableau de bord. Une estimation suffit.",
+    "sectionEssential": "Essentiel",
+    "sectionDetails": "Détails facultatifs",
+    "sectionLook": "Aspect"
   },
   "fuelType": {
     "benzina": "Essence",
@@ -920,7 +933,8 @@
     "dataQualityHint": "Enregistrez au moins deux pleins pour obtenir une consommation moyenne fiable.",
     "movements": "Plein",
     "home": "Accueil",
-    "obd": "OBD"
+    "obd": "OBD",
+    "auto": "Voiture"
   },
   "dashboardGarage": {
     "heroLabel": "Votre garage,",
@@ -1349,7 +1363,9 @@
     "exampleBody": "Ces chiffres sont un exemple : avec votre voiture, vous verrez la dépense du mois, la consommation réelle et le coût au km.",
     "consumptionMissing": "Faites le plein pour le calculer : avec des pleins partiels seulement, la consommation ne peut pas encore être connue.",
     "consumptionMissingCharge": "Rechargez à nouveau pour le calculer : une deuxième recharge avec km est nécessaire.",
-    "vehiclePosition": "Véhicule {{current}} sur {{total}} : {{name}}"
+    "vehiclePosition": "Véhicule {{current}} sur {{total}} : {{name}}",
+    "statsComplete": "Complètes",
+    "totalAlways": "Total toujours"
   },
   "addSheet": {
     "open": "Enregistrer",
@@ -1686,5 +1702,15 @@
     "languageLabel": "Langue",
     "themeLabel": "Thème",
     "textSizeLabel": "Taille du texte"
+  },
+  "auto": {
+    "segmentsLabel": "Sections voiture",
+    "nextDeadline": "Prochaine échéance",
+    "nextDeadlineHint": "Touchez pour la marquer faite ou la reporter",
+    "daysShort": "{{count}} j",
+    "timeline": "Chronologie unique",
+    "filter": "Filtrer",
+    "filterAll": "Tout",
+    "timelineEmpty": "Rien à afficher pour ce filtre."
   }
 }
