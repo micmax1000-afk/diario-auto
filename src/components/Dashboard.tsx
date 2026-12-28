@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Vehicle, Reminder, MaintenanceEntry, FuelEntry, ChargingEntry, ExpenseEntry } from "../types";
 import { getNumberLocale } from "../utils/locale";
@@ -22,7 +22,9 @@ import {
 } from "../utils/calculations";
 import { getMeta, setMeta } from "../utils/db";
 import { isoToLocalDate, localMonthString } from "../utils/dates";
-import { DEFAULT_HOME_LAYOUT, loadHomeLayout, moveHomeSection, saveHomeLayout, toggleHomeSection, type HomeLayout, type HomeSectionId } from "../utils/homeLayout";
+import { DEFAULT_HOME_LAYOUT, loadHomeLayout, moveHomeSection, moveHomeSectionTo, saveHomeLayout, toggleHomeSection, type HomeLayout, type HomeSectionId } from "../utils/homeLayout";
+import { shareApp } from "../utils/shareApp";
+import { PLAY_REVIEW_URL } from "../utils/inAppReview";
 
 export type ActivityKind = "fuel" | "charging" | "maintenance" | "expense";
 
@@ -42,6 +44,7 @@ interface Props {
   onOpenCharts: () => void;
   onOpenActivity: (vehicleId: string, kind: ActivityKind) => void;
   customizeSignal?: number;
+  onOpenShortcut?: (id: HomeSectionId) => void;
 }
 
 export default function Dashboard({
@@ -59,6 +62,7 @@ export default function Dashboard({
   onOpenCharts,
   onOpenActivity,
   customizeSignal = 0,
+  onOpenShortcut,
 }: Props) {
   const { t, i18n } = useTranslation();
   const { distanceUnit, formatMoney } = useAppSettings();
@@ -70,7 +74,11 @@ export default function Dashboard({
   const [dismissed, setDismissed] = useState<Record<string, number>>({});
   const [homeLayout, setHomeLayout] = useState<HomeLayout>(() => loadHomeLayout());
   const [customizing, setCustomizing] = useState(false);
+  const customizeRef = useRef<HTMLElement | null>(null);
   useEffect(() => { if (customizeSignal > 0) setCustomizing(true); }, [customizeSignal]);
+  useEffect(() => {
+    if (customizing) customizeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [customizing]);
   const updateLayout = (next: HomeLayout) => { setHomeLayout(next); saveHomeLayout(next); };
   useEffect(() => {
     let cancelled = false;
@@ -88,26 +96,10 @@ export default function Dashboard({
   }
 
   const currentIndex = current ? activeVehicles.findIndex((v) => v.id === current.id) : 0;
-  const greeting = (() => {
-    const h = new Date().getHours();
-    return t(h < 12 ? "home.greetingMorning" : h < 18 ? "home.greetingAfternoon" : "home.greetingEvening");
-  })();
-  const today = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
-
-  const header = (
-    <div className="home-head">
-      <div>
-        <p className="home-head__hello">{greeting} · {today}</p>
-        <h1 className="home-head__title">{t("home.title")}</h1>
-      </div>
-      <button type="button" className="home-customize-btn" onClick={() => setCustomizing(true)}>{t("homeCustomize.title")}</button>
-    </div>
-  );
 
   if (!current) {
     return (
       <div className="home">
-        {header}
         <section className="home-welcome">
           <span className="home-welcome__plus" aria-hidden="true">+</span>
           <h2>{t("home.welcomeTitle")}</h2>
@@ -196,24 +188,59 @@ export default function Dashboard({
     <div className="home-sect home-sect--icon"><span className="home-sect__icon" aria-hidden="true">{icon}</span><h2>{title}</h2></div>
   );
 
-  const sectionLabels: Record<HomeSectionId, string> = { charts: t("charts.title"), reminders: t("reminders.title"), fuel: t("summary.fuel"), costs: t("charts.costi"), trends: t("home.trends"), latest: t("home.latestEntries") };
+  const sectionLabels: Record<HomeSectionId, string> = {
+    charts: t("charts.title"), reminders: t("reminders.title"), fuel: t("summary.fuel"), costs: t("charts.costi"),
+    trends: t("home.trends"), latest: t("home.latestEntries"), stations: t("stations.title"), obd: t("utilities.obdLive"),
+    garage: t("bottomNav.garage"), utilities: t("utilities.title"), settings: t("settingsScreen.title"),
+    share: t("utilities.share"), rate: t("utilities.rate"),
+  };
   const visibleCount = homeLayout.order.length - homeLayout.hidden.length;
+  const dragRef = useRef<{ id: HomeSectionId; startY: number; startIndex: number } | null>(null);
+  const [draggingId, setDraggingId] = useState<HomeSectionId | null>(null);
+  const onDragStart = (id: HomeSectionId, index: number) => (e: ReactPointerEvent<HTMLButtonElement>) => {
+    dragRef.current = { id, startY: e.clientY, startIndex: index };
+    setDraggingId(id);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onDragMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const target = drag.startIndex + Math.round((e.clientY - drag.startY) / 56);
+    setHomeLayout((current) => {
+      const next = moveHomeSectionTo(current, drag.id, target);
+      if (next !== current) saveHomeLayout(next);
+      return next;
+    });
+  };
+  const onDragEnd = () => { dragRef.current = null; setDraggingId(null); };
   const customizePanel = customizing ? (
-    <section className="home-customize" aria-label={t("homeCustomize.title")}>
+    <section ref={customizeRef} className="home-customize" aria-label={t("homeCustomize.title")}>
       <div className="home-customize__head"><h2>{t("homeCustomize.title")}</h2><button type="button" className="btn btn--primary btn--small" onClick={() => setCustomizing(false)}>{t("homeCustomize.done")}</button></div>
       <p>{t("homeCustomize.hint")}</p>
       <ul className="home-customize__list">
         {homeLayout.order.map((id, i) => { const visible = !homeLayout.hidden.includes(id); return (
-          <li key={id}>
-            <label><input type="checkbox" checked={visible} disabled={visible && visibleCount <= 1} onChange={() => updateLayout(toggleHomeSection(homeLayout, id))} /> {sectionLabels[id]}</label>
-            <span>
-              <button type="button" aria-label={`${t("homeCustomize.moveUp")}: ${sectionLabels[id]}`} disabled={i === 0} onClick={() => updateLayout(moveHomeSection(homeLayout, id, -1))}>↑</button>
-              <button type="button" aria-label={`${t("homeCustomize.moveDown")}: ${sectionLabels[id]}`} disabled={i === homeLayout.order.length - 1} onClick={() => updateLayout(moveHomeSection(homeLayout, id, 1))}>↓</button>
-            </span>
+          <li key={id} className={`${visible ? "" : "is-hidden"}${draggingId === id ? " is-dragging" : ""}`}>
+            <button type="button" className="home-customize__drag" aria-label={`${t("homeCustomize.drag")}: ${sectionLabels[id]}`}
+              onPointerDown={onDragStart(id, i)} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragEnd}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowUp") { e.preventDefault(); updateLayout(moveHomeSection(homeLayout, id, -1)); }
+                if (e.key === "ArrowDown") { e.preventDefault(); updateLayout(moveHomeSection(homeLayout, id, 1)); }
+              }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+            <span className="home-customize__label">{sectionLabels[id]}</span>
+            <button type="button" className="home-customize__eye" aria-label={`${t(visible ? "homeCustomize.hide" : "homeCustomize.show")}: ${sectionLabels[id]}`}
+              aria-pressed={visible} disabled={visible && visibleCount <= 1}
+              onClick={() => updateLayout(toggleHomeSection(homeLayout, id))}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" />
+                {!visible && <path d="M4 4l16 16" />}
+              </svg>
+            </button>
           </li>); })}
       </ul>
       {visibleCount <= 1 && <p className="home-customize__note">{t("homeCustomize.atLeastOne")}</p>}
-      <button type="button" className="btn btn--ghost btn--small" onClick={() => updateLayout({ order: [...DEFAULT_HOME_LAYOUT.order], hidden: [] })}>{t("homeCustomize.reset")}</button>
+      <button type="button" className="btn btn--ghost btn--small" onClick={() => updateLayout({ order: [...DEFAULT_HOME_LAYOUT.order], hidden: [...DEFAULT_HOME_LAYOUT.hidden] })}>{t("homeCustomize.reset")}</button>
     </section>
   ) : null;
   const homeSections: Record<HomeSectionId, ReactNode> = {
@@ -307,10 +334,16 @@ export default function Dashboard({
         </div>
       )}
     </>),
+    stations: (<button type="button" className="home-shortcut" onClick={() => onOpenShortcut?.("stations")}><span className="home-shortcut__icon" aria-hidden="true"><ActionGridIcon name="pin" /></span>{t("stations.title")}<span aria-hidden="true">›</span></button>),
+    obd: (<button type="button" className="home-shortcut" onClick={() => onOpenShortcut?.("obd")}><span className="home-shortcut__icon" aria-hidden="true"><ActionGridIcon name="obd" /></span>{t("utilities.obdLive")}<span aria-hidden="true">›</span></button>),
+    garage: (<button type="button" className="home-shortcut" onClick={() => onOpenShortcut?.("garage")}><span className="home-shortcut__icon" aria-hidden="true"><ActionGridIcon name="car" /></span>{t("bottomNav.garage")}<span aria-hidden="true">›</span></button>),
+    utilities: (<button type="button" className="home-shortcut" onClick={() => onOpenShortcut?.("utilities")}><span className="home-shortcut__icon" aria-hidden="true"><ActionGridIcon name="folder" /></span>{t("utilities.title")}<span aria-hidden="true">›</span></button>),
+    settings: (<button type="button" className="home-shortcut" onClick={() => onOpenShortcut?.("settings")}><span className="home-shortcut__icon" aria-hidden="true"><ActionGridIcon name="gauge" /></span>{t("settingsScreen.title")}<span aria-hidden="true">›</span></button>),
+    share: (<button type="button" className="home-shortcut" onClick={() => void shareApp(t("utilities.shareText"))}><span className="home-shortcut__icon" aria-hidden="true"><ActionGridIcon name="share" /></span>{t("utilities.share")}<span aria-hidden="true">›</span></button>),
+    rate: (<a className="home-shortcut" href={PLAY_REVIEW_URL} target="_blank" rel="noreferrer"><span className="home-shortcut__icon" aria-hidden="true"><ActionGridIcon name="bell" /></span>{t("utilities.rate")}<span aria-hidden="true">›</span></a>),
   };
   return (
     <div className="home home--sections">
-      {header}
 
       <section className="home-vehicle" aria-label={current.name}>
         <VehicleThumb vehicle={current} className="home-vehicle__thumb" />
