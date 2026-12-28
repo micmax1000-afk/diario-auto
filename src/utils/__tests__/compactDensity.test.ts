@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import css from "../../modern.css?raw";
 
 // Contratto grafico della densità compatta: il CSS è l'unica fonte, i test
 // impediscono regressioni su zoom, parole spezzate e target di tocco.
-const css = readFileSync(new URL("../../modern.css", import.meta.url), "utf8");
 const compact = css.slice(css.indexOf("Densità compatta globale"));
 
 describe("densità compatta globale", () => {
