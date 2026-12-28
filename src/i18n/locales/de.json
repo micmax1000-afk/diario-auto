@@ -1120,6 +1120,9 @@
     "SAR": "Saudi-Riyal"
   },
   "settingsScreen": {
+    "groupMain": "Haupteinstellungen",
+    "groupData": "Daten und Backup",
+    "groupInfo": "Informationen",
     "title": "Einstellungen",
     "currency": "Währung",
     "currencyHint": "Es ändert sich lediglich das angezeigte Symbol – die bereits erfassten Beträge werden nicht umgerechnet.",
@@ -1343,6 +1346,8 @@
     "dataBody": "Alles wird nur auf diesem Handy gespeichert, ohne Konto. Mach ab und zu ein Backup, auch auf Google Drive, damit beim Handywechsel nichts verloren geht."
   },
   "home": {
+    "trends": "Trends",
+    "latestEntries": "Letzte Einträge",
     "greetingMorning": "Guten Morgen",
     "greetingAfternoon": "Guten Tag",
     "greetingEvening": "Guten Abend",
@@ -1397,6 +1402,8 @@
     "hint": "Aktueller Kilometerstand: {{km}} km"
   },
   "menu": {
+    "vehiclesCount": "{{count}} Fahrzeuge",
+    "utilitiesSub": "Fahrten, Pendeln und km",
     "title": "Menü",
     "garage": "Garage",
     "addVehicle": "Fahrzeug hinzufügen",
@@ -1725,5 +1732,20 @@
     "filter": "Filter",
     "filterAll": "Alles",
     "timelineEmpty": "Nichts für diesen Filter."
+  },
+  "charts": {
+    "title": "Diagramme",
+    "consumo": "Verbrauch",
+    "costi": "Kosten",
+    "km": "Km",
+    "prezzo": "Preis",
+    "latest": "Letzter",
+    "average": "Durchschnitt",
+    "best": "Bester",
+    "latestPrice": "Letzter Preis",
+    "bestPrice": "Bester Preis",
+    "costPerDay": "Kosten pro Tag",
+    "empty": "Noch keine Daten: Füge Einträge hinzu, um dieses Diagramm zu sehen.",
+    "confronto": "Vergleich"
   }
 }
