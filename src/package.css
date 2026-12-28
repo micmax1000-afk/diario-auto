@@ -149,3 +149,44 @@
 .vform-steps__bars button{flex:1;height:44px;border:0;background:transparent;padding:0;position:relative;cursor:pointer}
 .vform-steps__bars button::before{content:"";position:absolute;left:0;right:0;top:50%;height:5px;border-radius:999px;background:var(--border);transform:translateY(-50%)}
 .vform-steps__bars button.is-on::before{background:var(--amber)}
+
+/* Alto compatto: solo hamburger, niente brand/saluto/titolo */
+.app-topbar{padding:calc(.15rem + env(safe-area-inset-top)) .6rem .15rem;min-height:48px}
+.content{padding-top:.35rem}
+/* Barra 5: Home Auto + centrale Statistiche Scadenze */
+.bottom-tabbar--five{grid-template-columns:repeat(5,1fr)}
+.bottom-tabbar__item--add{align-self:center}
+.bottom-tabbar__item--add .bottom-tabbar__add-circle{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  box-shadow:0 6px 18px color-mix(in srgb,var(--warn,#f5901f) 45%,transparent);transform:translateY(-10px)}
+.bottom-tabbar__item--add .bottom-tabbar__add-circle svg{width:30px;height:30px}
+.bottom-tabbar__badge{position:absolute;top:-4px;inset-inline-end:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;
+  background:#d92d20;color:#fff;font-size:.72rem;font-weight:800;display:grid;place-items:center}
+.bottom-tabbar__icon-wrap{position:relative;display:grid;place-items:center}
+/* Personalizza Home: trascinamento con 3 stanghette + occhio */
+.home-customize{scroll-margin-top:56px}
+.home-customize__list li{gap:.5rem}
+.home-customize__list li.is-hidden{opacity:.55}
+.home-customize__list li.is-dragging{outline:2px solid var(--blue,#2f7cf6);background:color-mix(in srgb,var(--blue,#2f7cf6) 12%,var(--card))}
+.home-customize__drag,.home-customize__eye{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:12px;background:transparent;color:var(--text-muted);display:grid;place-items:center;cursor:pointer}
+.home-customize__drag{touch-action:none;cursor:grab}
+.home-customize__drag:active{cursor:grabbing}
+.home-customize__drag svg,.home-customize__eye svg{width:24px;height:24px}
+.home-customize__eye{color:var(--blue,#2f7cf6)}
+.home-customize__eye:disabled{opacity:.35}
+.home-customize__label{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+/* Scorciatoie Home opzionali */
+.home-shortcut{display:flex;align-items:center;gap:.8rem;width:100%;min-height:56px;padding:.65rem .85rem;border:1px solid var(--border);
+  border-radius:16px;background:var(--card);color:var(--text);font:inherit;font-weight:750;text-align:start;text-decoration:none;cursor:pointer}
+.home-shortcut__icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;
+  background:color-mix(in srgb,var(--blue,#2f7cf6) 13%,transparent);color:var(--blue,#2f7cf6)}
+.home-shortcut__icon svg{width:23px;height:23px}
+.home-shortcut>span:last-child{margin-inline-start:auto;color:var(--text-muted);font-size:1.25rem}
+/* Menu + a elenco */
+.add-sheet__list{display:flex;flex-direction:column;gap:.35rem;margin-top:.6rem}
+.add-sheet__row{display:flex;align-items:center;gap:.85rem;min-height:56px;padding:.45rem .6rem;border:0;border-radius:16px;
+  background:transparent;color:var(--text);font:inherit;font-weight:700;text-align:start;cursor:pointer;width:100%}
+.add-sheet__row:hover,.add-sheet__row:active{background:color-mix(in srgb,var(--blue,#2f7cf6) 10%,transparent)}
+.add-sheet__row .add-sheet__icon{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center}
+.add-sheet__row-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.add-sheet__row-chev{color:var(--text-muted);font-size:1.25rem}
+[dir="rtl"] .add-sheet__row-chev,[dir="rtl"] .home-shortcut>span:last-child{transform:scaleX(-1)}
