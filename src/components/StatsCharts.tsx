@@ -20,6 +20,7 @@ import { consumptionUnit, mainFuelSource, type ConsumptionPoint, type ElectricCo
 import { getNumberLocale } from "../utils/locale";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import { getCurrencySymbol, kmToDisplayDistance } from "../utils/settings";
+import { latestAverageBest } from "../utils/chartKpis";
 import {
   consumptionChartRows,
   cumulativeCostSeries,
@@ -44,6 +45,8 @@ interface Props {
   kmReadings: { date: string; km: number }[];
   /** Anno scelto nelle Statistiche, null per "Sempre". */
   periodYear: number | null;
+  /** Grafici dedicati: mostra solo il grafico scelto. Senza, tutti e tre. */
+  only?: "consumo" | "costi" | "km";
 }
 
 const tick = { fontFamily: "Inter", fontSize: 11, fill: "var(--text-muted)" };
@@ -79,7 +82,7 @@ function pickIndex(state: unknown, count: number, setSelected: (i: number) => vo
  * spese cumulative. Stessa grafica degli altri grafici, dati reali del
  * periodo scelto, vuoti dichiarati invece di numeri inventati.
  */
-export default function StatsCharts({ vehicle, fuelEntries, fuelPoints, electricPoints, estimate, costItems, kmReadings, periodYear }: Props) {
+export default function StatsCharts({ vehicle, fuelEntries, fuelPoints, electricPoints, estimate, costItems, kmReadings, periodYear, only }: Props) {
   const { t, i18n } = useTranslation();
   const { formatMoney, currency, distanceUnit } = useAppSettings();
   const locale = getNumberLocale(i18n.language);
@@ -141,8 +144,26 @@ export default function StatsCharts({ vehicle, fuelEntries, fuelPoints, electric
   const cumulativeRow = cumulative[cumulativeSelected];
   const cumulativeTotal = cumulative[cumulative.length - 1]?.total ?? 0;
 
+  const kpiRow = (latest: string, average: string, best: string) => (
+    <div className="chart-kpis" aria-label={`${t("charts.latest")} ${latest} · ${t("charts.average")} ${average} · ${t("charts.best")} ${best}`}>
+      <span><small>{t("charts.latest")}</small><b>{latest}</b></span>
+      <span><small>{t("charts.average")}</small><b>{average}</b></span>
+      <span><small>{t("charts.best")}</small><b>{best}</b></span>
+    </div>
+  );
+  const consumptionKpis = latestAverageBest(measured.map((m) => m.value), "min", measured.map((m) => m.distanceKm));
+  const kmKpis = latestAverageBest(kmKnown.map((r) => r.displayKm ?? 0), "max");
+  const monthlyCosts = cumulative.map((r) => r.monthly).filter((v) => v > 0);
+  const costKpis = latestAverageBest(monthlyCosts, "min");
+
   return (
     <>
+      {(!only || only === "consumo") && (<>
+      {kpiRow(
+        consumptionKpis.latest !== null ? fmtConsumption(consumptionKpis.latest) : estimatePoint ? `${fmtConsumption(estimatePoint.value)} · ${t("summary.chartEstimated")}` : "–",
+        consumption.average !== null ? fmtConsumption(consumption.average) : "–",
+        consumptionKpis.best !== null ? fmtConsumption(consumptionKpis.best) : "–",
+      )}
       <div className="chart-wrap price-chart stats-chart">
         <div className="price-chart__head">
           <strong>{t("summary.consumptionChartTitle")}</strong>
@@ -238,7 +259,10 @@ export default function StatsCharts({ vehicle, fuelEntries, fuelPoints, electric
         )}
       </div>
 
-      {kmKnown.length > 0 && (
+      </>)}
+
+      {(!only || only === "km") && (kmKnown.length > 0 ? (<>
+        {kpiRow(kmKpis.latest !== null ? fmtDistance(kmKpis.latest) : "–", kmAverageDisplay !== null ? fmtDistance(kmAverageDisplay) : "–", kmKpis.best !== null ? fmtDistance(kmKpis.best) : "–")}
         <div className="chart-wrap price-chart stats-chart">
           <div className="price-chart__head">
             <strong>{t("summary.kmChartTitle")}</strong>
@@ -297,7 +321,10 @@ export default function StatsCharts({ vehicle, fuelEntries, fuelPoints, electric
         </div>
       )}
 
-      {cumulative.length >= 2 && (
+      </>) : <p className="stats-chart__empty">{t("charts.empty")}</p>)}
+
+      {(!only || only === "costi") && (cumulative.length >= 2 ? (<>
+        {kpiRow(formatMoney(cumulativeTotal), costKpis.average !== null ? formatMoney(costKpis.average) : "–", costKpis.best !== null ? formatMoney(costKpis.best) : "–")}
         <div className="chart-wrap price-chart stats-chart">
           <div className="price-chart__head">
             <strong>{t("summary.cumulativeChartTitle")}</strong>
@@ -349,7 +376,7 @@ export default function StatsCharts({ vehicle, fuelEntries, fuelPoints, electric
             </p>
           )}
         </div>
-      )}
+      </>) : <p className="stats-chart__empty">{t("charts.empty")}</p>)}
     </>
   );
 }

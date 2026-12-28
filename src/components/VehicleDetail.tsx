@@ -39,6 +39,7 @@ import ReminderList from "./ReminderList";
 import CostChart from "./CostChart";
 import FuelPriceChart from "./FuelPriceChart";
 import StatsCharts from "./StatsCharts";
+import { latestAverageBest } from "../utils/chartKpis";
 import LiveDataPanel from "./LiveDataPanel";
 import CommutePanel from "./CommutePanel";
 import TripsPanel from "./TripsPanel";
@@ -66,6 +67,7 @@ interface Props {
   expenseEntries: ExpenseEntry[];
   reminders: Reminder[];
   initialTab?: DetailTab;
+  initialStatsView?: "riepilogo" | "grafici";
   /** Apre subito il modulo per aggiungere una voce (dal tasto + della barra in basso). */
   autoOpenForm?: "maintenance" | "expense" | "reminder";
   onAutoOpenHandled?: () => void;
@@ -142,6 +144,7 @@ export default function VehicleDetail({
   expenseEntries,
   reminders,
   initialTab,
+  initialStatsView = "riepilogo",
   autoOpenForm,
   onAutoOpenHandled,
   onOpenAdapters,
@@ -216,6 +219,10 @@ export default function VehicleDetail({
     | null
   >(null);
   const [period, setPeriod] = useState<Period>("sempre");
+  const [statsView, setStatsView] = useState<"riepilogo" | "grafici">(initialStatsView);
+  const [statsTab, setStatsTab] = useState<"rifornimenti" | "costi" | "km" | "confronto">("costi");
+  const [chartKind, setChartKind] = useState<"consumo" | "costi" | "km" | "prezzo">("consumo");
+  useBackButtonClose(statsView === "grafici", () => setStatsView("riepilogo"));
 
   // Tasto indietro Android: chiude il modulo aperto più di recente invece di
   // uscire dall'app — vedi backButtonStack.ts.
@@ -518,6 +525,66 @@ export default function VehicleDetail({
   const averageChargingPrice = totalChargingKwh > 0 ? costs.chargingCost / totalChargingKwh : null;
   const totalRecordedKm = costs.totalKm;
 
+  const periodFilter = (
+<div className="period-filter">
+              <button
+                type="button"
+                className={`period-filter__btn ${period === "sempre" ? "is-active" : ""}`}
+                onClick={() => setPeriod("sempre")}
+              >
+                {t("summary.periodAlways")}
+              </button>
+              <button
+                type="button"
+                className={`period-filter__btn ${period === "anno-corrente" ? "is-active" : ""}`}
+                onClick={() => setPeriod("anno-corrente")}
+              >
+                {currentYear}
+              </button>
+              <button
+                type="button"
+                className={`period-filter__btn ${period === "anno-scorso" ? "is-active" : ""}`}
+                onClick={() => setPeriod("anno-scorso")}
+              >
+                {currentYear - 1}
+              </button>
+              {availableYears
+                .filter((y) => y !== currentYear && y !== currentYear - 1)
+                .map((y) => (
+                  <button
+                    key={y}
+                    type="button"
+                    className={`period-filter__btn ${period === y ? "is-active" : ""}`}
+                    onClick={() => setPeriod(y)}
+                  >
+                    {y}
+                  </button>
+                ))}
+            </div>
+  );
+  const priceEntries = filteredFuel.length > 0
+    ? filteredFuel.filter((e) => e.liters > 0).map((e) => ({ price: e.totalCost / e.liters, qty: e.liters }))
+    : filteredCharging.filter((e) => e.kWh > 0 && e.pricePerKWh > 0).map((e) => ({ price: e.pricePerKWh, qty: e.kWh }));
+  const priceKpis = latestAverageBest(priceEntries.map((e) => e.price), "min", priceEntries.map((e) => e.qty));
+  const statsCharts = (only: "consumo" | "costi" | "km") => (
+    <StatsCharts
+      vehicle={vehicle}
+      fuelEntries={fuelEntries}
+      fuelPoints={fuelPoints}
+      electricPoints={electricPoints}
+      estimate={consumptionEstimate}
+      costItems={[
+        ...filteredFuel.map((e) => ({ date: e.date, value: e.totalCost })),
+        ...filteredCharging.map((e) => ({ date: e.date, value: e.totalCost })),
+        ...filteredMaintenance.map((e) => ({ date: e.date, value: e.cost })),
+        ...filteredExpenses.map((e) => ({ date: e.date, value: e.amount })),
+      ]}
+      kmReadings={[...fuelEntries, ...chargingEntries, ...maintenanceEntries]}
+      periodYear={periodYear}
+      only={only}
+    />
+  );
+
   const vehicleColor = colors?.[vehicle.id];
   return (
     <section
@@ -609,7 +676,8 @@ export default function VehicleDetail({
                       {t("detail.newFuel")}
                     </button>
                   )}
-                  {canCharge && (
+                  {statsTab === "rifornimenti" && (<>
+            {canCharge && (
                     <button type="button" className="big-btn big-btn--blue" onClick={() => setShowChargingForm(true)}>
                       <ActionGridIcon name="bolt" />
                       {t("detail.newCharge")}
@@ -768,48 +836,58 @@ export default function VehicleDetail({
         {tab === "viaggi" && <TripsPanel vehicle={vehicle} trips={tripEntries} onSave={onSaveTrip} onDelete={onDeleteTrip} />}
         {tab === "tragitto" && <CommutePanel vehicle={vehicle} fuelEntries={fuelEntries} chargingEntries={chargingEntries} maintenanceEntries={maintenanceEntries} expenseEntries={expenseEntries} />}
 
-        {tab === "riepilogo" && (
+        {tab === "riepilogo" && statsView === "grafici" && (
           <>
-            <div className="screen-head">
+            <div className="screen-head screen-head--row">
+              <h2 className="screen-title">{t("charts.title")}</h2>
+              <button type="button" className="btn btn--ghost btn--small" onClick={() => setStatsView("riepilogo")}>‹ {t("bottomNav.stats")}</button>
+            </div>
+            {periodFilter}
+            <nav className="period-filter charts-chips" aria-label={t("charts.title")}>
+              {(["consumo", "costi", "km", "prezzo"] as const).map((kind) => (
+                <button key={kind} type="button" className={`period-filter__btn${chartKind === kind ? " is-active" : ""}`}
+                  aria-current={chartKind === kind ? "page" : undefined} onClick={() => setChartKind(kind)}>
+                  {t(`charts.${kind}`)}
+                </button>
+              ))}
+            </nav>
+            {chartKind === "consumo" && statsCharts("consumo")}
+            {chartKind === "costi" && (<>
+              </>)}
+            <CostChart fuelEntries={filteredFuel} chargingEntries={filteredCharging} maintenanceEntries={filteredMaintenance}
+                expenseEntries={filteredExpenses} kmReadings={[...fuelEntries, ...chargingEntries, ...maintenanceEntries]} />
+              {statsCharts("costi")}
+            </>)}
+            {chartKind === "km" && statsCharts("km")}
+            {chartKind === "prezzo" && (<>
+              <div className="chart-kpis">
+                <span><small>{t("charts.latest")}</small><b>{priceKpis.latest !== null ? formatMoney(priceKpis.latest, 3) : "–"}</b></span>
+                <span><small>{t("charts.average")}</small><b>{priceKpis.average !== null ? formatMoney(priceKpis.average, 3) : "–"}</b></span>
+                <span><small>{t("charts.best")}</small><b>{priceKpis.best !== null ? formatMoney(priceKpis.best, 3) : "–"}</b></span>
+              </div>
+              <FuelPriceChart fuelEntries={filteredFuel} chargingEntries={filteredCharging} showEmpty />
+            </>)}
+          </>
+        )}
+
+        {tab === "riepilogo" && statsView !== "grafici" && (
+          <>
+            <div className="screen-head screen-head--row">
               <h2 className="screen-title">{t("bottomNav.stats")}</h2>
+              <button type="button" className="btn btn--ghost btn--small" onClick={() => setStatsView("grafici")}>{t("charts.title")} ›</button>
             </div>
+            <nav className="period-filter stats-tabs" aria-label={t("bottomNav.stats")}>
+              {(["rifornimenti", "costi", "km", "confronto"] as const).map((id) => (
+                <button key={id} type="button" className={`period-filter__btn${statsTab === id ? " is-active" : ""}`}
+                  aria-current={statsTab === id ? "page" : undefined} onClick={() => setStatsTab(id)}>
+                  {id === "rifornimenti" ? t(isElectric ? "detail.chargesTitle" : "detail.tabs.fuel") : t(`charts.${id}`)}
+                </button>
+              ))}
+            </nav>
 
-            <div className="period-filter">
-              <button
-                type="button"
-                className={`period-filter__btn ${period === "sempre" ? "is-active" : ""}`}
-                onClick={() => setPeriod("sempre")}
-              >
-                {t("summary.periodAlways")}
-              </button>
-              <button
-                type="button"
-                className={`period-filter__btn ${period === "anno-corrente" ? "is-active" : ""}`}
-                onClick={() => setPeriod("anno-corrente")}
-              >
-                {currentYear}
-              </button>
-              <button
-                type="button"
-                className={`period-filter__btn ${period === "anno-scorso" ? "is-active" : ""}`}
-                onClick={() => setPeriod("anno-scorso")}
-              >
-                {currentYear - 1}
-              </button>
-              {availableYears
-                .filter((y) => y !== currentYear && y !== currentYear - 1)
-                .map((y) => (
-                  <button
-                    key={y}
-                    type="button"
-                    className={`period-filter__btn ${period === y ? "is-active" : ""}`}
-                    onClick={() => setPeriod(y)}
-                  >
-                    {y}
-                  </button>
-                ))}
-            </div>
+            {periodFilter}
 
+            {statsTab !== "confronto" && (<>
             <section className="stotal">
               <span className="stotal__label">{t("summary.total")}</span>
               <div className="stotal__value">{formatMoney(costs.totalCost)}</div>
@@ -843,6 +921,32 @@ export default function VehicleDetail({
               )}
             </section>
 
+            </>)}
+            {statsTab === "rifornimenti" && (
+              <div className="skgrid">
+                <div className="skgrid__item"><div><span>{t(isElectric ? "detail.chargesTitle" : "detail.tabs.fuel")}</span><b>{filteredFuel.length + filteredCharging.length}</b></div></div>
+                <div className="skgrid__item"><div><span>{t("charts.latestPrice")}</span><b>{priceKpis.latest !== null ? formatMoney(priceKpis.latest, 3) : "–"}</b></div></div>
+                <div className="skgrid__item"><div><span>{t("fuel.summaryAvgPrice")}</span><b>{priceKpis.average !== null ? formatMoney(priceKpis.average, 3) : "–"}</b></div></div>
+                <div className="skgrid__item"><div><span>{t("charts.bestPrice")}</span><b>{priceKpis.best !== null ? formatMoney(priceKpis.best, 3) : "–"}</b></div></div>
+              </div>
+            )}
+            {statsTab === "km" && (
+              <div className="skgrid">
+                <div className="skgrid__item"><div><span>{t("summary.distance")}</span><b>{totalRecordedKm > 0 ? formatDistance(totalRecordedKm, distanceUnit, getNumberLocale(i18n.language)) : "–"}</b></div></div>
+                <div className="skgrid__item"><div><span>{t("summary.kmChartTitle")}</span><b>{periodMonths > 0 && totalRecordedKm > 0 ? formatDistance(totalRecordedKm / periodMonths, distanceUnit, getNumberLocale(i18n.language)) : "–"}</b></div></div>
+                <div className="skgrid__item"><div><span>{t("summary.costPerKm")}</span><b>{costs.costPerKm !== null ? formatMoney(costs.costPerKm, 3) : "–"}</b></div></div>
+              </div>
+            )}
+            {statsTab === "costi" && monthlyAverage !== null && (
+              <div className="skgrid">
+                <div className="skgrid__item"><div><span>{t("charts.costPerDay")}</span><b>{formatMoney(monthlyAverage / 30.44)}</b></div></div>
+                <div className="skgrid__item"><div><span>{t("summary.monthlyAverage")}</span><b>{formatMoney(monthlyAverage, 0)}</b></div></div>
+              </div>
+            )}
+            {statsTab === "confronto" && onOpenFleet && (
+              <button type="button" className="btn report-btn" onClick={onOpenFleet}>{t("fleet.all", "Tutti")} ›</button>
+            )}
+            {statsTab === "costi" && (<>
             <section className="sbreak">
               {[
                 { key: "fuel", label: t("summary.fuel"), value: costs.fuelCost, color: "var(--warn)", show: vehicle.fuelType !== "elettrico" || costs.fuelCost > 0 },
@@ -871,6 +975,8 @@ export default function VehicleDetail({
                 })}
             </section>
 
+            </>)}
+            {statsTab === "costi" && (<>
             {(monthlyAverage !== null || fixedCosts > 0) && (
               <div className="skgrid">
                 {monthlyAverage !== null && (
@@ -891,6 +997,8 @@ export default function VehicleDetail({
                 )}
               </div>
             )}
+            </>)}
+            {statsTab === "costi" && (<>
             {(expenseSubcategories.length > 1 || maintenanceSubcategories.length > 1) && (
               <section className="sbreak stats-subcategories">
                 {expenseSubcategories.length > 1 && (
@@ -918,6 +1026,8 @@ export default function VehicleDetail({
               </section>
             )}
 
+            </>)}
+            {statsTab === "costi" && (<>
             <button type="button" className="btn report-btn" onClick={handleAnnualReport} disabled={reportBusy}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h4" />
@@ -931,6 +1041,7 @@ export default function VehicleDetail({
             </button>
             {reportError && <p className="report-btn__error">{reportError}</p>}
 
+            </>)}
             {canCharge && (
               <div className="skgrid">
                 <div className="skgrid__item">
@@ -952,29 +1063,7 @@ export default function VehicleDetail({
               </div>
             )}
 
-            <CostChart
-              fuelEntries={filteredFuel}
-              chargingEntries={filteredCharging}
-              maintenanceEntries={filteredMaintenance}
-              expenseEntries={filteredExpenses}
-              kmReadings={[...fuelEntries, ...chargingEntries, ...maintenanceEntries]}
-            />
-            <FuelPriceChart fuelEntries={filteredFuel} />
-            <StatsCharts
-              vehicle={vehicle}
-              fuelEntries={fuelEntries}
-              fuelPoints={fuelPoints}
-              electricPoints={electricPoints}
-              estimate={consumptionEstimate}
-              costItems={[
-                ...filteredFuel.map((e) => ({ date: e.date, value: e.totalCost })),
-                ...filteredCharging.map((e) => ({ date: e.date, value: e.totalCost })),
-                ...filteredMaintenance.map((e) => ({ date: e.date, value: e.cost })),
-                ...filteredExpenses.map((e) => ({ date: e.date, value: e.amount })),
-              ]}
-              kmReadings={[...fuelEntries, ...chargingEntries, ...maintenanceEntries]}
-              periodYear={periodYear}
-            />
+            {statsTab === "confronto" && (<>
             <div className="summary-insight">
               <strong>{t("summary.dataQualityTitle")}</strong>
               <span>{
@@ -983,6 +1072,7 @@ export default function VehicleDetail({
                   : t(isElectric ? "summary.dataQualityHintElectric" : "summary.dataQualityHint")
               }</span>
             </div>
+            </>)}
           </>
         )}
       </div>
