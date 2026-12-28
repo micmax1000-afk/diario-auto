@@ -38,7 +38,6 @@ import ReminderForm from "./ReminderForm";
 import ReminderList from "./ReminderList";
 import CostChart from "./CostChart";
 import FuelPriceChart from "./FuelPriceChart";
-import CategoryIcon from "./CategoryIcon";
 import LiveDataPanel from "./LiveDataPanel";
 import CommutePanel from "./CommutePanel";
 import TripsPanel from "./TripsPanel";

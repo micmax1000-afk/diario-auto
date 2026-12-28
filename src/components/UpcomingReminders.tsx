@@ -46,7 +46,7 @@ interface RowData {
   forecastText?: string;
 }
 
-function buildRow(r: Reminder, vehicle: Vehicle | undefined, locale: string, t: (k: string, o?: Record<string, unknown>) => string, distanceUnit: DistanceUnit, includeAll = false): RowData | null {
+function buildRow(r: Reminder, vehicle: Vehicle | undefined, locale: string, t: (k: string, o?: Record<string, unknown>) => string, distanceUnit: DistanceUnit): RowData | null {
   if (!vehicle || r.completed) return null;
   const status = reminderUrgency(r, vehicle.currentKm);
   if (status === "far") return null;
@@ -103,7 +103,7 @@ export default function UpcomingReminders({ vehicles, reminders, distanceUnit, o
   const vehicleById = new Map(vehicles.map((v) => [v.id, v]));
 
   const rows = reminders
-    .map((r) => buildRow(r, vehicleById.get(r.vehicleId), locale, t, distanceUnit, includeAll))
+    .map((r) => buildRow(r, vehicleById.get(r.vehicleId), locale, t, distanceUnit))
     .filter((r): r is RowData => r !== null)
     .sort((a, b) => {
       if (a.status === "overdue" && b.status !== "overdue") return -1;

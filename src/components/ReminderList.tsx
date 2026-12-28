@@ -64,7 +64,7 @@ export default function ReminderList({ reminders, currentKm, onToggleComplete, o
             }}
           >
             <span className={`reminder-item__dot reminder-item__dot--${status}`} aria-hidden="true">
-              {status === "ok" ? "✓" : "!"}
+              {status === "far" ? "✓" : "!"}
             </span>
             <div className="reminder-item__body">
               <span className="reminder-item__label">
