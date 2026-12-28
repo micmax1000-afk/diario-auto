@@ -1748,4 +1748,4 @@
     "empty": "Noch keine Daten: Füge Einträge hinzu, um dieses Diagramm zu sehen.",
     "confronto": "Vergleich"
   }
-}
+,"homeCustomize":{"title": "Startseite anpassen", "hint": "Bereiche anzeigen, ausblenden und sortieren.", "done": "Fertig", "reset": "Zurücksetzen", "moveUp": "Nach oben", "moveDown": "Nach unten", "atLeastOne": "Mindestens ein Bereich muss sichtbar bleiben."}}
