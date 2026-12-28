@@ -589,6 +589,20 @@ export default function App() {
     setVehicles((prev) => (exists ? prev.map((v) => (v.id === vehicle.id ? vehicle : v)) : [...prev, vehicle]));
     setShowNewVehicleForm(false);
     setEditingVehicle(null);
+    if (!exists) {
+      // Nuovo veicolo: si atterra in Home sul veicolo appena creato, in alto.
+      // Senza questo, chiudendo il foglio si restava con lo scroll residuo
+      // del form (pagina bianca a fine inserimento).
+      setHomeVehicleId(vehicle.id);
+      setOpenVehicleId(null);
+      setShowManageVehicles(false);
+      setShowBackup(false);
+      setMainTab("home");
+      window.requestAnimationFrame(() => {
+        document.querySelector(".content")?.scrollTo({ top: 0 });
+        window.scrollTo({ top: 0 });
+      });
+    }
     await putVehicle(vehicle);
   }
 
@@ -1324,6 +1338,7 @@ export default function App() {
             onOpenCharts={handleOpenCharts}
             onOpenActivity={handleOpenActivity}
             customizeSignal={customizeHomeSignal}
+            onCustomizeSignalHandled={() => setCustomizeHomeSignal(0)}
             onOpenShortcut={(id) => {
               if (id === "stations") setShowStations(true);
               else if (id === "obd") handleMainTabChange("obd");
