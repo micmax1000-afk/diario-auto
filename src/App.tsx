@@ -1598,7 +1598,7 @@ export default function App() {
           <p>
             {t("priceDrop.body", {
               brand: priceDrop.brand,
-              price: priceDrop.price.toLocaleString(getNumberLocale(i18n.language), { minimumFractionDigits: 3, maximumFractionDigits: 3 }),
+              price: `€ ${priceDrop.price.toLocaleString(getNumberLocale(i18n.language), { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`,
               km: priceDrop.km.toLocaleString(getNumberLocale(i18n.language), { maximumFractionDigits: 1 }),
             })}
           </p>
