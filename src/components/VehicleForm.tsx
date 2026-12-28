@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { VEHICLE_COLORS } from "../utils/vehicleColor";
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,7 @@ import PhotoPicker from "./PhotoPicker";
 import { FUEL_COMBOS, comboValue, fuelLabel, fuelSelectValue, parseFuelSelect } from "../utils/fuelCombos";
 import { availableCarColors, carImage, resolveCarColor } from "../utils/carImages";
 import { BODY_TYPES, shade } from "../utils/bodyTypes";
-import { nextVehicleStep, previousVehicleStep, vehicleStepError, type VehicleFormStep } from "../utils/vehicleFormSteps";
+import { nextVehicleStep, previousVehicleStep, vehicleStepError, vehicleTransitionLocked, vehicleErrorStep, VEHICLE_STEP_TRANSITION_MS, type VehicleFormStep } from "../utils/vehicleFormSteps";
 
 const FUEL_TYPES: FuelType[] = ["benzina", "diesel", "gpl", "metano", "elettrico", "ibrido"];
 
@@ -50,10 +50,19 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
   const [confirmSold, setConfirmSold] = useState(false);
   const [step, setStep] = useState<VehicleFormStep>(1);
   const modalRef = useRef<HTMLDivElement>(null);
+  const transitionUntilRef = useRef(0);
+  const [saving, setSaving] = useState(false);
   const [openSection, setOpenSection] = useState<1 | 2 | 3>(1);
   const [showAllCombos, setShowAllCombos] = useState(false);
   useBackButtonClose(!isEditing && step > 1, () => setStep((v) => previousVehicleStep(v)));
-  useEffect(() => { modalRef.current?.scrollTo({ top: 0, behavior: "smooth" }); }, [step]);
+  useLayoutEffect(() => {
+    // Istante, non smooth: con contenuto più corto lo scroll smooth lasciava
+    // il foglio in una zona bianca oltre la fine del passo.
+    const modal = modalRef.current;
+    if (modal) modal.scrollTop = 0;
+    const raf = window.requestAnimationFrame(() => { if (modalRef.current) modalRef.current.scrollTop = 0; });
+    return () => window.cancelAnimationFrame(raf);
+  }, [step]);
   useBackButtonClose(picker !== null, () => setPicker(null));
   useBackButtonClose(confirmSold, () => setConfirmSold(false));
 
@@ -99,33 +108,43 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
 
   function showStepError(kind: "name" | "km" | "year") {
     setError(t(kind === "name" ? "vehicleForm.errorNameGeneric" : kind === "km" ? "vehicleForm.errorKm" : "vehicleForm.errorYear"));
-    modalRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    if (modalRef.current) modalRef.current.scrollTop = 0;
     window.setTimeout(() => document.getElementById(kind === "name" ? "name" : kind === "km" ? "currentKm" : "year")?.focus(), 250);
   }
-  function validateEssential(): boolean {
-    const kind = vehicleStepError(1, name, currentKm, year);
-    if (kind === "name" || kind === "km") { showStepError(kind); return false; }
-    setError(""); return true;
-  }
-  function validateYear(): boolean {
-    const kind = vehicleStepError(2, name, currentKm, year);
-    if (kind === "year") { showStepError(kind); return false; }
-    setError(""); return true;
-  }
-  function goStep(next: VehicleFormStep) {
-    if (next > step) {
+  function goStep(next: VehicleFormStep, opts?: { skipValidation?: boolean }) {
+    if (vehicleTransitionLocked(transitionUntilRef.current, Date.now())) return;
+    if (next > step && !opts?.skipValidation) {
       for (let current = step; current < next; current = nextVehicleStep(current)) {
         const kind = vehicleStepError(current, name, currentKm, year);
         if (kind) { setStep(current); showStepError(kind); return; }
       }
     }
     setError("");
+    transitionUntilRef.current = Date.now() + VEHICLE_STEP_TRANSITION_MS;
     setStep(next);
   }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!validateEssential() || !validateYear()) return;
+    if (saving) return;
+    // Salva ora dal passo 1 è intenzionale; negli altri passi un submit
+    // entro la finestra di transizione è un tocco fantasma su Continua/Salta.
+    if (!isEditing && step !== 1 && vehicleTransitionLocked(transitionUntilRef.current, Date.now())) return;
+    const essentialKind = vehicleStepError(1, name, currentKm, year);
+    if (essentialKind === "name" || essentialKind === "km") {
+      if (!isEditing) setStep(vehicleErrorStep(essentialKind));
+      showStepError(essentialKind);
+      return;
+    }
+    const yearKind = vehicleStepError(2, name, currentKm, year);
+    if (yearKind === "year") {
+      // Mai errore invisibile dal passo 3: si torna al campo anno.
+      if (!isEditing) setStep(vehicleErrorStep(yearKind));
+      else setOpenSection(2);
+      showStepError(yearKind);
+      return;
+    }
+    setError("");
     const yearValue = year.trim() ? Number(year) : undefined;
     const kmValue = Number(currentKm);
 
@@ -145,6 +164,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
       createdAt: initialVehicle?.createdAt ?? new Date().toISOString(),
     };
 
+    setSaving(true);
     onSave(vehicle);
   }
 
@@ -463,22 +483,22 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
             {isEditing ? (
               <>
                 <button type="button" className="btn btn--ghost" onClick={onClose}>{t("vehicleForm.cancel")}</button>
-                <button type="submit" className="btn btn--primary">{t("vehicleForm.saveEdit")}</button>
+                <button type="submit" disabled={saving} className="btn btn--primary">{t("vehicleForm.saveEdit")}</button>
               </>
             ) : step === 1 ? (
               <>
-                <button type="submit" className="btn btn--ghost">{t("vehicleForm.saveNow", "Salva ora")}</button>
+                <button type="submit" disabled={saving} className="btn btn--ghost">{t("vehicleForm.saveNow", "Salva ora")}</button>
                 <button type="button" className="btn btn--primary" onClick={() => goStep(2)}>{t("vehicleForm.continue", "Continua")} ›</button>
               </>
             ) : step === 2 ? (
               <>
-                <button type="button" className="btn btn--ghost" onClick={() => { setError(""); setStep(3); }}>{t("vehicleForm.skip", "Salta")}</button>
+                <button type="button" className="btn btn--ghost" onClick={() => goStep(3, { skipValidation: true })}>{t("vehicleForm.skip", "Salta")}</button>
                 <button type="button" className="btn btn--primary" onClick={() => goStep(3)}>{t("vehicleForm.continue", "Continua")} ›</button>
               </>
             ) : (
               <>
                 <button type="button" className="btn btn--ghost" onClick={() => goStep(2)}>‹ {t("detail.back")}</button>
-                <button type="submit" className="btn btn--primary">{t("vehicleForm.saveNew")}</button>
+                <button type="submit" disabled={saving} className="btn btn--primary">{t("vehicleForm.saveNew")}</button>
               </>
             )}
           </div>
