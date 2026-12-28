@@ -23,6 +23,11 @@ export function moveHomeSectionTo(l:HomeLayout,id:HomeSectionId,target:number):H
  const j=Math.max(0,Math.min(order.length-1,target));if(i===j)return l;
  order.splice(i,1);order.splice(j,0,id);return{...l,order};
 }
+// Il segnale di apertura Personalizza va consumato una sola volta: se resta
+// >0, al rimontaggio della Home (cambio scheda) il pannello si riapre da solo
+// anche dopo Fatto. Solo il layout è persistito, mai lo stato aperto.
+export function shouldOpenHomeCustomize(signal:number):boolean{return signal>0}
+export function consumeHomeCustomizeSignal():number{return 0}
 export function toggleHomeSection(l:HomeLayout,id:HomeSectionId):HomeLayout{
  if(l.hidden.includes(id))return{...l,hidden:l.hidden.filter(x=>x!==id)};
  if(l.hidden.length>=HOME_SECTIONS.length-1)return l;

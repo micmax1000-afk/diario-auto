@@ -6,3 +6,9 @@ export function vehicleStepError(step:VehicleFormStep,name:string,km:string,year
 }
 export function nextVehicleStep(step:VehicleFormStep):VehicleFormStep{return Math.min(3,step+1) as VehicleFormStep}
 export function previousVehicleStep(step:VehicleFormStep):VehicleFormStep{return Math.max(1,step-1) as VehicleFormStep}
+// I pulsanti Continua/Salta/Salva occupano la stessa posizione sticky: un
+// tocco fantasma subito dopo il cambio passo non deve avanzare di nuovo né
+// salvare saltando la scheda Aspetto.
+export const VEHICLE_STEP_TRANSITION_MS=550;
+export function vehicleTransitionLocked(until:number,now:number):boolean{return now<until}
+export function vehicleErrorStep(kind:"name"|"km"|"year"):VehicleFormStep{return kind==="year"?2:1}
