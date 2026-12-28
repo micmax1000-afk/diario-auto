@@ -101,10 +101,38 @@ export function getCurrencySymbol(code: string): string {
   return CURRENCIES.find((c) => c.code === code)?.symbol ?? "€";
 }
 
+/**
+ * Ordine di grandezza di 1 euro in ciascuna valuta (valori indicativi, NON
+ * tassi di cambio): serve solo a scalare soglie di plausibilità dei prezzi
+ * (es. benzina ~1,8 EUR/l ma ~290 JPY/l), mai a convertire importi.
+ */
+const CURRENCY_SCALE: Record<string, number> = {
+  EUR: 1, USD: 1.1, GBP: 0.85, CHF: 0.95, PLN: 4.3, RON: 5, CZK: 25, HUF: 400,
+  SEK: 11, NOK: 11.5, DKK: 7.5, TRY: 38, JPY: 165, CNY: 8, KRW: 1500, RUB: 100,
+  INR: 92, IDR: 17500, THB: 38, VND: 27000, PHP: 63, BRL: 6.2, MXN: 20, ARS: 1100,
+  CAD: 1.5, AUD: 1.65, AED: 4, SAR: 4.1,
+};
+export function currencyScale(code: string): number {
+  return CURRENCY_SCALE[code] ?? 1;
+}
+
+/** Decimali reali della valuta (JPY/KRW/VND/HUF/IDR: zero). */
+export function currencyFractionDigits(code: string): number {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
 /** Formatta un importo con il simbolo scelto, es. "€ 42.50" oppure "$ 42.50". */
 export function formatCurrency(value: number, code: string, decimals = 2, locale = "it-IT"): string {
   const symbol = getCurrencySymbol(code);
-  return `${symbol} ${value.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+  // Valute senza decimali (JPY, KRW, VND...): importi interi; per i prezzi
+  // unitari (decimals=3) resta al massimo 1 decimale, mai "¥ 180,123".
+  const digits = currencyFractionDigits(code);
+  const effective = digits === 0 ? (decimals >= 3 ? 1 : 0) : decimals;
+  return `${symbol} ${value.toLocaleString(locale, { minimumFractionDigits: effective, maximumFractionDigits: effective })}`;
 }
 
 export async function loadCurrencyPreference(): Promise<string> {
