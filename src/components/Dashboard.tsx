@@ -21,7 +21,7 @@ import {
 } from "../utils/calculations";
 import { getMeta, setMeta } from "../utils/db";
 import { isoToLocalDate, localMonthString } from "../utils/dates";
-import { reminderStatus } from "../utils/kmForecast";
+import { reminderUrgency } from "../utils/kmForecast";
 
 export type ActivityKind = "fuel" | "charging" | "maintenance" | "expense";
 
@@ -202,8 +202,8 @@ export default function Dashboard({
         {activeVehicles.map((v) => {
           const open = reminders
             .filter((r) => r.vehicleId === v.id && !r.completed)
-            .map((r) => ({ r, s: reminderStatus(r, v.currentKm) }))
-            .filter((x) => x.s !== "ok")
+            .map((r) => ({ r, s: reminderUrgency(r, v.currentKm) }))
+            .filter((x) => x.s !== "far")
             .sort((a, b) => (a.s === "overdue" ? -1 : 0) - (b.s === "overdue" ? -1 : 0));
           const top = open[0];
           const visual = vehicleVisual(v);
@@ -226,7 +226,7 @@ export default function Dashboard({
               <p className="home-hero__label">{t("home.odometer")}</p>
               <p className="home-hero__km">{formatDistance(v.currentKm, distanceUnit, locale)}</p>
               {top ? (
-                <button type="button" className={`home-hero__alert is-${top.s}`} onClick={() => onOpenReminder(v.id)}>
+                <button type="button" className={`home-hero__alert is-${top.s === "overdue" ? "overdue" : "soon"}`} onClick={() => onOpenReminder(v.id)}>
                   <span className="home-hero__alert-dot" aria-hidden="true">!</span>
                   <span className="home-hero__alert-text">
                     {top.r.label} · {t(top.s === "overdue" ? "home.overdue" : "home.soon")}

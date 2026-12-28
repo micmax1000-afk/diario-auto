@@ -1,5 +1,5 @@
 import type { Reminder } from "../types";
-import { isReminderDue } from "./calculations";
+import { calendarDaysUntil, isReminderDue, reminderUrgencyForDays, type ReminderUrgency } from "./calculations";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -58,4 +58,35 @@ export function reminderStatus(r: Pick<Reminder, "vehicleId" | "dueDate" | "dueK
   const estimated = estimateDateForKm(r.dueKm, currentKm, getKmPerDay(r.vehicleId));
   if (estimated && estimated.getTime() - Date.now() <= 30 * DAY_MS) return "soon";
   return status;
+}
+
+/**
+ * Livello unico di urgenza usato da Home, Auto, badge e liste.
+ * Le notifiche restano su reminderStatus (<=30 giorni o scaduta):
+ * a 60 giorni la scadenza si evidenzia, ma non disturba ancora.
+ */
+export function reminderUrgency(
+  r: Pick<Reminder, "vehicleId" | "dueDate" | "dueKm">,
+  currentKm: number,
+  now: number = Date.now(),
+): ReminderUrgency {
+  let level: ReminderUrgency = "far";
+  const rank: Record<ReminderUrgency, number> = { far: 0, near: 1, warning: 2, urgent: 3, overdue: 4 };
+  const raise = (next: ReminderUrgency) => { if (rank[next] > rank[level]) level = next; };
+  if (r.dueDate) raise(reminderUrgencyForDays(calendarDaysUntil(r.dueDate, now)));
+  if (r.dueKm !== undefined) {
+    const remainingKm = r.dueKm - currentKm;
+    if (remainingKm < 0) raise("overdue");
+    else {
+      const estimated = estimateDateForKm(r.dueKm, currentKm, getKmPerDay(r.vehicleId), now);
+      if (estimated) raise(reminderUrgencyForDays(calendarDaysUntil(estimated.toISOString(), now)));
+      else if (remainingKm <= 1000) raise("warning");
+    }
+  }
+  return level;
+}
+
+/** Evidenziata in Home/Auto e contata nel badge: entro 60 giorni o scaduta. */
+export function isReminderHighlighted(r: Pick<Reminder, "vehicleId" | "dueDate" | "dueKm">, currentKm: number): boolean {
+  return reminderUrgency(r, currentKm) !== "far";
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { estimateDateForKm, estimateKmPerDay, reminderStatus, setKmPerDayRates } from "../kmForecast";
+import { estimateDateForKm, estimateKmPerDay, isReminderHighlighted, reminderStatus, reminderUrgency, setKmPerDayRates } from "../kmForecast";
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = new Date("2026-10-10T12:00:00Z").getTime();
@@ -37,5 +37,26 @@ describe("reminderStatus", () => {
     expect(reminderStatus(r, 70100)).toBe("ok");
     setKmPerDayRates(new Map([["v1", 100]]));
     expect(reminderStatus(r, 70100)).toBe("soon");
+  });
+});
+
+describe("reminderUrgency soglia 60/30/7", () => {
+  const at = new Date("2026-12-28T23:30:00").getTime();
+  const due = (days: number) => {
+    const d = new Date(2026, 11, 28 + days);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  it.each([
+    [61, "far"], [60, "near"], [31, "near"], [30, "warning"], [8, "warning"],
+    [7, "urgent"], [0, "urgent"], [-1, "overdue"],
+  ] as const)("%s giorni -> %s", (days, level) => {
+    expect(reminderUrgency({ vehicleId: "v1", dueDate: due(days) }, 70000, at)).toBe(level);
+  });
+  it("badge/Home solo entro 60 giorni, notifiche (reminderStatus) solo entro 30", () => {
+    const far = { vehicleId: "v1", dueDate: due(61) };
+    const near = { vehicleId: "v1", dueDate: due(60) };
+    expect(isReminderHighlighted(far, 70000)).toBe(false);
+    // isReminderHighlighted usa oggi reale: qui verifichiamo il livello con data esplicita
+    expect(reminderUrgency(near, 70000, at)).toBe("near");
   });
 });

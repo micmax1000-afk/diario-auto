@@ -5,7 +5,7 @@ import { getNumberLocale } from "../utils/locale";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import VehicleThumb from "./VehicleThumb";
 import { PRO_ENABLED } from "../services/billing/useProStatus";
-import { reminderStatus } from "../utils/kmForecast";
+import { reminderUrgency } from "../utils/kmForecast";
 
 interface Props {
   vehicles: Vehicle[];
@@ -45,7 +45,7 @@ export default function FleetStats({ vehicles, colors, fuelEntries, chargingEntr
     const kmPerL = averageConsumption(vehicleConsumptionPoints(fuel, v), mainFuelSource(v.fuelType));
     const consumption = electric ? averageElectricConsumption(calculateElectricConsumption(charging)) : kmPerL ? 100 / kmPerL : null;
     const urgent = reminders.filter(
-      (r) => r.vehicleId === v.id && !r.completed && reminderStatus(r, v.currentKm) !== "ok",
+      (r) => r.vehicleId === v.id && !r.completed && reminderUrgency(r, v.currentKm) !== "far",
     ).length;
     return { vehicle: v, total: costs.totalCost, costPerKm: costs.costPerKm, consumption, electric, urgent };
   });

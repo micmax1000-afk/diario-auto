@@ -3,8 +3,9 @@ import type { Reminder } from "../types";
 import { getNumberLocale } from "../utils/locale";
 import { kmToDisplayDistance } from "../utils/settings";
 import { useAppSettings } from "../contexts/AppSettingsContext";
-import { estimateDateForKm, getKmPerDay, reminderStatus } from "../utils/kmForecast";
+import { estimateDateForKm, getKmPerDay, reminderUrgency } from "../utils/kmForecast";
 import { formatForecastDate } from "../utils/dates";
+import type { ReminderUrgency } from "../utils/calculations";
 
 interface Props {
   reminders: Reminder[];
@@ -20,16 +21,18 @@ export default function ReminderList({ reminders, currentKm, onToggleComplete, o
   const active = reminders.filter((r) => !r.completed);
   const completed = reminders.filter((r) => r.completed);
 
-  const STATUS_LABELS: Record<string, string> = {
+  const STATUS_LABELS: Record<ReminderUrgency, string> = {
     overdue: t("reminders.statusOverdue"),
-    soon: t("reminders.statusSoon"),
-    ok: t("reminders.statusOk"),
+    urgent: t("reminders.statusSoon"),
+    warning: t("reminders.statusSoon"),
+    near: t("reminders.statusSoon"),
+    far: t("reminders.statusOk"),
   };
 
   const sorted = [...active].sort((a, b) => {
-    const statusA = reminderStatus(a, currentKm);
-    const statusB = reminderStatus(b, currentKm);
-    const rank = { overdue: 0, soon: 1, ok: 2 };
+    const statusA = reminderUrgency(a, currentKm);
+    const statusB = reminderUrgency(b, currentKm);
+    const rank: Record<ReminderUrgency, number> = { overdue: 0, urgent: 1, warning: 2, near: 3, far: 4 };
     return rank[statusA] - rank[statusB];
   });
 
@@ -45,7 +48,7 @@ export default function ReminderList({ reminders, currentKm, onToggleComplete, o
   return (
     <div className="reminder-list">
       {sorted.map((reminder) => {
-        const status = reminderStatus(reminder, currentKm);
+        const status = reminderUrgency(reminder, currentKm);
         return (
           <div
             key={reminder.id}
@@ -62,7 +65,7 @@ export default function ReminderList({ reminders, currentKm, onToggleComplete, o
             }}
           >
             <span className={`reminder-item__dot reminder-item__dot--${status}`} aria-hidden="true">
-              {status === "ok" ? "✓" : "!"}
+              {status === "far" ? "✓" : "!"}
             </span>
             <div className="reminder-item__body">
               <span className="reminder-item__label">
