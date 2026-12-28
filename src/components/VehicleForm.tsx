@@ -19,7 +19,7 @@ interface Props {
   initialVehicle?: Vehicle;
   /** Colore che l'app gli assegna in automatico se l'utente non ne sceglie uno. */
   autoColor?: string;
-  onSave: (vehicle: Vehicle) => void;
+  onSave: (vehicle: Vehicle) => void | Promise<void>;
   onClose: () => void;
   onArchive?: (id: string) => void;
 }
@@ -124,7 +124,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
     setStep(next);
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (saving) return;
     // Salva ora dal passo 1 è intenzionale; negli altri passi un submit
@@ -165,7 +165,15 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
     };
 
     setSaving(true);
-    onSave(vehicle);
+    try {
+      await onSave(vehicle);
+    } catch {
+      // Salvataggio fallito: il form resta aperto con i dati inseriti,
+      // mai chiusura silenziosa o schermo bianco.
+      setSaving(false);
+      setError(t("vehicleForm.saveFailed", "Salvataggio non riuscito. Riprova."));
+      if (modalRef.current) modalRef.current.scrollTop = 0;
+    }
   }
 
   const q = query.trim().toLowerCase();

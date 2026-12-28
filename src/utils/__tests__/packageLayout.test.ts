@@ -10,6 +10,9 @@ const src = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path: string): string => readFileSync(resolve(src, path), "utf8");
 const bottomTabBar = read("components/BottomTabBar.tsx");
 const vehicleForm = read("components/VehicleForm.tsx");
+const dashboard = read("components/Dashboard.tsx");
+const app = read("App.tsx");
+const main = read("main.tsx");
 const packageCss = read("package.css");
 
 describe("barra inferiore e selezione auto Home", () => {
@@ -30,5 +33,29 @@ describe("barra inferiore e selezione auto Home", () => {
       vehicleForm.indexOf('t("vehicleForm.colorTitle")'),
     );
     expect(vehicleForm).toContain("carColor: carColor ?? DEFAULT_CAR_COLOR");
+  });
+
+  it("prima auto: hook Dashboard prima del ritorno senza veicolo, niente schermo bianco", () => {
+    expect(dashboard.indexOf("const dragRef")).toBeLessThan(dashboard.indexOf("if (!current)"));
+    expect(dashboard.indexOf("const [draggingId")).toBeLessThan(dashboard.indexOf("if (!current)"));
+    expect(main).toContain("<ErrorBoundary><App /></ErrorBoundary>");
+  });
+
+  it("salvataggio veicolo: database prima della chiusura, errore nel form", () => {
+    expect(app.indexOf("await putVehicle(vehicle);")).toBeLessThan(app.indexOf("setShowNewVehicleForm(false);", app.indexOf("await putVehicle(vehicle);")));
+    expect(vehicleForm).toContain("await onSave(vehicle);");
+    expect(vehicleForm).toContain('t("vehicleForm.saveFailed"');
+  });
+
+  it("scritte a voce tradotte nelle 8 lingue, widget non in italiano", () => {
+    for (const lang of ["es", "fr", "pt", "de", "ru", "id", "hi", "ar"]) {
+      const locale = JSON.parse(read(`i18n/locales/${lang}.json`));
+      expect(locale.voiceFuel.speak).not.toBe("Speak");
+      expect(locale.voiceFuel.continue).not.toBe("Check and save");
+      expect(locale.voiceFuel.kmSuffix).toContain("{{said}}");
+      expect(locale.voiceFuel.kmJump).toContain("{{distance}}");
+      expect(locale.widget.voice).not.toBe("A voce");
+      expect(locale.vehicleForm.saveFailed).toBeTruthy();
+    }
   });
 });

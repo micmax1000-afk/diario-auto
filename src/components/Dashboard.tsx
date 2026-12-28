@@ -98,6 +98,11 @@ export default function Dashboard({
   }
 
   const currentIndex = current ? activeVehicles.findIndex((v) => v.id === current.id) : 0;
+  // Hook sempre prima del ritorno "nessun veicolo": aggiungendo la prima
+  // auto il numero di hook non deve cambiare, altrimenti React crasha
+  // e resta lo schermo bianco a fine inserimento.
+  const dragRef = useRef<{ id: HomeSectionId; startY: number; startIndex: number } | null>(null);
+  const [draggingId, setDraggingId] = useState<HomeSectionId | null>(null);
 
   if (!current) {
     return (
@@ -197,8 +202,6 @@ export default function Dashboard({
     share: t("utilities.share"), rate: t("utilities.rate"),
   };
   const visibleCount = homeLayout.order.length - homeLayout.hidden.length;
-  const dragRef = useRef<{ id: HomeSectionId; startY: number; startIndex: number } | null>(null);
-  const [draggingId, setDraggingId] = useState<HomeSectionId | null>(null);
   const onDragStart = (id: HomeSectionId, index: number) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     dragRef.current = { id, startY: e.clientY, startIndex: index };
     setDraggingId(id);

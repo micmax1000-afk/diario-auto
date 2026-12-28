@@ -586,6 +586,10 @@ export default function App() {
       setShowPremium(true);
       return;
     }
+    // Prima il database, poi stato/chiusura: se la scrittura fallisce
+    // l'errore risale al form, che resta aperto invece di lasciare
+    // l'app bloccata su schermo bianco.
+    await putVehicle(vehicle);
     setVehicles((prev) => (exists ? prev.map((v) => (v.id === vehicle.id ? vehicle : v)) : [...prev, vehicle]));
     setShowNewVehicleForm(false);
     setEditingVehicle(null);
@@ -603,7 +607,6 @@ export default function App() {
         window.scrollTo({ top: 0 });
       });
     }
-    await putVehicle(vehicle);
   }
 
   async function handleArchiveVehicle(id: string) {

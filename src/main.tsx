@@ -13,6 +13,7 @@ import { applyStoredAppearance } from './utils/theme'
 import { initFoldableLayout } from './utils/foldable'
 import { AppSettingsProvider } from './contexts/AppSettingsContext'
 import { initI18n } from './i18n'
+import ErrorBoundary from './components/ErrorBoundary'
 
 applyStoredAppearance()
 initFoldableLayout()
@@ -26,7 +27,7 @@ async function bootstrap() {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <AppSettingsProvider>
-        <App />
+        <ErrorBoundary><App /></ErrorBoundary>
       </AppSettingsProvider>
     </StrictMode>,
   )
