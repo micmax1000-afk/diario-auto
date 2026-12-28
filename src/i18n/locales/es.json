@@ -1523,7 +1523,7 @@
   },
   "smart": {
     "consumptionTitle": "Consumo en aumento del {{pct}} %",
-    "consumptionBody": "En los dos últimos repostajes {{recent}} l/100 km, normalmente {{usual}}. Qué revisar:",
+    "consumptionBody": "En los dos últimos repostajes {{recent}} {{unit}}/100 km, normalmente {{usual}}. Qué revisar:",
     "tipTyres": "Presión de los neumáticos",
     "tipLoad": "Cargas y portaequipajes en el techo",
     "tipFilter": "Filtro de aire y revisión",
