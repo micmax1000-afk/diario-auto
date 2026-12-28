@@ -1520,7 +1520,7 @@
   },
   "smart": {
     "consumptionTitle": "Konsumsi naik {{pct}}%",
-    "consumptionBody": "Dua pengisian terakhir {{recent}} l/100 km, biasanya {{usual}}. Yang perlu diperiksa:",
+    "consumptionBody": "Dua pengisian terakhir {{recent}} {{unit}}/100 km, biasanya {{usual}}. Yang perlu diperiksa:",
     "tipTyres": "Tekanan ban",
     "tipLoad": "Muatan dan rak atap",
     "tipFilter": "Filter udara dan servis",
