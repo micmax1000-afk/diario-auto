@@ -1523,7 +1523,7 @@
   },
   "smart": {
     "consumptionTitle": "Verbrauch um {{pct}} % gestiegen",
-    "consumptionBody": "Bei den letzten zwei Tankfüllungen {{recent}} l/100 km, sonst {{usual}}. Was du prüfen solltest:",
+    "consumptionBody": "Bei den letzten zwei Tankfüllungen {{recent}} {{unit}}/100 km, sonst {{usual}}. Was du prüfen solltest:",
     "tipTyres": "Reifendruck",
     "tipLoad": "Lasten und Dachträger",
     "tipFilter": "Luftfilter und Inspektion",
