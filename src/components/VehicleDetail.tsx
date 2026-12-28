@@ -41,8 +41,7 @@ import FuelPriceChart from "./FuelPriceChart";
 import LiveDataPanel from "./LiveDataPanel";
 import CommutePanel from "./CommutePanel";
 import TripsPanel from "./TripsPanel";
-import { isReminderHighlighted, reminderUrgency } from "../utils/kmForecast";
-import { calendarDaysUntil } from "../utils/calculations";
+import { isReminderHighlighted } from "../utils/kmForecast";
 import { vehicleVisual } from "../utils/carImages";
 import { getMeta } from "../utils/db";
 import { tripTotals } from "../utils/trips";
@@ -490,11 +489,6 @@ export default function VehicleDetail({
   const totalRecordedKm = costs.totalKm;
 
   const vehicleColor = colors?.[vehicle.id];
-  const nextReminder = reminders
-    .filter((r) => !r.completed)
-    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") || (a.dueKm ?? Infinity) - (b.dueKm ?? Infinity))[0];
-  const nextReminderDays = nextReminder?.dueDate ? calendarDaysUntil(nextReminder.dueDate) : null;
-  const nextReminderUrgency = nextReminder ? reminderUrgency(nextReminder, vehicle.currentKm) : "far";
   return (
     <section
       className={`vehicle-detail-page${vehicleColor ? " vehicle-detail-page--colored" : ""}`}
@@ -550,16 +544,6 @@ export default function VehicleDetail({
               </button>
             ))}
           </nav>
-          {nextReminder && (
-            <button type="button" className={`auto-next smart-alert auto-next--${nextReminderUrgency}`} onClick={() => setTab("scadenze")}>
-              <span className="auto-next__label">{nextReminderUrgency === "far" ? t("home.noUpcoming") : `⚠ ${t("auto.nextDeadline", "Prossima scadenza")}`}</span>
-              <span className="auto-next__main">
-                <b>{nextReminder.label}{nextReminder.dueDate ? ` · ${new Date(nextReminder.dueDate).toLocaleDateString(getNumberLocale(i18n.language), { day: "numeric", month: "short", year: "numeric" })}` : nextReminder.dueKm ? ` · ${formatDistance(nextReminder.dueKm, distanceUnit, getNumberLocale(i18n.language))}` : ""}</b>
-                {nextReminderUrgency !== "far" && <small>{t("auto.nextDeadlineHint", "Tocca per segnarla fatta o rimandarla")}</small>}
-              </span>
-              {nextReminderDays !== null && <span className="auto-next__days">{t("auto.daysShort", { count: nextReminderDays, defaultValue: "{{count}} g" })}</span>}
-            </button>
-          )}
         </>
       )}
 
@@ -609,24 +593,26 @@ export default function VehicleDetail({
 
         {tab === "manutenzioni" && (
           <>
-            <div className="screen-head screen-head--row">
-              {!autoMode && <h2 className="screen-title">{t("maintenance.title")}</h2>}
-              <button
-                type="button"
-                className="btn btn--ghost btn--small btn--icon"
-                onClick={handleGeneratePassport}
-                disabled={generatingPassport}
-              >
-                {generatingPassport ? (
-                  t("passport.generating")
-                ) : (
-                  <>
-                    <ActionGridIcon name="folder" /> {t("passport.short")}
-                  </>
-                )}
-                {!isPro && " 🔒"}
-              </button>
-            </div>
+            {!autoMode && (
+              <div className="screen-head screen-head--row">
+                <h2 className="screen-title">{t("maintenance.title")}</h2>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--small btn--icon"
+                  onClick={handleGeneratePassport}
+                  disabled={generatingPassport}
+                >
+                  {generatingPassport ? (
+                    t("passport.generating")
+                  ) : (
+                    <>
+                      <ActionGridIcon name="folder" /> {t("passport.short")}
+                    </>
+                  )}
+                  {!isPro && " 🔒"}
+                </button>
+              </div>
+            )}
             {passportError && <p className="form-error">{passportError}</p>}
             {!autoMode && (<><div className="screen-sect">
               <h3>{t("reminders.title")}</h3>
@@ -643,9 +629,18 @@ export default function VehicleDetail({
               onOpenReminders={openRemindersTab}
             /></>)}
             {autoMode ? (
-              <div className="screen-actions">
+              <div className="screen-actions auto-maintenance-actions">
                 <button type="button" className="big-btn" onClick={() => setShowMaintenanceForm(true)}>
                   + {t("maintenance.newIntervention")}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--small btn--icon"
+                  onClick={handleGeneratePassport}
+                  disabled={generatingPassport}
+                >
+                  {generatingPassport ? t("passport.generating") : <><ActionGridIcon name="folder" /> {t("passport.short")}</>}
+                  {!isPro && " 🔒"}
                 </button>
               </div>
             ) : (
@@ -653,7 +648,7 @@ export default function VehicleDetail({
                 <h3>{t("maintenance.history")}</h3>
               </div>
             )}
-            {(restrictToTab === "manutenzioni" || autoMode) && maintenanceEntries.length > 0 && (
+            {(restrictToTab === "manutenzioni" || autoMode) && new Set(maintenanceEntries.map((m) => m.category)).size > 1 && (
               <div className="maintenance-category-filter">
                 <label htmlFor="maintenance-category-select" className="visually-hidden">{t("maintenance.filterByCategory", "Filtra per categoria")}</label>
                 <select

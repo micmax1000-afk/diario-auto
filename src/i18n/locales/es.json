@@ -1236,7 +1236,8 @@
     "noVehicle": "Añade un vehículo para usar estas funciones.",
     "share": "Compartir la app",
     "shareText": "Diario Auto: costes, gastos y consumo de tu coche, repostajes por voz y precios de combustible cercanos. Gratis en Google Play:",
-    "rate": "Valorar la app"
+    "rate": "Valorar la app",
+    "settingsSub": "Idioma, tema, copia y avisos"
   },
   "fleet": {
     "all": "Todos los vehículos",

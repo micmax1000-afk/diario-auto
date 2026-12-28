@@ -1236,7 +1236,8 @@
     "noVehicle": "Ajoutez un véhicule pour utiliser ces fonctions.",
     "share": "Partager l'app",
     "shareText": "Diario Auto : coûts, dépenses et consommation de votre voiture, pleins à la voix et prix du carburant à proximité. Gratuit sur Google Play :",
-    "rate": "Noter l'app"
+    "rate": "Noter l'app",
+    "settingsSub": "Langue, thème, sauvegarde et alertes"
   },
   "fleet": {
     "all": "Tous les véhicules",

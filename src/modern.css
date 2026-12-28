@@ -2397,13 +2397,15 @@ body { font-size: 0.9375rem; }
 .bottom-tabbar__item--add { font-weight: 700; }
 .bottom-tabbar__item--add.is-open .bottom-tabbar__add-circle { transform: rotate(45deg); }
 .auto-head h1 { margin: .2rem 0 .6rem; }
-.auto-segments, .auto-filters { display: flex; gap: .45rem; }
+.auto-segments { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; overflow: visible; }
+.auto-filters { display: flex; gap: .45rem; }
 .auto-segments .period-filter__btn, .auto-filters .period-filter__btn { min-height: 44px; }
-.auto-next { width: calc(100% - 2rem); display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; text-align: start; font: inherit; cursor: pointer; }
-.auto-next__label { flex-basis: 100%; color: var(--warn-ink, var(--warn)); font-weight: 800; }
-.auto-next__main { flex: 1; min-width: 180px; display: grid; gap: .15rem; }
-.auto-next__main small { color: var(--text-muted); }
-.auto-next__days { font-size: 1.25rem; font-weight: 850; color: var(--warn-ink, var(--warn)); }
+.auto-segments .period-filter__btn { min-width: 0; padding: .55rem .2rem; font-size: .86rem; line-height: 1.15; overflow-wrap: anywhere; }
+.utilities__settings { margin-bottom: .6rem; border: 2px solid var(--amber); }
+.utilities__settings .add-sheet__icon svg { width: 24px; height: 24px; }
+.auto-maintenance-actions { display: flex; align-items: stretch; gap: .5rem; }
+.auto-maintenance-actions .big-btn { flex: 1; min-width: 0; }
+.auto-maintenance-actions .btn { flex: none; }
 .auto-timeline { margin-top: 1.2rem; }
 .home-stats { display: grid; gap: .7rem; }
 .home-kpis--static { cursor: default; }
@@ -2425,13 +2427,6 @@ body { font-size: 0.9375rem; }
 @media (max-width: 380px) { .bottom-tabbar--five .bottom-tabbar__label { font-size: .56rem; } }
 
 /* Scadenze: soglia unica 60/30/7 giorni, grafica originale */
-.auto-next--far { border-color: var(--border); box-shadow: none; }
-.auto-next--far .auto-next__label, .auto-next--far .auto-next__days { color: var(--text-muted); }
-.auto-next--near { border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
-.auto-next--near .auto-next__label, .auto-next--near .auto-next__days { color: var(--amber); }
-.auto-next--urgent, .auto-next--overdue { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
-.auto-next--urgent .auto-next__label, .auto-next--urgent .auto-next__days,
-.auto-next--overdue .auto-next__label, .auto-next--overdue .auto-next__days { color: var(--danger); }
 .upcoming-reminders__far { margin: 0; }
 .upcoming-reminders__icon--near { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
 .upcoming-reminders__icon--warning { background: var(--warn-soft); color: var(--warn-ink, var(--warn)); }
@@ -2443,3 +2438,18 @@ body { font-size: 0.9375rem; }
 .reminder-item--near .reminder-item__badge { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
 .reminder-item--warning .reminder-item__badge { background: var(--warn-soft); color: var(--warn-ink, var(--warn)); }
 .reminder-item--urgent .reminder-item__badge, .reminder-item--overdue .reminder-item__badge { background: var(--red-soft); color: var(--danger); }
+
+/* Garage: badge km in alto a destra, mai sopra nome/icona.
+   Proprietà fisiche: le logiche (inset-inline-end) non sono supportate
+   da WebView vecchie e il badge finiva a sinistra sopra il nome. */
+.vehicle-card__stamp {
+  inset-inline-end: auto;
+  right: 1rem;
+  left: auto;
+  top: -14px;
+  z-index: 2;
+}
+[dir="rtl"] .vehicle-card__stamp { right: auto; left: 1rem; }
+.vehicle-card__header { padding-right: 4.75rem; padding-inline-end: 4.75rem; min-width: 0; }
+[dir="rtl"] .vehicle-card__header { padding-right: 0; padding-left: 4.75rem; }
+.vehicle-card__name { min-width: 0; overflow-wrap: anywhere; }

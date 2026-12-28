@@ -1255,13 +1255,11 @@ export default function App() {
             onOpenStations={() => setShowStations(true)}
             onOpenTrips={() => requestVehicleAction({ kind: "navigate", tab: "viaggi" })}
             onOpenCommute={() => requestVehicleAction({ kind: "navigate", tab: "tragitto" })}
-            onOpenExpenses={() => requestVehicleAction({ kind: "navigate", tab: "spese" })}
             onOpenKmHistory={() => {
               if (currentVehicle) setKmHistoryVehicleId(currentVehicle.id);
             }}
-            onOpenReminders={() => requestVehicleAction({ kind: "navigate", tab: "scadenze" })}
             onOpenAdapters={() => setShowAdapters(true)}
-            onOpenGarage={() => handleMainTabChange("garage")}
+            onOpenSettings={() => handleMainTabChange("impostazioni")}
           />
         )}
 
@@ -1287,7 +1285,6 @@ export default function App() {
             }}
             onOpenStats={() => handleMainTabChange("statistiche")}
             onOpenActivity={handleOpenActivity}
-            onOpenSettings={() => handleMainTabChange("impostazioni")}
           />
         )}
 
