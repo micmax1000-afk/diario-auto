@@ -1748,4 +1748,4 @@
     "empty": "Pas encore de données : ajoutez des entrées pour voir ce graphique.",
     "confronto": "Comparaison"
   }
-}
+,"homeCustomize":{"title": "Personnaliser l’accueil", "hint": "Affichez, masquez et réorganisez les sections.", "done": "Terminé", "reset": "Réinitialiser", "moveUp": "Monter", "moveDown": "Descendre", "atLeastOne": "Au moins une section doit rester visible."}}
