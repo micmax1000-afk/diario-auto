@@ -22,7 +22,7 @@ import {
 } from "../utils/calculations";
 import { getMeta, setMeta } from "../utils/db";
 import { isoToLocalDate, localMonthString } from "../utils/dates";
-import { DEFAULT_HOME_LAYOUT, loadHomeLayout, moveHomeSection, moveHomeSectionTo, saveHomeLayout, toggleHomeSection, type HomeLayout, type HomeSectionId } from "../utils/homeLayout";
+import { DEFAULT_HOME_LAYOUT, loadHomeLayout, moveHomeSection, moveHomeSectionTo, saveHomeLayout, toggleHomeSection, shouldOpenHomeCustomize, type HomeLayout, type HomeSectionId } from "../utils/homeLayout";
 import { shareApp } from "../utils/shareApp";
 import { PLAY_REVIEW_URL } from "../utils/inAppReview";
 
@@ -44,6 +44,7 @@ interface Props {
   onOpenCharts: () => void;
   onOpenActivity: (vehicleId: string, kind: ActivityKind) => void;
   customizeSignal?: number;
+  onCustomizeSignalHandled?: () => void;
   onOpenShortcut?: (id: HomeSectionId) => void;
 }
 
@@ -62,6 +63,7 @@ export default function Dashboard({
   onOpenCharts,
   onOpenActivity,
   customizeSignal = 0,
+  onCustomizeSignalHandled,
   onOpenShortcut,
 }: Props) {
   const { t, i18n } = useTranslation();
@@ -75,7 +77,7 @@ export default function Dashboard({
   const [homeLayout, setHomeLayout] = useState<HomeLayout>(() => loadHomeLayout());
   const [customizing, setCustomizing] = useState(false);
   const customizeRef = useRef<HTMLElement | null>(null);
-  useEffect(() => { if (customizeSignal > 0) setCustomizing(true); }, [customizeSignal]);
+  useEffect(() => { if (shouldOpenHomeCustomize(customizeSignal)) { setCustomizing(true); onCustomizeSignalHandled?.(); } }, [customizeSignal, onCustomizeSignalHandled]);
   useEffect(() => {
     if (customizing) customizeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [customizing]);
@@ -215,7 +217,7 @@ export default function Dashboard({
   const onDragEnd = () => { dragRef.current = null; setDraggingId(null); };
   const customizePanel = customizing ? (
     <section ref={customizeRef} className="home-customize" aria-label={t("homeCustomize.title")}>
-      <div className="home-customize__head"><h2>{t("homeCustomize.title")}</h2><button type="button" className="btn btn--primary btn--small" onClick={() => setCustomizing(false)}>{t("homeCustomize.done")}</button></div>
+      <div className="home-customize__head"><h2>{t("homeCustomize.title")}</h2><button type="button" className="btn btn--primary btn--small" onClick={() => { setCustomizing(false); onCustomizeSignalHandled?.(); }}>{t("homeCustomize.done")}</button></div>
       <p>{t("homeCustomize.hint")}</p>
       <ul className="home-customize__list">
         {homeLayout.order.map((id, i) => { const visible = !homeLayout.hidden.includes(id); return (
