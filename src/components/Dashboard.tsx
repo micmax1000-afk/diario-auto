@@ -244,8 +244,8 @@ export default function Dashboard({
         )}
       </section>
 
-      {sectionHead(<span className="home-sect__euro" aria-hidden="true">€</span>, t("charts.costs"))}
-      <section className="home-card" aria-label={t("charts.costs")}>
+      {sectionHead(<span className="home-sect__euro" aria-hidden="true">€</span>, t("charts.costi"))}
+      <section className="home-card" aria-label={t("charts.costi")}>
         <p className="home-stats__total"><span>{t("home.thisMonth")}</span><b>{formatMoney(monthSpend)}</b></p>
         <p className="home-stats__total"><span>{t("home.totalAlways")}</span><b>{formatMoney(totalSpend)}</b></p>
         <div className="sbreak home-stats__cats">
