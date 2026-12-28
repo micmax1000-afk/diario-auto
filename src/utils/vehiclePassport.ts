@@ -1,5 +1,6 @@
 import type { PDFFont } from "pdf-lib";
 import { accentRgb } from "./theme";
+import { pdfSafeText } from "./pdfText";
 
 export interface PassportEntry {
   dateLabel: string;
@@ -61,7 +62,7 @@ const MARGIN = 40;
 const COLS = { date: 62, km: 55, category: 75, description: 155, cost: 55, workshop: 88 };
 
 function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = pdfSafeText(text).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [""];
   const lines: string[] = [];
   let current = "";
@@ -116,21 +117,21 @@ export async function generateMaintenancePassportPdf(params: PassportParams): Pr
   }
 
   function drawHeader() {
-    page.drawText(labels.title, { x: MARGIN, y, size: 22, font: fontBold, color: DARK });
+    page.drawText(pdfSafeText(labels.title), { x: MARGIN, y, size: 22, font: fontBold, color: DARK });
     y -= 20;
-    page.drawText(labels.subtitle, { x: MARGIN, y, size: 10, font: fontRegular, color: GRAY });
+    page.drawText(pdfSafeText(labels.subtitle), { x: MARGIN, y, size: 10, font: fontRegular, color: GRAY });
     y -= 28;
 
     page.drawRectangle({ x: MARGIN, y: y - 62, width: PAGE_WIDTH - MARGIN * 2, height: 62, color: rgb(0.96, 0.96, 0.95) });
     const infoX = MARGIN + 14;
     let infoY = y - 18;
-    page.drawText(params.vehicleName, { x: infoX, y: infoY, size: 14, font: fontBold, color: DARK });
+    page.drawText(pdfSafeText(params.vehicleName), { x: infoX, y: infoY, size: 14, font: fontBold, color: DARK });
     infoY -= 18;
     const line2Parts: string[] = [];
     if (params.vehiclePlate) line2Parts.push(`${labels.plate}: ${params.vehiclePlate}`);
     if (params.vehicleYear) line2Parts.push(`${labels.year}: ${params.vehicleYear}`);
     line2Parts.push(`${labels.fuelType}: ${params.fuelTypeLabel}`);
-    page.drawText(line2Parts.join("   ·   "), { x: infoX, y: infoY, size: 9.5, font: fontRegular, color: GRAY });
+    page.drawText(pdfSafeText(line2Parts.join("   ·   ")), { x: infoX, y: infoY, size: 9.5, font: fontRegular, color: GRAY });
     infoY -= 16;
     page.drawText(`${labels.currentKm}: ${params.currentKmLabel}`, { x: infoX, y: infoY, size: 9.5, font: fontRegular, color: GRAY });
 
@@ -150,7 +151,7 @@ export async function generateMaintenancePassportPdf(params: PassportParams): Pr
       [labels.columnWorkshop, COLS.workshop],
     ];
     for (const [text, width] of headerCells) {
-      page.drawText(text, { x, y: headerY - 14, size: 8.5, font: fontBold, color: rgb(1, 1, 1) });
+      page.drawText(pdfSafeText(text), { x, y: headerY - 14, size: 8.5, font: fontBold, color: rgb(1, 1, 1) });
       x += width;
     }
     y -= 24;
@@ -160,7 +161,7 @@ export async function generateMaintenancePassportPdf(params: PassportParams): Pr
   drawTableHeader();
 
   if (params.entries.length === 0) {
-    page.drawText(labels.noEntries, { x: MARGIN, y: y - 10, size: 10, font: fontRegular, color: GRAY });
+    page.drawText(pdfSafeText(labels.noEntries), { x: MARGIN, y: y - 10, size: 10, font: fontRegular, color: GRAY });
     y -= 30;
   }
 
@@ -179,26 +180,26 @@ export async function generateMaintenancePassportPdf(params: PassportParams): Pr
 
     let x = MARGIN + 6;
     const topY = y - 11;
-    page.drawText(entry.dateLabel, { x, y: topY, size: 8.5, font: fontRegular, color: DARK });
+    page.drawText(pdfSafeText(entry.dateLabel), { x, y: topY, size: 8.5, font: fontRegular, color: DARK });
     x += COLS.date;
-    page.drawText(entry.kmLabel, { x, y: topY, size: 8.5, font: fontRegular, color: DARK });
+    page.drawText(pdfSafeText(entry.kmLabel), { x, y: topY, size: 8.5, font: fontRegular, color: DARK });
     x += COLS.km;
-    page.drawText(entry.categoryLabel, { x, y: topY, size: 8.5, font: fontRegular, color: DARK });
+    page.drawText(pdfSafeText(entry.categoryLabel), { x, y: topY, size: 8.5, font: fontRegular, color: DARK });
     x += COLS.category;
 
     let lineY = topY;
     for (const line of descLines) {
-      page.drawText(line, { x, y: lineY, size: 8.5, font: fontRegular, color: DARK });
+      page.drawText(pdfSafeText(line), { x, y: lineY, size: 8.5, font: fontRegular, color: DARK });
       lineY -= 11;
     }
     x += COLS.description;
 
-    page.drawText(entry.costLabel, { x, y: topY, size: 8.5, font: fontBold, color: DARK });
+    page.drawText(pdfSafeText(entry.costLabel), { x, y: topY, size: 8.5, font: fontBold, color: DARK });
     x += COLS.cost;
 
     lineY = topY;
     for (const line of workshopLines) {
-      page.drawText(line, { x, y: lineY, size: 8.5, font: fontRegular, color: GRAY });
+      page.drawText(pdfSafeText(line), { x, y: lineY, size: 8.5, font: fontRegular, color: GRAY });
       lineY -= 11;
     }
 
@@ -217,7 +218,7 @@ export async function generateMaintenancePassportPdf(params: PassportParams): Pr
   y -= 20;
   page.drawText(`${labels.totalInterventions}: ${params.entries.length}`, { x: MARGIN, y, size: 10, font: fontBold, color: DARK });
   page.drawText(`${labels.totalCost}: ${params.totalCostLabel}`, {
-    x: PAGE_WIDTH - MARGIN - fontBold.widthOfTextAtSize(`${labels.totalCost}: ${params.totalCostLabel}`, 10),
+    x: PAGE_WIDTH - MARGIN - fontBold.widthOfTextAtSize(pdfSafeText(`${labels.totalCost}: ${params.totalCostLabel}`), 10),
     y,
     size: 10,
     font: fontBold,
@@ -229,7 +230,7 @@ export async function generateMaintenancePassportPdf(params: PassportParams): Pr
   if (dtcReadings.length > 0) {
     y -= 34;
     ensureSpace(60, false);
-    page.drawText(labels.dtcTitle, { x: MARGIN, y, size: 13, font: fontBold, color: DARK });
+    page.drawText(pdfSafeText(labels.dtcTitle), { x: MARGIN, y, size: 13, font: fontBold, color: DARK });
     y -= 8;
     page.drawLine({ start: { x: MARGIN, y }, end: { x: PAGE_WIDTH - MARGIN, y }, thickness: 1.5, color: AMBER });
     y -= 16;
@@ -251,14 +252,14 @@ export async function generateMaintenancePassportPdf(params: PassportParams): Pr
       y -= 13;
 
       if (rows.length === 0) {
-        page.drawText(labels.dtcCleared, { x: MARGIN + 6, y, size: 8.5, font: fontRegular, color: GRAY });
+        page.drawText(pdfSafeText(labels.dtcCleared), { x: MARGIN + 6, y, size: 8.5, font: fontRegular, color: GRAY });
         y -= 12;
       }
       for (const row of rows) {
-        page.drawText(row.code, { x: MARGIN + 6, y, size: 8.5, font: fontBold, color: rgb(0.75, 0.2, 0.15) });
+        page.drawText(pdfSafeText(row.code), { x: MARGIN + 6, y, size: 8.5, font: fontBold, color: rgb(0.75, 0.2, 0.15) });
         let lineY = y;
         for (const line of row.lines) {
-          page.drawText(line, { x: MARGIN + 6 + codeWidth, y: lineY, size: 8.5, font: fontRegular, color: DARK });
+          page.drawText(pdfSafeText(line), { x: MARGIN + 6 + codeWidth, y: lineY, size: 8.5, font: fontRegular, color: DARK });
           lineY -= 11;
         }
         y -= row.lines.length * 11 + 2;

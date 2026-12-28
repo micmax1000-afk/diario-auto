@@ -74,9 +74,9 @@ export interface ImportResult {
 const FIELD_KEYWORDS: Record<CsvField, string[]> = {
   date: ["data", "date", "datum", "fecha", "дата", "tanggal"],
   km: ["odo", "odometer", "odometro", "contachilometri", "chilometraggio", "km", "kilometerstand", "mileage", "kilometraje", "quilometragem", "пробег"],
-  liters: ["litri", "litres", "liters", "liter", "litros", "fuel (", "quantity", "quantita", "volume", "menge", "kwh", "литр"],
+  liters: ["litri", "litres", "liters", "liter", "litros", "fuel (", "quantity", "quantita", "volume", "menge", "kwh", "kg", "chili", "кг", "литр"],
   totalCost: ["costo", "total cost", "totale", "total", "importo", "amount", "kosten", "betrag", "coste", "custo", "сумма", "price (optional)", "valore", "value", "valor", "montante", "preco total", "prezzo totale"],
-  unitPrice: ["prezzo/l", "prezzo al litro", "price/l", "price per", "volumeprice", "unit price", "preis/l", "precio/l", "preco/l", "prezzo unitario"],
+  unitPrice: ["prezzo/l", "prezzo al litro", "prezzo/kg", "prezzo al kg", "price/l", "price/kg", "price per", "volumeprice", "unit price", "preis/l", "preis/kg", "precio/l", "preco/l", "prezzo unitario"],
   fullTank: ["pieno", "full", "voll", "lleno", "cheio", "полный"],
   notes: ["note", "notes", "notizen", "notas", "заметки", "catatan", "observacoes", "observações"],
   station: ["station", "distributore", "gas station", "posto", "posto de combustivel", "tankstelle", "estacion", "заправка", "city (optional)", "citta", "city", "localita", "location", "luogo", "place", "oficina", "workshop", "officina"],
@@ -273,6 +273,10 @@ export function fuelSourceFromText(raw: string | undefined): ImportedFuelSource 
 function unitFactors(headers: string[], mapping: ColumnMapping): { km: number; quantity: number } {
   const kmHeader = mapping.km !== undefined ? normalize(headers[mapping.km]) : "";
   const qHeader = mapping.liters !== undefined ? normalize(headers[mapping.liters]) : "";
+  // Metano (kg) ed elettrico (kWh): mai conversione galloni->litri.
+  if (/(^|[^a-z])(kg|kwh|chili)([^a-z]|$)/.test(qHeader)) {
+    return { km: /(^|[^a-z])(mi|mile|miles|milha|milhas)([^a-z]|$)/.test(kmHeader) ? 1.609344 : 1, quantity: 1 };
+  }
   return {
     km: /(^|[^a-z])(mi|mile|miles|milha|milhas)([^a-z]|$)/.test(kmHeader) ? 1.609344 : 1,
     quantity: /us gallons|us gallon|gallons \(us\)/.test(qHeader)

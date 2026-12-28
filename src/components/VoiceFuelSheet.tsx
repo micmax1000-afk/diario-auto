@@ -27,13 +27,13 @@ function createRecognition(): Recognition | null {
 
 export default function VoiceFuelSheet({ vehicles, currentVehicleId, onContinue, onSaveEntry, onClose }: Props) {
   const { t, i18n } = useTranslation();
-  const { formatMoney } = useAppSettings();
+  const { formatMoney, currency } = useAppSettings();
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState<"unavailable" | "denied" | "nomatch" | null>(null);
   const recRef = useRef<Recognition | null>(null);
   const heard = useRef(false);
-  const parsed = parseVoiceFuel(text, vehicles);
+  const parsed = parseVoiceFuel(text, vehicles, currency);
   const entry = onSaveEntry ? parseVoiceEntry(text) : null;
   const vehicle = vehicles.find((v) => v.id === (parsed.vehicleId ?? currentVehicleId));
   const current = vehicles.find((v) => v.id === currentVehicleId);
@@ -54,7 +54,7 @@ export default function VoiceFuelSheet({ vehicles, currentVehicleId, onContinue,
     let best: string | undefined;
     let bestScore = -Infinity;
     for (const m of matches) {
-      const sc = parseVoiceEntry(m) ? 100 : voicePlausibility(parseVoiceFuel(m, vehicles), current?.currentKm ?? 0);
+      const sc = parseVoiceEntry(m) ? 100 : voicePlausibility(parseVoiceFuel(m, vehicles, currency), current?.currentKm ?? 0, currency);
       if (sc > bestScore) {
         best = m;
         bestScore = sc;

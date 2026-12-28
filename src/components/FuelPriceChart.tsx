@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
 import type { FuelEntry, FuelSource } from "../types";
 import { getNumberLocale } from "../utils/locale";
-import { useCurrencySymbol } from "../utils/useCurrencySymbol";
+import { useAppSettings } from "../contexts/AppSettingsContext";
+import { quantityUnit } from "../utils/calculations";
 
 const SOURCE_COLORS: Record<FuelSource, string> = {
   benzina: "#f5901f",
@@ -20,7 +21,7 @@ interface Props {
 export default function FuelPriceChart({ fuelEntries }: Props) {
   const { t, i18n } = useTranslation();
   const locale = getNumberLocale(i18n.language);
-  const cur = useCurrencySymbol();
+  const { formatMoney } = useAppSettings();
 
   const points = fuelEntries
     .filter((e) => e.liters > 0 && e.totalCost > 0)
@@ -32,9 +33,13 @@ export default function FuelPriceChart({ fuelEntries }: Props) {
   // Una riga per rifornimento, con il prezzo nella colonna della sua alimentazione.
   const data = points.map((p) => ({ t: p.t, [p.source]: Math.round(p.price * 1000) / 1000 }));
   const main = sources.length === 1 ? sources[0] : null;
-  const average = main ? points.reduce((sum, p) => sum + p.price, 0) / points.length : null;
+  // Media pesata sulla quantità: un parziale piccolo non pesa come un pieno.
+  const average = main
+    ? fuelEntries.filter((e) => e.liters > 0 && e.totalCost > 0).reduce((sum, e) => sum + e.totalCost, 0) /
+      fuelEntries.filter((e) => e.liters > 0 && e.totalCost > 0).reduce((sum, e) => sum + e.liters, 0)
+    : null;
   const last = points[points.length - 1];
-  const fmt = (v: number) => `${cur} ${v.toLocaleString(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`;
+  const fmt = (v: number) => formatMoney(v, 3);
 
   return (
     <div className="chart-wrap price-chart">
@@ -70,7 +75,7 @@ export default function FuelPriceChart({ fuelEntries }: Props) {
             contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12, color: "var(--text)" }}
             separator=": "
             labelFormatter={(v) => new Date(Number(v)).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" })}
-            formatter={(value, name) => [`${fmt(Number(value))}/L`, t(`fuelType.${String(name)}`)]}
+            formatter={(value, name) => [`${fmt(Number(value))}/${quantityUnit(name as FuelSource)}`, t(`fuelType.${String(name)}`)]}
           />
           {average !== null && <ReferenceLine y={average} stroke="var(--text-muted)" strokeDasharray="4 4" />}
           {sources.map((source) => (

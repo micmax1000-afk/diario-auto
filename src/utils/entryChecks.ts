@@ -1,4 +1,5 @@
 import type { FuelEntry, FuelSource } from "../types";
+import { currencyScale } from "./settings";
 
 export type EntryWarning =
   | { kind: "priceOff"; price: number; usual: number }
@@ -18,12 +19,15 @@ const DEFAULT_RANGE: [number, number] = [0.9, 3.2];
 export function checkFuelEntry(
   entry: { pricePerUnit: number; liters: number; km: number; source: FuelSource },
   previous: FuelEntry[],
+  currency = "EUR",
 ): EntryWarning[] {
   const out: EntryWarning[] = [];
   const same = previous.filter((e) => e.source === entry.source && e.liters > 0).sort((a, b) => b.date.localeCompare(a.date));
   const recent = same.slice(0, 5).map((e) => e.totalCost / e.liters);
   const usual = recent.length >= 2 ? recent.reduce((s, p) => s + p, 0) / recent.length : null;
-  const [lo, hi] = PRICE_RANGE[entry.source] ?? DEFAULT_RANGE;
+  const scale = currencyScale(currency);
+  const [loEur, hiEur] = PRICE_RANGE[entry.source] ?? DEFAULT_RANGE;
+  const [lo, hi] = [loEur * scale, hiEur * scale];
   if (entry.pricePerUnit < lo || entry.pricePerUnit > hi) out.push({ kind: "priceOdd", price: entry.pricePerUnit });
   else if (usual && Math.abs(entry.pricePerUnit - usual) / usual > 0.3) out.push({ kind: "priceOff", price: entry.pricePerUnit, usual });
 

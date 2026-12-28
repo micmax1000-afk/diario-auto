@@ -29,3 +29,13 @@ describe("controllo errori del rifornimento", () => {
     expect(checkFuelEntry({ pricePerUnit: 0.72, liters: 30, km: 12400, source: "gpl" }, [])).toEqual([]);
   });
 });
+
+describe("soglie prezzo scalate per valuta", () => {
+  it("benzina 290 JPY/l è normale, 19 JPY/l è fuori scala", () => {
+    expect(checkFuelEntry({ pricePerUnit: 290, liters: 38, km: 12400, source: "benzina" }, [], "JPY")).toEqual([]);
+    expect(checkFuelEntry({ pricePerUnit: 19, liters: 38, km: 12400, source: "benzina" }, [], "JPY")[0]).toMatchObject({ kind: "priceOdd" });
+  });
+  it("metano in PLN/kg usa la scala PLN", () => {
+    expect(checkFuelEntry({ pricePerUnit: 6, liters: 12, km: 12400, source: "metano" }, [], "PLN")).toEqual([]);
+  });
+});

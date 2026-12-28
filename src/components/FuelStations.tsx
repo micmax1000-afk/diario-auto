@@ -8,7 +8,7 @@ import { getMeta, setMeta } from "../utils/db";
 import type { GeocodeResult } from "../utils/geocoding";
 import AddressAutocompleteInput from "./AddressAutocompleteInput";
 import QuickEntryHeader from "./QuickEntryHeader";
-import { isInItaly } from "../utils/settings";
+import { formatCurrency, isInItaly } from "../utils/settings";
 
 interface Props {
   defaultFuel: StationFuel;
@@ -33,7 +33,9 @@ const tidy = (s: string) => s.split(", ").map(tidyPart).join(", ");
 
 export default function FuelStations({ defaultFuel, onBack, onUsePrice }: Props) {
   const { t, i18n } = useTranslation();
-  const { formatMoney } = useAppSettings();
+  const { currency } = useAppSettings();
+  // Prezzi MIMIT: sempre in euro, qualunque sia la valuta scelta nell'app.
+  const formatEur = (v: number, d = 2) => formatCurrency(v, "EUR", d, i18n.language);
   const [fuel, setFuel] = useState<StationFuel>(defaultFuel);
   const [service, setService] = useState<Service>("all");
   const [sort, setSort] = useState<"price" | "distance">("price");
@@ -153,7 +155,7 @@ export default function FuelStations({ defaultFuel, onBack, onUsePrice }: Props)
     void updateStationWidget({
       title: t(`stations.fuel_${fuel}`),
       subtitle: t("stations.cheapest"),
-      price: formatMoney(best.price, 3),
+      price: formatEur(best.price, 3),
       place: `${best.s.brand} · ${best.s.km.toLocaleString(i18n.language, { maximumFractionDigits: 1 })} km`,
       note: t("widget.updated", { date: new Date().toLocaleDateString(i18n.language, { day: "numeric", month: "short" }) }),
     });
@@ -179,7 +181,7 @@ export default function FuelStations({ defaultFuel, onBack, onUsePrice }: Props)
                         <small>{tidy(r.s.address)} · {km(r.s.km)}</small>
                       </span>
                       <span className="station__price">
-                        {formatMoney(r.price, 3)}
+                        {formatEur(r.price, 3)}
                         <small>/{fuel === "metano" ? "kg" : "l"}</small>
                         {service === "all" && <em>{t(r.isSelf ? "stations.self" : "stations.served")}</em>}
                       </span>
@@ -187,7 +189,7 @@ export default function FuelStations({ defaultFuel, onBack, onUsePrice }: Props)
                     {best?.s.id === r.s.id && <span className="station__badge">{t("stations.cheapest")}</span>}
                     <div className="station__actions">
                       <button type="button" className="btn btn--ghost btn--small" onClick={() => navigate(r.s)}>{t("stations.navigate")}</button>
-                      <button type="button" className="btn btn--primary btn--small" onClick={() => onUsePrice(r.price)}>{t("stations.usePrice")}</button>
+                      {currency === "EUR" && <button type="button" className="btn btn--primary btn--small" onClick={() => onUsePrice(r.price)}>{t("stations.usePrice")}</button>}
                     </div>
                   </article>
   );
@@ -277,7 +279,7 @@ export default function FuelStations({ defaultFuel, onBack, onUsePrice }: Props)
         {state.kind === "ready" && (
           <>
             {best && rows.length > 1 && saving > 0.2 && (
-              <p className="stations__tip">{t("stations.saving", { name: best.s.brand, amount: formatMoney(saving) })}</p>
+              <p className="stations__tip">{t("stations.saving", { name: best.s.brand, amount: formatEur(saving) })}</p>
             )}
             {view === "map" && rows.length > 0 && (
               <>

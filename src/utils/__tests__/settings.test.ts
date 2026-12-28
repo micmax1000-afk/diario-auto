@@ -7,6 +7,8 @@ import {
   guessCurrencyFromDeviceLocale,
   guessTemperatureUnitFromDeviceLocale,
   kmToDisplayDistance,
+  currencyScale,
+  currencyFractionDigits,
 } from "../settings";
 import { computeDueFromCatalog } from "../reminderCatalog";
 import { localDateString } from "../dates";
@@ -68,5 +70,20 @@ describe("stima da regione del telefono", () => {
     expect(guessTemperatureUnitFromDeviceLocale("en-GB")).toBe("C");
     expect(guessTemperatureUnitFromDeviceLocale("it-IT")).toBe("C");
     expect(guessTemperatureUnitFromDeviceLocale("es")).toBe("C");
+  });
+});
+
+describe("valute senza decimali e scala prezzi", () => {
+  it("JPY/KRW/VND: importi interi, prezzo unitario max 1 decimale", () => {
+    expect(currencyFractionDigits("JPY")).toBe(0);
+    expect(currencyFractionDigits("KRW")).toBe(0);
+    expect(formatCurrency(1234.56, "JPY", 2, "en-US")).toBe("¥ 1,235");
+    expect(formatCurrency(180.123, "JPY", 3, "en-US")).toBe("¥ 180.1");
+    expect(formatCurrency(42.5, "EUR", 2, "it-IT")).toBe("€ 42,50");
+  });
+  it("scala ordine di grandezza per soglie", () => {
+    expect(currencyScale("EUR")).toBe(1);
+    expect(currencyScale("JPY")).toBeGreaterThan(100);
+    expect(currencyScale("XXX")).toBe(1);
   });
 });
