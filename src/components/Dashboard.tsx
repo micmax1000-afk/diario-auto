@@ -1,14 +1,14 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Vehicle, Reminder, MaintenanceEntry, FuelEntry, ChargingEntry, ExpenseEntry } from "../types";
 import { getNumberLocale } from "../utils/locale";
 import { formatDistance } from "../utils/settings";
 import { useAppSettings } from "../contexts/AppSettingsContext";
 import UpcomingReminders from "./UpcomingReminders";
-const CostChart = lazy(() => import("./CostChart"));
-const FuelPriceChart = lazy(() => import("./FuelPriceChart"));
-import { vehicleVisual } from "../utils/carImages";
-import { shade } from "../utils/bodyTypes";
+import VehicleThumb from "./VehicleThumb";
+import ActionGridIcon from "./ActionGridIcon";
+import { quantityUnit } from "../utils/calculations";
+import { monthKeysEnding, monthlyKmSeries } from "../utils/statsCharts";
 import {
   vehicleConsumptionPoints,
   averageConsumption,
@@ -22,7 +22,6 @@ import {
 } from "../utils/calculations";
 import { getMeta, setMeta } from "../utils/db";
 import { isoToLocalDate, localMonthString } from "../utils/dates";
-import { reminderUrgency } from "../utils/kmForecast";
 
 export type ActivityKind = "fuel" | "charging" | "maintenance" | "expense";
 
@@ -39,7 +38,7 @@ interface Props {
   onAddVehicle: () => void;
   onOpenReminder: (vehicleId: string) => void;
   onOpenReminders: () => void;
-  onOpenStats: () => void;
+  onOpenCharts: () => void;
   onOpenActivity: (vehicleId: string, kind: ActivityKind) => void;
 }
 
@@ -54,9 +53,9 @@ export default function Dashboard({
   onSelectVehicle,
   onAddVehicle,
   onOpenReminder,
-  onOpenReminders,
-  onOpenStats,
-  onOpenActivity: _onOpenActivity,
+  onOpenReminders: _onOpenReminders,
+  onOpenCharts,
+  onOpenActivity,
 }: Props) {
   const { t, i18n } = useTranslation();
   const { distanceUnit, formatMoney } = useAppSettings();
@@ -81,33 +80,7 @@ export default function Dashboard({
     void setMeta(key, String(atKm));
   }
 
-  // ---- Carosello: scorrendo di lato cambia il veicolo in primo piano ----
-  const carouselRef = useRef<HTMLDivElement>(null);
   const currentIndex = current ? activeVehicles.findIndex((v) => v.id === current.id) : 0;
-  useLayoutEffect(() => {
-    const el = carouselRef.current;
-    const card = el?.firstElementChild as HTMLElement | null;
-    if (!el || !card) return;
-    // distanza tra una scheda e la successiva: la larghezza più lo spazio tra le schede (0 nella Home a tutto schermo)
-    const step = card.offsetWidth + (parseFloat(getComputedStyle(el).columnGap) || 0);
-    // In arabo (da destra a sinistra) scrollLeft va verso i negativi.
-    const target = (getComputedStyle(el).direction === "rtl" ? -1 : 1) * currentIndex * step;
-    if (Math.abs(el.scrollLeft - target) > 4) el.scrollLeft = target;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, activeVehicles.length]);
-  const scrollTimer = useRef<number | undefined>(undefined);
-  function handleScroll() {
-    window.clearTimeout(scrollTimer.current);
-    scrollTimer.current = window.setTimeout(() => {
-      const el = carouselRef.current;
-      const card = el?.firstElementChild as HTMLElement | null;
-      if (!el || !card) return;
-      const i = Math.round(Math.abs(el.scrollLeft) / (card.offsetWidth + (parseFloat(getComputedStyle(el).columnGap) || 0)));
-      const v = activeVehicles[i];
-      if (v && v.id !== current?.id) onSelectVehicle(v.id);
-    }, 120);
-  }
-
   const greeting = (() => {
     const h = new Date().getHours();
     return t(h < 12 ? "home.greetingMorning" : h < 18 ? "home.greetingAfternoon" : "home.greetingEvening");
@@ -191,136 +164,90 @@ export default function Dashboard({
   ];
 
 
+  const lastFuel = [...vFuel].sort((a, b) => b.date.localeCompare(a.date))[0];
+  const lastCharge = [...vCharge].sort((a, b) => b.date.localeCompare(a.date))[0];
+  const lastPrice = electric
+    ? (lastCharge ? lastCharge.pricePerKWh : null)
+    : (lastFuel && lastFuel.liters > 0 ? lastFuel.totalCost / lastFuel.liters : null);
+  const lastPriceUnit = electric ? "kWh" : quantityUnit(lastFuel?.source ?? current.fuelType);
+  const trendMonths = monthKeysEnding(new Date(), 6);
+  const trend = monthlyKmSeries(
+    [...vFuel, ...vCharge, ...vMaint, { date: new Date().toISOString(), km: current.currentKm }],
+    trendMonths,
+  );
+  const trendMax = Math.max(1, ...trend.rows.map((r) => r.km ?? 0));
+  type Recent = { id: string; date: string; kind: ActivityKind; label: string; sub: string; amount: number };
+  const recent: Recent[] = [
+    ...vFuel.map((e): Recent => ({ id: e.id, date: e.date, kind: "fuel", label: t(e.fullTank ? "home.fullTank" : "fuel.partialShort"), sub: `${formatNumberSafe(e.liters)} ${quantityUnit(e.source)} · ${formatDistance(e.km, distanceUnit, locale)}`, amount: e.totalCost })),
+    ...vCharge.map((e): Recent => ({ id: e.id, date: e.date, kind: "charging", label: t("home.charge"), sub: `${formatNumberSafe(e.kWh)} kWh · ${formatDistance(e.km, distanceUnit, locale)}`, amount: e.totalCost })),
+    ...vMaint.map((e): Recent => ({ id: e.id, date: e.date, kind: "maintenance", label: e.description || t(`maintenanceCategory.${e.category}`), sub: formatDistance(e.km, distanceUnit, locale), amount: e.cost })),
+    ...vExp.map((e): Recent => ({ id: e.id, date: e.date, kind: "expense", label: e.description || t(`expenseCategory.${e.category}`), sub: t(`expenseCategory.${e.category}`), amount: e.amount })),
+  ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  function formatNumberSafe(v: number) { return v.toLocaleString(locale, { maximumFractionDigits: 2 }); }
+  const sectionHead = (icon: ReactNode, title: string) => (
+    <div className="home-sect home-sect--icon"><span className="home-sect__icon" aria-hidden="true">{icon}</span><h2>{title}</h2></div>
+  );
+
   return (
-    <div className="home home--hero">
+    <div className="home home--sections">
       {header}
 
-      <div className="home-carousel" ref={carouselRef} onScroll={handleScroll}>
-        {activeVehicles.map((v) => {
-          const open = reminders
-            .filter((r) => r.vehicleId === v.id && !r.completed)
-            .map((r) => ({ r, s: reminderUrgency(r, v.currentKm) }))
-            .filter((x) => x.s !== "far")
-            .sort((a, b) => (a.s === "overdue" ? -1 : 0) - (b.s === "overdue" ? -1 : 0));
-          const top = open[0];
-          const visual = vehicleVisual(v);
-          const cut = visual && !visual.isPhoto;
-          // Sfondo: la foto, il colore scelto dall'utente, oppure bianco (antracite nel tema scuro).
-          const style = v.photo
-            ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.62)), url(${v.photo})` }
-            : v.color
-              ? { backgroundImage: `linear-gradient(135deg, ${shade(v.color, -0.12)}, ${shade(v.color, -0.45)})` }
-              : undefined;
-          return (
-            <section key={v.id} className={`home-hero${v.photo ? " home-hero--photo" : v.color ? "" : " home-hero--plain"}${cut ? " home-hero--car" : ""}`} style={style} aria-label={v.name}>
-              <div className="home-hero__top">
-                <div className="home-hero__id">
-                  <h2 className="home-hero__name">{v.name}</h2>
-                  {v.plate && <span className="home-hero__plate">{v.plate}</span>}
-                </div>
-              </div>
-              {cut && <img className="home-hero__car" src={visual.src} alt="" />}
-              <p className="home-hero__label">{t("home.odometer")}</p>
-              <p className="home-hero__km">{formatDistance(v.currentKm, distanceUnit, locale)}</p>
-              {top ? (
-                <button type="button" className={`home-hero__alert is-${top.s === "overdue" ? "overdue" : "soon"}`} onClick={() => onOpenReminder(v.id)}>
-                  <span className="home-hero__alert-dot" aria-hidden="true">!</span>
-                  <span className="home-hero__alert-text">
-                    {top.r.label} · {t(top.s === "overdue" ? "home.overdue" : "home.soon")}
-                  </span>
-                  <span className="home-hero__alert-go">{t(top.s === "overdue" ? "home.renew" : "home.view")} ›</span>
-                </button>
-              ) : (
-                <p className="home-hero__alert is-ok">
-                  <span className="home-hero__alert-dot" aria-hidden="true">✓</span>
-                  <span className="home-hero__alert-text">{t("home.allClear")}</span>
-                </p>
-              )}
-            </section>
-          );
-        })}
-        <button type="button" className="home-hero home-hero--add" onClick={onAddVehicle}>
-          <span className="home-hero__plus" aria-hidden="true">+</span>
-          {t("home.addVehicle")}
-        </button>
-      </div>
-      {activeVehicles.length > 1 && (
-        <div className="home-dots" role="group" aria-label={t("home.vehiclePosition", { current: currentIndex + 1, total: activeVehicles.length, name: current.name })}>
-          {activeVehicles.map((v, i) => (
-            <button
-              key={v.id}
-              type="button"
-              className={v.id === current.id ? "is-on" : ""}
-              aria-label={t("home.vehiclePosition", { current: i + 1, total: activeVehicles.length, name: v.name })}
-              aria-current={v.id === current.id ? "true" : undefined}
-              onClick={() => onSelectVehicle(v.id)}
-            />
-          ))}
-          <span className="home-dots__label">{currentIndex + 1}/{activeVehicles.length} · {current.name}</span>
-        </div>
-      )}
+      <section className="home-vehicle" aria-label={current.name}>
+        <VehicleThumb vehicle={current} className="home-vehicle__thumb" />
+        {!current.photo && !current.bodyType && <span className="home-vehicle__initial" aria-hidden="true">{current.name.slice(0, 1).toUpperCase()}</span>}
+        <span className="home-vehicle__text">
+          <b>{current.name}</b>
+          <small>{[current.plate, formatDistance(current.currentKm, distanceUnit, locale)].filter(Boolean).join(" · ")}</small>
+        </span>
+        {activeVehicles.length > 1 && (
+          <span className="home-vehicle__switch">
+            <button type="button" aria-label="‹" onClick={() => onSelectVehicle(activeVehicles[(currentIndex - 1 + activeVehicles.length) % activeVehicles.length].id)}>‹</button>
+            <span>{currentIndex + 1}/{activeVehicles.length}</span>
+            <button type="button" aria-label="›" onClick={() => onSelectVehicle(activeVehicles[(currentIndex + 1) % activeVehicles.length].id)}>›</button>
+          </span>
+        )}
+      </section>
 
-      {alert && dismissed[alertKey] !== alert.atKm && (
-        <section className="smart-alert" role="status">
-          <div className="smart-alert__head">
-            <span className="smart-alert__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 18l6-6 4 4 6-8M20 8v5M20 8h-5" /></svg>
-            </span>
-            <span>
-              <b>{t("smart.consumptionTitle", { pct: alert.increasePct })}</b>
-              <small>
-                {t("smart.consumptionBody", {
-                  recent: alert.recent.toLocaleString(locale, { maximumFractionDigits: 1 }),
-                  unit: consumptionUnit(mainFuelSource(current.fuelType) ?? current.fuelType).replace("/100", ""),
-                  usual: alert.usual.toLocaleString(locale, { maximumFractionDigits: 1 }),
-                })}
-              </small>
-            </span>
-          </div>
-          <ul className="smart-alert__tips">
-            <li>{t("smart.tipTyres")}</li>
-            <li>{t("smart.tipLoad")}</li>
-            <li>{t("smart.tipFilter")}</li>
-            <li>{t("smart.tipStyle")}</li>
-          </ul>
-          <button type="button" className="dash-link" onClick={() => dismissAlert(alertKey, alert.atKm)}>
-            {t("smart.dismiss")}
-          </button>
-        </section>
-      )}
+      <button type="button" className="home-charts-shortcut" onClick={onOpenCharts}>
+        <ActionGridIcon name="chart" /> {t("charts.title")} <span aria-hidden="true">›</span>
+      </button>
 
-      <div className="home-sect">
-        <h2>{t("home.upcoming")}</h2>
-        <button type="button" onClick={onOpenReminders}>{t("home.all")} ›</button>
-      </div>
+      {sectionHead(<ActionGridIcon name="bell" />, t("reminders.title"))}
       {reminders.some((r) => r.vehicleId === current.id && !r.completed) ? (
         <UpcomingReminders vehicles={[current]} reminders={reminders} distanceUnit={distanceUnit} onOpenReminder={onOpenReminder} limit={3} includeAll />
       ) : (
         <p className="home-empty">{t("home.noUpcoming")}</p>
       )}
 
-      <div className="home-sect">
-        <h2>{t("bottomNav.stats")}</h2>
-        <button type="button" onClick={onOpenStats}>{t("home.statsComplete", "Complete")} ›</button>
-      </div>
-      <section className="home-stats" aria-label={t("bottomNav.stats")}>
+      {sectionHead(<ActionGridIcon name="fuel" />, t("summary.fuel"))}
+      <section className="home-card" aria-label={t("summary.fuel")}>
         <div className="home-kpis home-kpis--static">
-          <span className="home-kpi">
-            <span className="home-kpi__label">{monthName.charAt(0).toUpperCase() + monthName.slice(1)}</span>
-            <b>{formatMoney(monthSpend, 0)}</b>
-          </span>
-          <span className="home-kpi">
-            <span className="home-kpi__label">{t(estimate ? "home.consumptionEstimated" : "home.consumption")}</span>
-            <b>{shownPer100 !== null ? shownPer100.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"} <small>{consumptionUnit(current.fuelType)}</small></b>
-          </span>
-          <span className="home-kpi">
-            <span className="home-kpi__label">{t("home.costPerKm")}</span>
-            <b>{costPerKm !== null ? formatMoney(costPerKm, 3) : "–"}</b>
-          </span>
+          <span className="home-kpi"><span className="home-kpi__label">{t("charts.latestPrice")}</span>
+            <b>{lastPrice !== null ? `${formatMoney(lastPrice, 3)}/${lastPriceUnit}` : "–"}</b></span>
+          <span className="home-kpi"><span className="home-kpi__label">{t(estimate ? "home.consumptionEstimated" : "home.consumption")}</span>
+            <b>{shownPer100 !== null ? shownPer100.toLocaleString(locale, { maximumFractionDigits: 1 }) : "–"} <small>{consumptionUnit(current.fuelType)}</small></b></span>
+          <span className="home-kpi"><span className="home-kpi__label">{t("home.costPerKm")}</span>
+            <b>{costPerKm !== null ? formatMoney(costPerKm, 3) : "–"}</b></span>
         </div>
         {estimate && <p className="home-kpi-note">{t("home.consumptionEstimatedNote")}</p>}
         {consumptionMissing && <p className="home-kpi-note">{t(electric ? "home.consumptionMissingCharge" : "home.consumptionMissing")}</p>}
-        <p className="home-stats__total"><span>{t("home.totalAlways", "Totale sempre")}</span><b>{formatMoney(totalSpend)}</b></p>
+        {alert && dismissed[alertKey] !== alert.atKm && (
+          <div className="smart-alert smart-alert--inline" role="status">
+            <b>{t("smart.consumptionTitle", { pct: alert.increasePct })}</b>
+            <small>{t("smart.consumptionBody", {
+              recent: alert.recent.toLocaleString(locale, { maximumFractionDigits: 1 }),
+              unit: consumptionUnit(mainFuelSource(current.fuelType) ?? current.fuelType).replace("/100", ""),
+              usual: alert.usual.toLocaleString(locale, { maximumFractionDigits: 1 }),
+            })}</small>
+            <ul className="smart-alert__tips"><li>{t("smart.tipTyres")}</li><li>{t("smart.tipLoad")}</li><li>{t("smart.tipFilter")}</li><li>{t("smart.tipStyle")}</li></ul><button type="button" className="dash-link" onClick={() => dismissAlert(alertKey, alert.atKm)}>{t("smart.dismiss")}</button>
+          </div>
+        )}
+      </section>
+
+      {sectionHead(<span className="home-sect__euro" aria-hidden="true">€</span>, t("charts.costs"))}
+      <section className="home-card" aria-label={t("charts.costs")}>
+        <p className="home-stats__total"><span>{t("home.thisMonth")}</span><b>{formatMoney(monthSpend)}</b></p>
+        <p className="home-stats__total"><span>{t("home.totalAlways")}</span><b>{formatMoney(totalSpend)}</b></p>
         <div className="sbreak home-stats__cats">
           {categoryTotals.map((c) => {
             const pct = totalSpend > 0 ? (c.value / totalSpend) * 100 : 0;
@@ -333,11 +260,37 @@ export default function Dashboard({
             );
           })}
         </div>
-        <Suspense fallback={null}>
-          <CostChart fuelEntries={vFuel} chargingEntries={vCharge} maintenanceEntries={vMaint} expenseEntries={vExp} kmReadings={[...vFuel, ...vCharge, ...vMaint]} />
-          <FuelPriceChart fuelEntries={vFuel} />
-        </Suspense>
       </section>
+
+      {sectionHead(<ActionGridIcon name="chart" />, t("home.trends"))}
+      <section className="home-card home-trend" aria-label={t("home.trends")}>
+        <div className="home-trend__bars" role="img" aria-label={`${t("summary.kmChartTitle")}: ${trend.last ? `${trend.last.month} ${formatDistance(trend.last.km ?? 0, distanceUnit, locale)}` : "–"}`}>
+          {trend.rows.map((r) => (
+            <span key={r.month} className="home-trend__col">
+              <i style={{ height: `${Math.max(4, ((r.km ?? 0) / trendMax) * 100)}%` }} className={r.month === trendMonths[trendMonths.length - 1] ? "is-current" : ""} />
+              <small>{new Date(Number(r.month.slice(0, 4)), Number(r.month.slice(5)) - 1, 1).toLocaleDateString(locale, { month: "short" })}</small>
+            </span>
+          ))}
+        </div>
+        <div className="home-trend__kpi">
+          <span>{monthName.charAt(0).toUpperCase() + monthName.slice(1)}</span>
+          <b>{trend.last ? formatDistance(trend.last.km ?? 0, distanceUnit, locale) : "–"}</b>
+          <small>{t("summary.kmChartTitle")}</small>
+        </div>
+      </section>
+
+      {sectionHead(<ActionGridIcon name="folder" />, t("home.latestEntries"))}
+      {recent.length === 0 ? <p className="home-empty">{t("home.recentEmpty")}</p> : (
+        <div className="home-recent">
+          {recent.map((r) => (
+            <button key={`${r.kind}-${r.id}`} type="button" className="home-recent__row" onClick={() => onOpenActivity(current.id, r.kind)}>
+              <span className="home-recent__icon" aria-hidden="true"><ActionGridIcon name={r.kind === "fuel" ? "fuel" : r.kind === "charging" ? "bolt" : r.kind === "maintenance" ? "wrench" : "folder"} /></span>
+              <span className="home-recent__text"><b>{r.label}</b><small>{new Date(r.date).toLocaleDateString(locale, { day: "numeric", month: "short" })} · {r.sub}</small></span>
+              <b className="home-recent__amount">{formatMoney(r.amount)}</b>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

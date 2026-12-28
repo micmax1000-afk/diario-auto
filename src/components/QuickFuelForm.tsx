@@ -136,8 +136,10 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
       <QuickEntryHeader title={t("quickEntry.fuelTitle")} onBack={onClose} tone="blue" />
 
       <form onSubmit={handleSubmit} className="quick-entry-page__body">
-        {vehicles && vehicles.length > 1 && colors && onChangeVehicle && (
+        {vehicles && vehicles.length > 1 && colors && onChangeVehicle ? (
           <VehicleHeader vehicle={vehicle} vehicles={vehicles} urgentCounts={urgentCounts} onSelect={onChangeVehicle} />
+        ) : (
+          <div className="fuel-vehicle-row"><b>{vehicle.name}</b><span>{vehicle.currentKm.toLocaleString(locale)} km</span></div>
         )}
         <div className="quick-entry-card">
           <div className="quick-entry-card__title-row">
@@ -148,7 +150,7 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
             </div>
           </div>
           <label className="quick-entry-card__km quick-entry-card__km--edit">
-            <span>{t("quickEntry.kmLabel")}</span>
+            <span className="fuel-field-label"><ActionGridIcon name="gauge" />{t("quickEntry.kmLabel")}</span>
             <div className="quick-entry-card__km-input">
               <input type="number" inputMode="numeric" value={kmInput} onChange={(e) => setKmInput(e.target.value)} aria-label={t("quickEntry.kmLabel")} />
               <small>km</small>
@@ -171,7 +173,7 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
 
         <div className="quick-entry-inputs">
           <label className="quick-entry-input">
-            <span>{t("fuelForm.pricePerUnit", { unit: quantityUnit(source), cur })}</span>
+            <span className="fuel-field-label"><ActionGridIcon name="fuel" />{t("fuelForm.pricePerUnit", { unit: quantityUnit(source), cur })}</span>
             <div className="quick-entry-input__row">
               <input
                 type="number"
@@ -185,7 +187,7 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
             </div>
           </label>
           <label className="quick-entry-input">
-            <span>{t("fuelForm.cost", { cur })}</span>
+            <span className="fuel-field-label"><ActionGridIcon name="chart" />{t("fuelForm.cost", { cur })}</span>
             <div className="quick-entry-input__row">
               <input
                 type="number"
@@ -199,11 +201,20 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
           </label>
         </div>
 
-        <div className="quick-entry-field field--checkbox">
-          <label htmlFor="qf-full">
+        <div className="quick-entry-inputs quick-entry-inputs--compact">
+          <label className="quick-entry-input">
+            <span className="fuel-field-label"><ActionGridIcon name="fuel" />{t("fuelForm.litersComputed", { unit: quantityUnit(source) })}</span>
+            <div className="quick-entry-input__row">
+              <input type="text" readOnly disabled value={computedLiters !== null ? formatNumber(computedLiters, 2, locale) : "—"} />
+              <small>{quantityUnit(source)}</small>
+            </div>
+          </label>
+          <div className="quick-entry-field field--checkbox quick-entry-full">
+            <label htmlFor="qf-full">
             <input id="qf-full" type="checkbox" checked={fullTank} onChange={(e) => setFullTank(e.target.checked)} />
             {t("fuelForm.fullTank")}
-          </label>
+            </label>
+          </div>
         </div>
 
         {missedGap !== null && (
@@ -219,10 +230,6 @@ export default function QuickFuelForm({ vehicle, vehicles, colors, urgentCounts,
 
         <div className="quick-entry-calc">
           <p className="quick-entry-calc__title">{t("quickEntry.autoCalcTitle")}</p>
-          <div className="quick-entry-calc__row">
-            <span>{t("quickEntry.litersDispensed")}</span>
-            <strong className="is-positive">{computedLiters !== null ? `${formatNumber(computedLiters, 2, locale)} ${quantityUnit(source)}` : "—"}</strong>
-          </div>
           <div className="quick-entry-calc__row">
             <span>{t("quickEntry.costPerKm")}</span>
             <strong>{costPerKm !== null ? formatPrice(costPerKm, locale, currency) : "—"}</strong>
