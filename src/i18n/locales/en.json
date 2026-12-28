@@ -1523,7 +1523,7 @@
   },
   "smart": {
     "consumptionTitle": "Consumption up {{pct}}%",
-    "consumptionBody": "Last two fill-ups: {{recent}} l/100 km, usually {{usual}}. What to check:",
+    "consumptionBody": "Last two fill-ups: {{recent}} {{unit}}/100 km, usually {{usual}}. What to check:",
     "tipTyres": "Tyre pressure",
     "tipLoad": "Loads and roof racks",
     "tipFilter": "Air filter and service",
