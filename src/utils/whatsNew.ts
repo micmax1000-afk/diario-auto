@@ -2,7 +2,7 @@
 // usava già l'app, mai a chi la installa da zero (per lui è tutto nuovo).
 
 /** Versione per cui esiste una scheda novità. Aggiornare a ogni rilascio con novità visibili. */
-export const WHATS_NEW_VERSION = "1.0.116";
+export const WHATS_NEW_VERSION = "1.0.117";
 export const WHATS_NEW_META_KEY = "whatsnew:seen-version";
 
 export function shouldShowWhatsNew(opts: {
