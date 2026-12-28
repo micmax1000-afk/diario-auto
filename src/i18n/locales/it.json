@@ -1561,7 +1561,7 @@
   },
   "smart": {
     "consumptionTitle": "Consumo in aumento del {{pct}}%",
-    "consumptionBody": "Negli ultimi due pieni {{recent}} l/100 km, di solito {{usual}}. Cosa controllare:",
+    "consumptionBody": "Negli ultimi due pieni {{recent}} {{unit}}/100 km, di solito {{usual}}. Cosa controllare:",
     "tipTyres": "Pressione delle gomme",
     "tipLoad": "Carichi e portapacchi sul tetto",
     "tipFilter": "Filtro dell'aria e tagliando",
