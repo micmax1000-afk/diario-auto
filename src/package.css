@@ -153,7 +153,7 @@
 /* Alto compatto: solo hamburger, niente brand/saluto/titolo */
 .app-topbar{padding:calc(.15rem + env(safe-area-inset-top)) .6rem .15rem;min-height:48px}
 .content{padding-top:.35rem}
-/* Barra 5: Home Auto + centrale Statistiche Scadenze */
+/* Barra 5: Home Auto + centrale Statistiche OBD2; badge scadenze su Auto */
 .bottom-tabbar--five{grid-template-columns:repeat(5,1fr)}
 .bottom-tabbar__item--add{align-self:center}
 .bottom-tabbar__item--add .bottom-tabbar__add-circle{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
@@ -190,3 +190,21 @@
 .add-sheet__row-label{flex:1;min-width:0;overflow-wrap:anywhere}
 .add-sheet__row-chev{color:var(--text-muted);font-size:1.25rem}
 [dir="rtl"] .add-sheet__row-chev,[dir="rtl"] .home-shortcut>span:last-child{transform:scaleX(-1)}
+
+/* Selezione auto Home A: card compatta, nome su una riga, frecce piccole */
+.home-vehicle{gap:.65rem;padding:.65rem .75rem;border-radius:18px}
+.home-vehicle__thumb{width:88px;height:58px;flex-basis:88px}
+.home-vehicle__initial{width:58px;height:58px;flex-basis:58px}
+.home-vehicle__text{gap:.1rem}
+.home-vehicle__text b{font-size:1.12rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-vehicle__text small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-vehicle__switch{gap:.25rem;font-size:.82rem;flex:none}
+.home-vehicle__switch button{width:34px;height:34px;font-size:1.05rem;line-height:1;padding:0}
+@media (max-width:380px){
+  .home-vehicle__thumb{width:72px;flex-basis:72px}
+  .home-vehicle__text b{font-size:1.02rem}
+}
+/* Colore auto sempre visibile in cima al passo 3, senza scorrere */
+.vform-car-color{margin-top:.15rem}
+.vform-car-color .car-color{gap:.45rem;margin:.4rem 0 .15rem}
+.vform-car-color .car-color__dot{width:32px;height:32px}

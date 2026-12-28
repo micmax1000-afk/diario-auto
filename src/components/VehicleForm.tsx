@@ -9,7 +9,7 @@ import { getNumberLocale } from "../utils/locale";
 import { useBackButtonClose } from "../utils/backButtonStack";
 import PhotoPicker from "./PhotoPicker";
 import { FUEL_COMBOS, comboValue, fuelLabel, fuelSelectValue, parseFuelSelect } from "../utils/fuelCombos";
-import { availableCarColors, carImage, resolveCarColor } from "../utils/carImages";
+import { carImage, DEFAULT_CAR_COLOR, NEUTRAL_CAR_COLORS, VIVID_CAR_COLORS } from "../utils/carImages";
 import { BODY_TYPES, shade } from "../utils/bodyTypes";
 import { nextVehicleStep, previousVehicleStep, vehicleStepError, vehicleTransitionLocked, vehicleErrorStep, VEHICLE_STEP_TRANSITION_MS, type VehicleFormStep } from "../utils/vehicleFormSteps";
 
@@ -160,7 +160,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
       photo: photo ?? undefined,
       color,
       bodyType,
-      carColor: bodyType ? resolveCarColor(bodyType, carColor) : undefined,
+      carColor: carColor ?? DEFAULT_CAR_COLOR,
       createdAt: initialVehicle?.createdAt ?? new Date().toISOString(),
     };
 
@@ -381,6 +381,24 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
             </button>
           )}
           {(!isEditing || openSection === 3) && (<>
+          <div className="field vform-car-color">
+            <span className="vform-title">{t("vehicleForm.carColorTitle")} <small>{t(`carColor.${carColor ?? DEFAULT_CAR_COLOR}`)}</small></span>
+            <div className="car-color" role="radiogroup" aria-label={t("vehicleForm.carColorTitle")}>
+              {[...NEUTRAL_CAR_COLORS, ...VIVID_CAR_COLORS].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={(carColor ?? DEFAULT_CAR_COLOR) === c}
+                  aria-label={t(`carColor.${c}`)}
+                  title={t(`carColor.${c}`)}
+                  className={`car-color__dot car-color__dot--${c}${(carColor ?? DEFAULT_CAR_COLOR) === c ? " is-on" : ""}`}
+                  onClick={() => setCarColor(c)}
+                />
+              ))}
+            </div>
+          </div>
+
           <div className="field">
             <span className="vform-title">{t("vehicleForm.colorTitle")}</span>
             <div className="vcolor">
@@ -437,27 +455,6 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
               ))}
             </div>
           </div>
-
-          {bodyType && !photo && (
-            <div className="field">
-              <span className="vform-title">{t("vehicleForm.carColorTitle")}</span>
-              <div className="car-color" role="radiogroup" aria-label={t("vehicleForm.carColorTitle")}>
-                {availableCarColors(bodyType).map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={resolveCarColor(bodyType, carColor) === c}
-                    aria-label={t(`carColor.${c}`)}
-                    title={t(`carColor.${c}`)}
-                    className={`car-color__dot car-color__dot--${c}${resolveCarColor(bodyType, carColor) === c ? " is-on" : ""}`}
-                    onClick={() => setCarColor(c)}
-                  />
-                ))}
-              </div>
-              <small className="vform-hint">{t(`carColor.${resolveCarColor(bodyType, carColor)}`)}</small>
-            </div>
-          )}
 
           <PhotoPicker id="vehicle-photo" value={photo} onChange={setPhoto} keyPrefix="vehicleForm" aspect={16 / 9} />
 
