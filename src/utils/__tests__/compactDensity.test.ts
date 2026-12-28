@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import css from "../../modern.css?raw";
+// I tipi dell'app sono solo browser (vite/client): questi import Node servono
+// solo al test, che gira in Vitest/Node. In Vitest l'import `?raw` di un CSS
+// restituisce una stringa vuota, quindi il file va letto da disco.
+// @ts-ignore -- modulo Node, tipi non inclusi nel tsconfig dell'app
+import { readFileSync } from "node:fs";
+// @ts-ignore -- modulo Node, tipi non inclusi nel tsconfig dell'app
+import { dirname, resolve } from "node:path";
+// @ts-ignore -- modulo Node, tipi non inclusi nel tsconfig dell'app
+import { fileURLToPath } from "node:url";
+
+const css: string = readFileSync(
+  resolve(dirname(fileURLToPath(import.meta.url)), "../../modern.css"),
+  "utf8",
+);
 
 // Contratto grafico della densità compatta: il CSS è l'unica fonte, i test
 // impediscono regressioni su zoom, parole spezzate e target di tocco.
