@@ -58,4 +58,17 @@ describe("barra inferiore e selezione auto Home", () => {
       expect(locale.vehicleForm.saveFailed).toBeTruthy();
     }
   });
+
+  it("ingranaggio Personalizza piccolo in alto sulla Home, etichetta corta 10 lingue", () => {
+    expect(app).toContain('className="app-topbar__customize"');
+    expect(app).toContain('mainTab === "home"');
+    expect(app).toContain('t("homeCustomize.short")');
+    expect(packageCss).toMatch(/\.app-topbar__customize\{[^}]*margin-inline-start:auto;[^}]*min-height:44px;[^}]*font-size:\.78rem;/s);
+    expect(packageCss).toMatch(/\.app-topbar__customize svg\{width:15px;height:15px;/s);
+    for (const lang of ["it", "en", "es", "fr", "pt", "de", "ru", "id", "hi", "ar"]) {
+      const locale = JSON.parse(read(`i18n/locales/${lang}.json`));
+      expect(locale.homeCustomize.short).toBeTruthy();
+      expect(locale.homeCustomize.short.length).toBeLessThan(locale.homeCustomize.title.length);
+    }
+  });
 });

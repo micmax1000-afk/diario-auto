@@ -208,3 +208,10 @@
 .vform-car-color{margin-top:.15rem}
 .vform-car-color .car-color{gap:.45rem;margin:.4rem 0 .15rem}
 .vform-car-color .car-color__dot{width:32px;height:32px}
+
+/* Personalizza Home piccolo in alto a destra (specchiato in RTL) */
+.app-topbar__customize{margin-inline-start:auto;min-height:44px;display:inline-flex;align-items:center;gap:.3rem;
+  border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);
+  padding:.28rem .58rem;font:inherit;font-size:.78rem;font-weight:750;line-height:1;cursor:pointer;white-space:nowrap}
+.app-topbar__customize svg{width:15px;height:15px;flex:0 0 15px}
+.app-topbar__customize:active{transform:scale(.97)}
