@@ -87,6 +87,10 @@ export function reminderUrgency(
 }
 
 /** Evidenziata in Home/Auto e contata nel badge: entro 60 giorni o scaduta. */
-export function isReminderHighlighted(r: Pick<Reminder, "vehicleId" | "dueDate" | "dueKm">, currentKm: number): boolean {
-  return reminderUrgency(r, currentKm) !== "far";
+export function isReminderHighlighted(
+  r: Pick<Reminder, "vehicleId" | "dueDate" | "dueKm">,
+  currentKm: number,
+  now: number = Date.now(),
+): boolean {
+  return reminderUrgency(r, currentKm, now) !== "far";
 }
