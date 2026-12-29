@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { VEHICLE_COLORS } from "../utils/vehicleColor";
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,8 +9,9 @@ import { getNumberLocale } from "../utils/locale";
 import { useBackButtonClose } from "../utils/backButtonStack";
 import PhotoPicker from "./PhotoPicker";
 import { FUEL_COMBOS, comboValue, fuelLabel, fuelSelectValue, parseFuelSelect } from "../utils/fuelCombos";
-import { availableCarColors, carImage, resolveCarColor } from "../utils/carImages";
+import { carImage, DEFAULT_CAR_COLOR, NEUTRAL_CAR_COLORS, VIVID_CAR_COLORS } from "../utils/carImages";
 import { BODY_TYPES, shade } from "../utils/bodyTypes";
+import { nextVehicleStep, previousVehicleStep, vehicleStepError, vehicleTransitionLocked, vehicleErrorStep, VEHICLE_STEP_TRANSITION_MS, type VehicleFormStep } from "../utils/vehicleFormSteps";
 
 const FUEL_TYPES: FuelType[] = ["benzina", "diesel", "gpl", "metano", "elettrico", "ibrido"];
 
@@ -18,7 +19,7 @@ interface Props {
   initialVehicle?: Vehicle;
   /** Colore che l'app gli assegna in automatico se l'utente non ne sceglie uno. */
   autoColor?: string;
-  onSave: (vehicle: Vehicle) => void;
+  onSave: (vehicle: Vehicle) => void | Promise<void>;
   onClose: () => void;
   onArchive?: (id: string) => void;
 }
@@ -47,10 +48,21 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
   const [picker, setPicker] = useState<"brand" | "model" | null>(null);
   const [query, setQuery] = useState("");
   const [confirmSold, setConfirmSold] = useState(false);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState<VehicleFormStep>(1);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const transitionUntilRef = useRef(0);
+  const [saving, setSaving] = useState(false);
   const [openSection, setOpenSection] = useState<1 | 2 | 3>(1);
   const [showAllCombos, setShowAllCombos] = useState(false);
-  useBackButtonClose(!isEditing && step > 1, () => setStep((v) => Math.max(1, v - 1)));
+  useBackButtonClose(!isEditing && step > 1, () => setStep((v) => previousVehicleStep(v)));
+  useLayoutEffect(() => {
+    // Istante, non smooth: con contenuto più corto lo scroll smooth lasciava
+    // il foglio in una zona bianca oltre la fine del passo.
+    const modal = modalRef.current;
+    if (modal) modal.scrollTop = 0;
+    const raf = window.requestAnimationFrame(() => { if (modalRef.current) modalRef.current.scrollTop = 0; });
+    return () => window.cancelAnimationFrame(raf);
+  }, [step]);
   useBackButtonClose(picker !== null, () => setPicker(null));
   useBackButtonClose(confirmSold, () => setConfirmSold(false));
 
@@ -94,31 +106,45 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
     updateSelection({ model: value });
   }
 
-  function validateEssential(): boolean {
-    if (!name.trim()) { setError(t("vehicleForm.errorNameGeneric")); return false; }
-    const kmValue = Number(currentKm);
-    if (currentKm.trim() === "" || Number.isNaN(kmValue) || kmValue < 0) { setError(t("vehicleForm.errorKm")); return false; }
-    setError("");
-    return true;
+  function showStepError(kind: "name" | "km" | "year") {
+    setError(t(kind === "name" ? "vehicleForm.errorNameGeneric" : kind === "km" ? "vehicleForm.errorKm" : "vehicleForm.errorYear"));
+    if (modalRef.current) modalRef.current.scrollTop = 0;
+    window.setTimeout(() => document.getElementById(kind === "name" ? "name" : kind === "km" ? "currentKm" : "year")?.focus(), 250);
   }
-  function validateYear(): boolean {
-    const yearValue = year.trim() ? Number(year) : undefined;
-    if (yearValue !== undefined && (!Number.isInteger(yearValue) || yearValue < 1950 || yearValue > new Date().getFullYear() + 1)) {
-      setError(t("vehicleForm.errorYear"));
-      return false;
+  function goStep(next: VehicleFormStep, opts?: { skipValidation?: boolean }) {
+    if (vehicleTransitionLocked(transitionUntilRef.current, Date.now())) return;
+    if (next > step && !opts?.skipValidation) {
+      for (let current = step; current < next; current = nextVehicleStep(current)) {
+        const kind = vehicleStepError(current, name, currentKm, year);
+        if (kind) { setStep(current); showStepError(kind); return; }
+      }
     }
     setError("");
-    return true;
-  }
-  function goStep(next: number) {
-    if (next > step && step === 1 && !validateEssential()) return;
-    if (next > step && step === 2 && !validateYear()) return;
+    transitionUntilRef.current = Date.now() + VEHICLE_STEP_TRANSITION_MS;
     setStep(next);
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!validateEssential() || !validateYear()) return;
+    if (saving) return;
+    // Salva ora dal passo 1 è intenzionale; negli altri passi un submit
+    // entro la finestra di transizione è un tocco fantasma su Continua/Salta.
+    if (!isEditing && step !== 1 && vehicleTransitionLocked(transitionUntilRef.current, Date.now())) return;
+    const essentialKind = vehicleStepError(1, name, currentKm, year);
+    if (essentialKind === "name" || essentialKind === "km") {
+      if (!isEditing) setStep(vehicleErrorStep(essentialKind));
+      showStepError(essentialKind);
+      return;
+    }
+    const yearKind = vehicleStepError(2, name, currentKm, year);
+    if (yearKind === "year") {
+      // Mai errore invisibile dal passo 3: si torna al campo anno.
+      if (!isEditing) setStep(vehicleErrorStep(yearKind));
+      else setOpenSection(2);
+      showStepError(yearKind);
+      return;
+    }
+    setError("");
     const yearValue = year.trim() ? Number(year) : undefined;
     const kmValue = Number(currentKm);
 
@@ -134,11 +160,20 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
       photo: photo ?? undefined,
       color,
       bodyType,
-      carColor: bodyType ? resolveCarColor(bodyType, carColor) : undefined,
+      carColor: carColor ?? DEFAULT_CAR_COLOR,
       createdAt: initialVehicle?.createdAt ?? new Date().toISOString(),
     };
 
-    onSave(vehicle);
+    setSaving(true);
+    try {
+      await onSave(vehicle);
+    } catch {
+      // Salvataggio fallito: il form resta aperto con i dati inseriti,
+      // mai chiusura silenziosa o schermo bianco.
+      setSaving(false);
+      setError(t("vehicleForm.saveFailed", "Salvataggio non riuscito. Riprova."));
+      if (modalRef.current) modalRef.current.scrollTop = 0;
+    }
   }
 
   const q = query.trim().toLowerCase();
@@ -153,7 +188,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
 
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="vehicle-form-title">
-      <div className="modal">
+      <div className="modal" ref={modalRef}>
         <div className="modal__header">
           <h2 id="vehicle-form-title">{isEditing ? t("vehicleForm.titleEdit") : t("vehicleForm.titleNew")}</h2>
           <button type="button" className="modal__close" onClick={onClose} aria-label={t("common.close")}>
@@ -165,7 +200,7 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
           {!isEditing && (
             <div className="vform-steps" aria-label={t("vehicleForm.stepOf", { step, defaultValue: "Passo {{step}} di 3" })}>
               <span>{t("vehicleForm.stepOf", { step, defaultValue: "Passo {{step}} di 3" })}</span>
-              <span className="vform-steps__bars" aria-hidden="true">{[1, 2, 3].map((n) => <i key={n} className={n <= step ? "is-on" : ""} />)}</span>
+              <span className="vform-steps__bars">{([1, 2, 3] as VehicleFormStep[]).map((n) => <button key={n} type="button" aria-label={t("vehicleForm.stepOf", { step: n })} aria-current={n === step ? "step" : undefined} className={n <= step ? "is-on" : ""} onClick={() => goStep(n)} />)}</span>
               <p>{t(step === 1 ? "vehicleForm.step1Body" : step === 2 ? "vehicleForm.step2Body" : "vehicleForm.step3Body")}</p>
             </div>
           )}
@@ -354,6 +389,24 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
             </button>
           )}
           {(!isEditing || openSection === 3) && (<>
+          <div className="field vform-car-color">
+            <span className="vform-title">{t("vehicleForm.carColorTitle")} <small>{t(`carColor.${carColor ?? DEFAULT_CAR_COLOR}`)}</small></span>
+            <div className="car-color" role="radiogroup" aria-label={t("vehicleForm.carColorTitle")}>
+              {[...NEUTRAL_CAR_COLORS, ...VIVID_CAR_COLORS].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={(carColor ?? DEFAULT_CAR_COLOR) === c}
+                  aria-label={t(`carColor.${c}`)}
+                  title={t(`carColor.${c}`)}
+                  className={`car-color__dot car-color__dot--${c}${(carColor ?? DEFAULT_CAR_COLOR) === c ? " is-on" : ""}`}
+                  onClick={() => setCarColor(c)}
+                />
+              ))}
+            </div>
+          </div>
+
           <div className="field">
             <span className="vform-title">{t("vehicleForm.colorTitle")}</span>
             <div className="vcolor">
@@ -411,27 +464,6 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
             </div>
           </div>
 
-          {bodyType && !photo && (
-            <div className="field">
-              <span className="vform-title">{t("vehicleForm.carColorTitle")}</span>
-              <div className="car-color" role="radiogroup" aria-label={t("vehicleForm.carColorTitle")}>
-                {availableCarColors(bodyType).map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={resolveCarColor(bodyType, carColor) === c}
-                    aria-label={t(`carColor.${c}`)}
-                    title={t(`carColor.${c}`)}
-                    className={`car-color__dot car-color__dot--${c}${resolveCarColor(bodyType, carColor) === c ? " is-on" : ""}`}
-                    onClick={() => setCarColor(c)}
-                  />
-                ))}
-              </div>
-              <small className="vform-hint">{t(`carColor.${resolveCarColor(bodyType, carColor)}`)}</small>
-            </div>
-          )}
-
           <PhotoPicker id="vehicle-photo" value={photo} onChange={setPhoto} keyPrefix="vehicleForm" aspect={16 / 9} />
 
           </>)}
@@ -450,28 +482,28 @@ export default function VehicleForm({ initialVehicle, autoColor, onSave, onClose
             </button>
           )}
 
-          {error && <p className="form-error">{error}</p>}
+          {error && <p className="form-error" role="alert">{error}</p>}
 
           <div className="modal__actions vform-actions">
             {isEditing ? (
               <>
                 <button type="button" className="btn btn--ghost" onClick={onClose}>{t("vehicleForm.cancel")}</button>
-                <button type="submit" className="btn btn--primary">{t("vehicleForm.saveEdit")}</button>
+                <button type="submit" disabled={saving} className="btn btn--primary">{t("vehicleForm.saveEdit")}</button>
               </>
             ) : step === 1 ? (
               <>
-                <button type="submit" className="btn btn--ghost">{t("vehicleForm.saveNow", "Salva ora")}</button>
+                <button type="submit" disabled={saving} className="btn btn--ghost">{t("vehicleForm.saveNow", "Salva ora")}</button>
                 <button type="button" className="btn btn--primary" onClick={() => goStep(2)}>{t("vehicleForm.continue", "Continua")} ›</button>
               </>
             ) : step === 2 ? (
               <>
-                <button type="button" className="btn btn--ghost" onClick={() => setStep(3)}>{t("vehicleForm.skip", "Salta")}</button>
+                <button type="button" className="btn btn--ghost" onClick={() => goStep(3, { skipValidation: true })}>{t("vehicleForm.skip", "Salta")}</button>
                 <button type="button" className="btn btn--primary" onClick={() => goStep(3)}>{t("vehicleForm.continue", "Continua")} ›</button>
               </>
             ) : (
               <>
-                <button type="button" className="btn btn--ghost" onClick={() => setStep(2)}>‹ {t("detail.back")}</button>
-                <button type="submit" className="btn btn--primary">{t("vehicleForm.saveNew")}</button>
+                <button type="button" className="btn btn--ghost" onClick={() => goStep(2)}>‹ {t("detail.back")}</button>
+                <button type="submit" disabled={saving} className="btn btn--primary">{t("vehicleForm.saveNew")}</button>
               </>
             )}
           </div>

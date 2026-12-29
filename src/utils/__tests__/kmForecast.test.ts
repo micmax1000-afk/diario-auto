@@ -55,8 +55,8 @@ describe("reminderUrgency soglia 60/30/7", () => {
   it("badge/Home solo entro 60 giorni, notifiche (reminderStatus) solo entro 30", () => {
     const far = { vehicleId: "v1", dueDate: due(61) };
     const near = { vehicleId: "v1", dueDate: due(60) };
-    expect(isReminderHighlighted(far, 70000)).toBe(false);
-    // isReminderHighlighted usa oggi reale: qui verifichiamo il livello con data esplicita
+    expect(isReminderHighlighted(far, 70000, at)).toBe(false);
+    expect(isReminderHighlighted(near, 70000, at)).toBe(true);
     expect(reminderUrgency(near, 70000, at)).toBe("near");
   });
 });

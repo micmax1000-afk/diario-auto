@@ -230,6 +230,7 @@ export default function FuelChargeList({
                   }),
                   pricePerUnit !== null ? `${getCurrencySymbol(currency)} ${formatNumber(pricePerUnit, 3, locale)}/${unit}` : null,
                   `${kmToDisplayDistance(entry.km, distanceUnit).toLocaleString(locale, { maximumFractionDigits: 0 })} ${distanceUnit}`,
+                  isFuel ? (entry as FuelEntry).notes : (entry as ChargingEntry).location,
                 ].filter(Boolean).join(" · ");
                 const edit = () => (isFuel ? onEditFuel(entry as FuelEntry) : onEditCharging(entry as ChargingEntry));
 

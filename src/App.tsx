@@ -56,12 +56,11 @@ import FuelStations from "./components/FuelStations";
 import AddSheet, { type AddAction } from "./components/AddSheet";
 import UtilitiesScreen from "./components/UtilitiesScreen";
 import BottomTabBar, { type TabId } from "./components/BottomTabBar";
+import SideDrawer from "./components/SideDrawer";
 import VehiclePickerModal from "./components/VehiclePickerModal";
 import LanguagePicker from "./components/LanguagePicker";
 import FirstStartWizard, { type FirstStartResult } from "./components/FirstStartWizard";
 import RestoreOffer from "./components/RestoreOffer";
-import WhatsNewSheet from "./components/WhatsNewSheet";
-import { shouldShowWhatsNew, WHATS_NEW_META_KEY, WHATS_NEW_VERSION } from "./utils/whatsNew";
 import { getMeta, setMeta } from "./utils/db";
 import { resolveVehicleColors, VEHICLE_COLORS } from "./utils/vehicleColor";
 import QuickFuelForm from "./components/QuickFuelForm";
@@ -95,10 +94,11 @@ type PendingAction =
   | { kind: "quickFuel" }
   | { kind: "quickCharge" };
 
-const MAIN_TAB_TO_DETAIL_TAB: Record<"auto" | "statistiche" | "obd", DetailTabTarget> = {
+const MAIN_TAB_TO_DETAIL_TAB: Record<"auto" | "statistiche" | "scadenze" | "obd", DetailTabTarget> = {
   obd: "live",
   auto: "scadenze",
   statistiche: "riepilogo",
+  scadenze: "scadenze",
 };
 
 function LazyFallback() {
@@ -123,7 +123,6 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [firstStartDone, setFirstStartDone] = useState(true);
   const [restoreOfferSeen, setRestoreOfferSeen] = useState(true);
-  const [whatsNewSeenVersion, setWhatsNewSeenVersion] = useState<string | null>(WHATS_NEW_VERSION);
   // Scorciatoia scelta tenendo premuta l'icona (diarioauto://shortcut/...), eseguita appena i dati sono pronti.
   const [pendingShortcut, setPendingShortcut] = useState<string | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -136,6 +135,9 @@ export default function App() {
   const [vehicleOrder, setVehicleOrder] = useState<string[]>([]);
 
   const [mainTab, setMainTab] = useState<TabId>("home");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [customizeHomeSignal, setCustomizeHomeSignal] = useState(0);
+  const [statsInitialView, setStatsInitialView] = useState<"riepilogo" | "grafici">("riepilogo");
   const [quickFuelVehicleId, setQuickFuelVehicleId] = useState<string | null>(null);
   const [quickChargeVehicleId, setQuickChargeVehicleId] = useState<string | null>(null);
   const [showBackup, setShowBackup] = useState(false);
@@ -234,7 +236,8 @@ export default function App() {
   useBackButtonClose(quickFuelVehicleId !== null, () => setQuickFuelVehicleId(null));
   useBackButtonClose(quickChargeVehicleId !== null, () => setQuickChargeVehicleId(null));
   useBackButtonClose(openVehicleId !== null, () => handleBackFromDetail());
-  useBackButtonClose(mainTab === "impostazioni" || mainTab === "utilita" || mainTab === "garage" || mainTab === "auto", () => { setOpenVehicleId(null); setShowManageVehicles(false); setMainTab("home"); });
+  useBackButtonClose(drawerOpen, () => setDrawerOpen(false));
+  useBackButtonClose(mainTab === "impostazioni" || mainTab === "utilita" || mainTab === "garage" || mainTab === "auto" || mainTab === "statistiche" || mainTab === "obd", () => { setOpenVehicleId(null); setShowManageVehicles(false); setMainTab("home"); });
 
   // Applica il tema al <html> e alla barra di stato del browser subito
   // all'avvio: senza questo, il tema salvato/di sistema resta "scritto"
@@ -296,7 +299,6 @@ export default function App() {
       setShowOnboarding(seen !== "true");
       setFirstStartDone((await getMeta(FIRST_START_META_KEY)) === "true");
       setRestoreOfferSeen((await getMeta(RESTORE_OFFER_KEY)) === "true");
-      setWhatsNewSeenVersion(await getMeta(WHATS_NEW_META_KEY));
       setLoading(false);
      } catch {
       // Database bloccato o corrotto: errore spiegato con Riprova,
@@ -580,10 +582,27 @@ export default function App() {
       setShowPremium(true);
       return;
     }
+    // Prima il database, poi stato/chiusura: se la scrittura fallisce
+    // l'errore risale al form, che resta aperto invece di lasciare
+    // l'app bloccata su schermo bianco.
+    await putVehicle(vehicle);
     setVehicles((prev) => (exists ? prev.map((v) => (v.id === vehicle.id ? vehicle : v)) : [...prev, vehicle]));
     setShowNewVehicleForm(false);
     setEditingVehicle(null);
-    await putVehicle(vehicle);
+    if (!exists) {
+      // Nuovo veicolo: si atterra in Home sul veicolo appena creato, in alto.
+      // Senza questo, chiudendo il foglio si restava con lo scroll residuo
+      // del form (pagina bianca a fine inserimento).
+      setHomeVehicleId(vehicle.id);
+      setOpenVehicleId(null);
+      setShowManageVehicles(false);
+      setShowBackup(false);
+      setMainTab("home");
+      window.requestAnimationFrame(() => {
+        document.querySelector(".content")?.scrollTo({ top: 0 });
+        window.scrollTo({ top: 0 });
+      });
+    }
   }
 
   async function handleArchiveVehicle(id: string) {
@@ -963,6 +982,9 @@ export default function App() {
     } else if (action === "reminder") {
       setMainTab("auto");
       completeVehicleAction(v.id, { kind: "navigate", tab: "scadenze" }, "reminder");
+    } else if (action === "trip") {
+      setMainTab("auto");
+      completeVehicleAction(v.id, { kind: "navigate", tab: "viaggi" });
     } else if (action === "expense") {
       setMainTab("auto");
       completeVehicleAction(v.id, { kind: "navigate", tab: "spese" }, "expense");
@@ -982,8 +1004,23 @@ export default function App() {
     return isReminderHighlighted(r, vehicle.currentKm);
   }).length;
 
-  // Navigazione principale mobile: 5 aree, con le funzioni secondarie raccolte in "Altro".
+  function handleOpenCharts() {
+    setDrawerOpen(false);
+    setStatsInitialView("grafici");
+    setShowFleet(false);
+    setShowBackup(false);
+    setShowAddSheet(false);
+    setShowManageVehicles(false);
+    setMainTab("statistiche");
+    const action: PendingAction = { kind: "navigate", tab: "riepilogo" };
+    if (currentVehicle) completeVehicleAction(currentVehicle.id, action);
+    else requestVehicleAction(action);
+  }
+
+  // Navigazione principale: barra a 5 voci, secondarie nel menu laterale.
   function handleMainTabChange(tab: TabId) {
+    setDrawerOpen(false);
+    if (tab === "statistiche") setStatsInitialView("riepilogo");
     setShowFleet(false);
     setShowBackup(false);
     setShowAddSheet(false);
@@ -1000,7 +1037,7 @@ export default function App() {
       return;
     }
     setShowManageVehicles(false);
-    if (tab === "auto" || tab === "statistiche" || tab === "obd") {
+    if (tab === "auto" || tab === "statistiche" || tab === "scadenze" || tab === "obd") {
       setMainTab(tab);
       const action: PendingAction = { kind: "navigate", tab: MAIN_TAB_TO_DETAIL_TAB[tab] };
       // Si resta sul veicolo in uso (scheda aperta o quello in primo piano nella Home):
@@ -1093,18 +1130,41 @@ export default function App() {
     );
   }
 
-  const showWhatsNew = shouldShowWhatsNew({ hasAnyData, seenVersion: whatsNewSeenVersion });
-  async function handleWhatsNewClose() {
-    await setMeta(WHATS_NEW_META_KEY, WHATS_NEW_VERSION);
-    setWhatsNewSeenVersion(WHATS_NEW_VERSION);
-  }
-
   return (
     <div className="app">
-      {showWhatsNew && <WhatsNewSheet onClose={() => void handleWhatsNewClose()} />}
+      <header className="app-topbar">
+        <button type="button" className="app-topbar__menu" onClick={() => setDrawerOpen(true)} aria-label={t("menu.title")} aria-expanded={drawerOpen}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        {!showBackup && !showManageVehicles && !openVehicle && mainTab === "home" && (
+          <button
+            type="button"
+            className="app-topbar__customize"
+            onClick={() => setCustomizeHomeSignal((n) => n + 1)}
+            aria-label={t("homeCustomize.title")}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" /></svg>
+            <span>{t("homeCustomize.short")}</span>
+          </button>
+        )}
+      </header>
+      {drawerOpen && (
+        <SideDrawer
+          vehicle={currentVehicle}
+          vehicleCount={activeOrderedVehicles.length}
+          active={mainTab}
+          onClose={() => setDrawerOpen(false)}
+          onGarage={() => handleMainTabChange("garage")}
+          onUtilities={() => handleMainTabChange("utilita")}
+          onSettings={() => handleMainTabChange("impostazioni")}
+          onStations={() => setShowStations(true)}
+          onObd={() => handleMainTabChange("obd")}
+          onCustomizeHome={() => { setShowFleet(false); setShowBackup(false); setShowManageVehicles(false); setOpenVehicleId(null); setMainTab("home"); setCustomizeHomeSignal((n) => n + 1); }}
+        />
+      )}
       <main
         className="content"
-        key={`${mainTab}-${showBackup ? "backup" : "app"}-${openVehicleId ?? "list"}-${detailInitialTab}`}
+        key={`${mainTab}-${showBackup ? "backup" : "app"}-${openVehicleId ?? "list"}-${detailInitialTab}-${statsInitialView}`}
       >
         {showBackup && (
           <section style={{ paddingBottom: "3rem" }}>
@@ -1249,17 +1309,12 @@ export default function App() {
         {!showBackup && !showManageVehicles && !openVehicle && mainTab === "utilita" && (
           <UtilitiesScreen
             vehicle={currentVehicle}
-            onOpenObdLive={() => {
-              if (currentVehicle) completeVehicleAction(currentVehicle.id, { kind: "navigate", tab: "live" });
-            }}
-            onOpenStations={() => setShowStations(true)}
             onOpenTrips={() => requestVehicleAction({ kind: "navigate", tab: "viaggi" })}
             onOpenCommute={() => requestVehicleAction({ kind: "navigate", tab: "tragitto" })}
             onOpenKmHistory={() => {
               if (currentVehicle) setKmHistoryVehicleId(currentVehicle.id);
             }}
             onOpenAdapters={() => setShowAdapters(true)}
-            onOpenSettings={() => handleMainTabChange("impostazioni")}
           />
         )}
 
@@ -1283,8 +1338,17 @@ export default function App() {
               setMainTab("auto");
               completeVehicleAction(currentVehicle.id, { kind: "navigate", tab: "scadenze" });
             }}
-            onOpenStats={() => handleMainTabChange("statistiche")}
+            onOpenCharts={handleOpenCharts}
             onOpenActivity={handleOpenActivity}
+            customizeSignal={customizeHomeSignal}
+            onCustomizeSignalHandled={() => setCustomizeHomeSignal(0)}
+            onOpenShortcut={(id) => {
+              if (id === "stations") setShowStations(true);
+              else if (id === "obd") handleMainTabChange("obd");
+              else if (id === "garage") handleMainTabChange("garage");
+              else if (id === "utilities") handleMainTabChange("utilita");
+              else if (id === "settings") handleMainTabChange("impostazioni");
+            }}
           />
         )}
 
@@ -1316,8 +1380,9 @@ export default function App() {
               expenseEntries={expenseEntries.filter((e) => e.vehicleId === openVehicle.id)}
               reminders={reminders.filter((r) => r.vehicleId === openVehicle.id)}
               initialTab={detailInitialTab}
-              autoMode={mainTab === "auto"}
-              restrictToTab={mainTab === "auto" ? undefined : detailInitialTab}
+              initialStatsView={statsInitialView}
+              autoMode={mainTab === "auto" || mainTab === "scadenze"}
+              restrictToTab={mainTab === "auto" || mainTab === "scadenze" ? undefined : detailInitialTab}
               autoOpenForm={detailAutoOpen}
               onAutoOpenHandled={() => setDetailAutoOpen(undefined)}
               onOpenAdapters={() => setShowAdapters(true)}

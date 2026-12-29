@@ -8,7 +8,7 @@ import ActionGridIcon from "./ActionGridIcon";
 import VehicleThumb from "./VehicleThumb";
 import { isLikelyItaly } from "../utils/settings";
 
-export type AddAction = "fuel" | "fuelVoice" | "fuelRepeat" | "charge" | "maintenance" | "km" | "expense" | "reminder" | "stations";
+export type AddAction = "fuel" | "fuelVoice" | "fuelRepeat" | "charge" | "maintenance" | "km" | "expense" | "reminder" | "stations" | "trip";
 
 interface Props {
   vehicle: Vehicle;
@@ -34,11 +34,12 @@ export default function AddSheet({ vehicle, vehicles, lastFuel, onPick, onChange
   const canFuel = vehicle.fuelType !== "elettrico";
   const canCharge = vehicle.fuelType === "elettrico" || vehicle.fuelType === "ibrido";
   const tile = (action: AddAction, icon: Parameters<typeof ActionGridIcon>[0]["name"], tone: string, label: string) => (
-    <button type="button" className="add-sheet__tile" onClick={() => onPick(action)}>
+    <button type="button" className="add-sheet__row" onClick={() => onPick(action)}>
       <span className={`add-sheet__icon add-sheet__icon--${tone}`}>
         <ActionGridIcon name={icon} />
       </span>
-      {label}
+      <span className="add-sheet__row-label">{label}</span>
+      <span className="add-sheet__row-chev" aria-hidden="true">›</span>
     </button>
   );
 
@@ -107,13 +108,14 @@ export default function AddSheet({ vehicle, vehicles, lastFuel, onPick, onChange
                 </span>
               </button>
             )}
-            <div className="add-sheet__grid">
+            <div className="add-sheet__list">
               {canFuel && tile("fuel", "fuel", "green", t("addSheet.fuel"))}
               {canCharge && tile("charge", "bolt", "blue", t("addSheet.charge"))}
-              {tile("maintenance", "wrench", "amber", t("addSheet.maintenance"))}
-              {tile("km", "gauge", "amber", t("addSheet.km"))}
               {tile("expense", "folder", "red", t("addSheet.expense"))}
+              {tile("maintenance", "wrench", "amber", t("addSheet.maintenance"))}
               {tile("reminder", "bell", "amber", t("addSheet.reminder"))}
+              {tile("km", "gauge", "amber", t("addSheet.km"))}
+              {tile("trip", "route", "blue", t("trips.title"))}
               {isLikelyItaly(i18n.language) && tile("stations", "pin", "blue", t("stations.title"))}
             </div>
           </>

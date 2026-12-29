@@ -118,7 +118,8 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
 
       {beforeList}
       {beforeList && <h2 className="menu-sect">{t("settingsScreen.title")}</h2>}
-      <div className="settings-list">
+      <div className="settings-list settings-list--grouped">
+        <h2 className="settings-group">{t("settingsScreen.groupMain")}</h2>
         {/* Lingua */}
         <div className="settings-row" onClick={() => toggleRow("language")} onKeyDown={rowKeyDown(() => toggleRow("language"))} role="button" tabIndex={0} aria-expanded={openRow === "language"}>
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.language} /></svg></span>
@@ -280,6 +281,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
           </div>
         )}
 
+        <h2 className="settings-group">{t("settingsScreen.groupData")}</h2>
         {/* Backup */}
         <div className="settings-row" onClick={onOpenBackup} onKeyDown={rowKeyDown(onOpenBackup)} role="button" tabIndex={0}>
           <span className="settings-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={ROW_ICONS.backup} /></svg></span>
@@ -292,6 +294,7 @@ export default function SettingsScreen({ onClose, onOpenBackup, themeMode, onThe
           <span className="settings-row__chevron">›</span>
         </div>
 
+        <h2 className="settings-group">{t("settingsScreen.groupInfo")}</h2>
         {/* Privacy */}
         <a
           className="settings-row"

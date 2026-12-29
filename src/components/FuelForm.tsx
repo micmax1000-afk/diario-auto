@@ -7,6 +7,7 @@ import { generateId } from "../utils/storage";
 import { bifuelSources, quantityUnit } from "../utils/calculations";
 import { defaultBifuelSource } from "../utils/fuelCombos";
 import { useCurrencySymbol } from "../utils/useCurrencySymbol";
+import ActionGridIcon from "./ActionGridIcon";
 
 const SOURCE_TYPES: FuelSource[] = ["benzina", "diesel", "gpl", "metano", "elettrico"];
 
@@ -91,7 +92,7 @@ export default function FuelForm({ vehicle, initialEntry, onSave, onClose, onDel
 
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="fuel-form-title">
-      <div className="modal">
+      <div className="modal fuel-form-compact">
         <div className="modal__header">
           <h2 id="fuel-form-title">{isEditing ? t("fuel.titleEdit") : t("fuelForm.title")}</h2>
           <button type="button" className="modal__close" onClick={onClose} aria-label={t("common.close")}>
@@ -100,13 +101,14 @@ export default function FuelForm({ vehicle, initialEntry, onSave, onClose, onDel
         </div>
 
         <form onSubmit={handleSubmit} className="vehicle-form">
+          <div className="fuel-vehicle-row"><b>{vehicle.name}</b><span>{vehicle.currentKm.toLocaleString()} km</span></div>
           <div className="field-row">
             <div className="field">
-              <label htmlFor="fuel-date">{t("fuelForm.date")}</label>
+              <label htmlFor="fuel-date" className="fuel-field-label"><ActionGridIcon name="calendar" />{t("fuelForm.date")}</label>
               <input id="fuel-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <div className="field">
-              <label htmlFor="fuel-km">{t("fuelForm.km")}</label>
+              <label htmlFor="fuel-km" className="fuel-field-label"><ActionGridIcon name="gauge" />{t("fuelForm.km")}</label>
               <input
                 id="fuel-km"
                 type="number"
@@ -131,7 +133,7 @@ export default function FuelForm({ vehicle, initialEntry, onSave, onClose, onDel
 
           <div className="field-row">
             <div className="field">
-              <label htmlFor="fuel-price">{t("fuelForm.pricePerUnit", { unit: unitShort, cur })}</label>
+              <label htmlFor="fuel-price" className="fuel-field-label"><ActionGridIcon name="fuel" />{t("fuelForm.pricePerUnit", { unit: unitShort, cur })}</label>
               <input
                 id="fuel-price"
                 type="number"
@@ -142,7 +144,7 @@ export default function FuelForm({ vehicle, initialEntry, onSave, onClose, onDel
               />
             </div>
             <div className="field">
-              <label htmlFor="fuel-cost">{t("fuelForm.cost", { cur })}</label>
+              <label htmlFor="fuel-cost" className="fuel-field-label"><ActionGridIcon name="chart" />{t("fuelForm.cost", { cur })}</label>
               <input
                 id="fuel-cost"
                 type="number"
@@ -154,8 +156,9 @@ export default function FuelForm({ vehicle, initialEntry, onSave, onClose, onDel
             </div>
           </div>
 
+          <div className="field-row">
           <div className="field">
-            <label htmlFor="fuel-liters">{t("fuelForm.litersComputed", { unit: unitLabel })}</label>
+            <label htmlFor="fuel-liters" className="fuel-field-label"><ActionGridIcon name="fuel" />{t("fuelForm.litersComputed", { unit: unitLabel })}</label>
             <input
               id="fuel-liters"
               type="text"
@@ -175,6 +178,7 @@ export default function FuelForm({ vehicle, initialEntry, onSave, onClose, onDel
               />
               {t("fuelForm.fullTank")}
             </label>
+          </div>
           </div>
 
           <div className="field field--checkbox">
